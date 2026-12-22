@@ -1,0 +1,677 @@
+[
+  {
+    "id": "proto.e01",
+    "weeks": [
+      1,
+      1
+    ],
+    "fixed": true,
+    "tone": "funny",
+    "source": "Fans rereading a tour announcement many times, then immediately doing money math.",
+    "steps": [
+      {
+        "id": "s1",
+        "text": {
+          "en": "The tour poster drops. You read the date once. Then eight more times, in case it changes its mind.",
+          "ko": ""
+        }
+      },
+      {
+        "id": "s2",
+        "choices": [
+          {
+            "id": "a",
+            "text": {
+              "en": "Count your coins right now",
+              "ko": ""
+            },
+            "effect": {
+              "energy": -1
+            },
+            "reply": {
+              "en": "You count twice. The number stays small. Still, it is a number that can grow.",
+              "ko": ""
+            }
+          },
+          {
+            "id": "b",
+            "text": {
+              "en": "Send Jo forty exclamation points",
+              "ko": ""
+            },
+            "effect": {
+              "bond.c": 1
+            },
+            "reply": {
+              "en": "Jo sends back forty-one. This is now a competition and a plan.",
+              "ko": ""
+            }
+          },
+          {
+            "id": "c",
+            "text": {
+              "en": "Sleep on it",
+              "ko": ""
+            },
+            "effect": {
+              "energy": 1
+            },
+            "reply": {
+              "en": "You close your eyes. The poster is printed on the inside of your eyelids.",
+              "ko": ""
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "proto.e02",
+    "weeks": [
+      2,
+      2
+    ],
+    "fixed": true,
+    "tone": "funny",
+    "source": "Fans practicing fast clicking for ticket day on timer sites, at odd hours.",
+    "steps": [
+      {
+        "id": "s1",
+        "text": {
+          "en": "Jo sends a practice clock. \"Click at zero,\" she says. You click at zero point eight. The clock looks disappointed.",
+          "ko": ""
+        }
+      },
+      {
+        "id": "s2",
+        "choices": [
+          {
+            "id": "a",
+            "text": {
+              "en": "One more round. Just one.",
+              "ko": ""
+            },
+            "effect": {
+              "energy": -1,
+              "bond.c": 1
+            },
+            "reply": {
+              "en": "Twenty rounds later you hit zero point three. Jo screenshots it like a baby photo.",
+              "ko": ""
+            }
+          },
+          {
+            "id": "b",
+            "text": {
+              "en": "Blame your thumb",
+              "ko": ""
+            },
+            "reply": {
+              "en": "Jo agrees the thumb has been lazy for years. The thumb has no comment.",
+              "ko": ""
+            }
+          },
+          {
+            "id": "c",
+            "text": {
+              "en": "Stop while you still have dignity",
+              "ko": ""
+            },
+            "effect": {
+              "energy": 1
+            },
+            "reply": {
+              "en": "Dignity saved. Jo keeps clicking alone and reports every single result.",
+              "ko": ""
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "proto.e03",
+    "weeks": [
+      3,
+      3
+    ],
+    "fixed": true,
+    "tone": "plain",
+    "source": "Accounts messaging fans to offer seats before the sale and asking for payment first.",
+    "steps": [
+      {
+        "id": "s1",
+        "text": {
+          "en": "A new account messages you. No photo, seven posts. \"Early seats, close to stage. Pay today, ticket later.\" Your heart jumps before your brain does.",
+          "ko": ""
+        }
+      },
+      {
+        "id": "s2",
+        "choices": [
+          {
+            "id": "a",
+            "text": {
+              "en": "Block and report",
+              "ko": ""
+            },
+            "reply": {
+              "en": "Gone. The close seat in your head goes with it. That stings a little, and you did right.",
+              "ko": ""
+            }
+          },
+          {
+            "id": "b",
+            "text": {
+              "en": "Show Jo first",
+              "ko": ""
+            },
+            "effect": {
+              "bond.c": 1
+            },
+            "reply": {
+              "en": "Jo: NO. pay-first accounts vanish. block it with me, one two three. You block it.",
+              "ko": ""
+            }
+          },
+          {
+            "id": "c",
+            "text": {
+              "en": "Ask how much they want",
+              "ko": ""
+            },
+            "effect": {
+              "energy": -1
+            },
+            "reply": {
+              "en": "Jo catches your screenshot in time. \"Before you send anything: nothing. Block.\" You block. Your coins stay home.",
+              "ko": ""
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "proto.e04",
+    "weeks": [
+      4,
+      4
+    ],
+    "fixed": true,
+    "tone": "funny",
+    "source": "Group rehearsal calls before ticket day, ruined by weak internet and family interruptions.",
+    "steps": [
+      {
+        "id": "s1",
+        "text": {
+          "en": "Full rehearsal on a call. Three, two, one. Your family asks, loudly, where the big scissors are. Everyone on the call hears.",
+          "ko": ""
+        }
+      },
+      {
+        "id": "s2",
+        "choices": [
+          {
+            "id": "a",
+            "text": {
+              "en": "Answer about the scissors",
+              "ko": ""
+            },
+            "effect": {
+              "energy": -1
+            },
+            "reply": {
+              "en": "Top drawer. You miss the practice click. Jo adds \"hide scissors\" to the ticket day checklist.",
+              "ko": ""
+            }
+          },
+          {
+            "id": "b",
+            "text": {
+              "en": "Click first, scissors later",
+              "ko": ""
+            },
+            "reply": {
+              "en": "Perfect click. Somewhere behind you, a drawer opens with great sadness.",
+              "ko": ""
+            }
+          },
+          {
+            "id": "c",
+            "text": {
+              "en": "Ask Jo to run it again",
+              "ko": ""
+            },
+            "effect": {
+              "bond.c": 1
+            },
+            "reply": {
+              "en": "\"Always,\" says Jo. You run it until your hands know the way without you.",
+              "ko": ""
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "proto.e05",
+    "weeks": [
+      5,
+      5
+    ],
+    "fixed": true,
+    "when": {
+      "ticket": "won"
+    },
+    "tone": "touching",
+    "source": "The stunned minutes after getting a seat, checking the confirmation again and again.",
+    "steps": [
+      {
+        "id": "s1",
+        "text": {
+          "en": "The confirmation has your name on it. You check the date, the seat, your name. Your hands will not stop shaking.",
+          "ko": ""
+        }
+      },
+      {
+        "id": "s2",
+        "text": {
+          "en": "You think about every small week that led here. Then you check your name again, just to be completely sure.",
+          "ko": ""
+        }
+      },
+      {
+        "id": "s3",
+        "choices": [
+          {
+            "id": "a",
+            "text": {
+              "en": "Call Jo",
+              "ko": ""
+            },
+            "effect": {
+              "bond.c": 1
+            },
+            "reply": {
+              "en": "Neither of you says a real word. It is the best call you have had all year.",
+              "ko": ""
+            }
+          },
+          {
+            "id": "b",
+            "text": {
+              "en": "Sit very still",
+              "ko": ""
+            },
+            "effect": {
+              "energy": 1
+            },
+            "reply": {
+              "en": "You hold the phone to your chest. All those small weeks fit inside one seat.",
+              "ko": ""
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "proto.e06",
+    "weeks": [
+      5,
+      5
+    ],
+    "fixed": true,
+    "when": {
+      "ticket": "lost"
+    },
+    "tone": "touching",
+    "source": "Missing out in a ticket sale, and a friend who does not pretend it is fine.",
+    "steps": [
+      {
+        "id": "s1",
+        "text": {
+          "en": "It is over. None of those seats is yours. You put the phone face down and look at nothing for a while.",
+          "ko": ""
+        }
+      },
+      {
+        "id": "s2",
+        "text": {
+          "en": "It buzzes. Jo: \"not gonna say it's fine. it sucks. returned tickets open next week. i'll be on the call with you.\"",
+          "ko": ""
+        }
+      },
+      {
+        "id": "s3",
+        "choices": [
+          {
+            "id": "a",
+            "text": {
+              "en": "\"It really hurts.\"",
+              "ko": ""
+            },
+            "effect": {
+              "bond.c": 1
+            },
+            "reply": {
+              "en": "\"yeah. it should. you wanted it.\" Jo stays on, typing nothing important, until it gets a bit lighter.",
+              "ko": ""
+            }
+          },
+          {
+            "id": "b",
+            "text": {
+              "en": "\"I need to be quiet tonight.\"",
+              "ko": ""
+            },
+            "effect": {
+              "energy": 1
+            },
+            "reply": {
+              "en": "\"ok. quiet is allowed. i set the alarm for next week for both of us.\"",
+              "ko": ""
+            }
+          },
+          {
+            "id": "c",
+            "text": {
+              "en": "\"At least my thumb tried.\"",
+              "ko": ""
+            },
+            "reply": {
+              "en": "\"your thumb fought bravely. we feed it and try again.\" You almost laugh.",
+              "ko": ""
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "proto.e07",
+    "weeks": [
+      6,
+      6
+    ],
+    "fixed": true,
+    "when": {
+      "ticket": "lost"
+    },
+    "tone": "plain",
+    "source": "The returned-ticket round, a smaller second chance from cancelled or unpaid seats.",
+    "steps": [
+      {
+        "id": "s1",
+        "text": {
+          "en": "Returned tickets open tonight. Fewer seats, fewer people watching. It is a real chance and a thin one. You know both.",
+          "ko": ""
+        }
+      },
+      {
+        "id": "s2",
+        "choices": [
+          {
+            "id": "a",
+            "text": {
+              "en": "Hope, out loud",
+              "ko": ""
+            },
+            "effect": {
+              "bond.c": 1
+            },
+            "reply": {
+              "en": "\"hoping with you,\" says Jo. \"loudly. my neighbors are hoping now too.\"",
+              "ko": ""
+            }
+          },
+          {
+            "id": "b",
+            "text": {
+              "en": "Expect nothing, try anyway",
+              "ko": ""
+            },
+            "reply": {
+              "en": "You charge your phone and keep your face calm. Your stomach does not cooperate.",
+              "ko": ""
+            }
+          },
+          {
+            "id": "c",
+            "text": {
+              "en": "Breathe and drink water",
+              "ko": ""
+            },
+            "effect": {
+              "energy": 1
+            },
+            "reply": {
+              "en": "One glass, four slow breaths. Whatever happens, you will meet it hydrated.",
+              "ko": ""
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "proto.e08",
+    "weeks": [
+      6,
+      6
+    ],
+    "fixed": true,
+    "when": {
+      "ticket": "won"
+    },
+    "tone": "funny",
+    "source": "Ticket holders making small handmade freebies to hand out to other fans at the venue.",
+    "steps": [
+      {
+        "id": "s1",
+        "text": {
+          "en": "You have a ticket, so you make freebies, small gifts for other fans. Fifty stickers. The first twelve are cut like potatoes.",
+          "ko": ""
+        }
+      },
+      {
+        "id": "s2",
+        "choices": [
+          {
+            "id": "a",
+            "text": {
+              "en": "Keep cutting, carefully",
+              "ko": ""
+            },
+            "effect": {
+              "energy": -1
+            },
+            "reply": {
+              "en": "Sticker fifty is almost a circle. You have never been so proud of almost.",
+              "ko": ""
+            }
+          },
+          {
+            "id": "b",
+            "text": {
+              "en": "Call them limited potato edition",
+              "ko": ""
+            },
+            "effect": {
+              "bond.c": 1
+            },
+            "reply": {
+              "en": "Jo demands potato number one. You save it in an envelope with her name.",
+              "ko": ""
+            }
+          },
+          {
+            "id": "c",
+            "text": {
+              "en": "Add a tiny note to each",
+              "ko": ""
+            },
+            "effect": {
+              "energy": -1
+            },
+            "reply": {
+              "en": "\"Glad you made it.\" You write it fifty times and mean it every time.",
+              "ko": ""
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "proto.e09",
+    "weeks": [
+      7,
+      7
+    ],
+    "fixed": true,
+    "when": {
+      "path": "concert"
+    },
+    "tone": "touching",
+    "source": "Concert night: fan lights in the dark, the closing speech, losing your voice.",
+    "steps": [
+      {
+        "id": "s1",
+        "text": {
+          "en": "The house lights die. Thousands of little lights wake up, and one of them is yours. Jo grabs your sleeve and does not let go.",
+          "ko": ""
+        }
+      },
+      {
+        "id": "s2",
+        "text": {
+          "en": "Near the end your bias looks up at the far rows. \"You left a light on,\" he says. \"We can see it. Thank you for staying up with us.\"",
+          "ko": ""
+        }
+      },
+      {
+        "id": "s3",
+        "text": {
+          "en": "Tomorrow you will have no voice. Tonight Jo is crying, denying it, and asking you where the exit is. You keep the ticket stub.",
+          "ko": ""
+        }
+      }
+    ]
+  },
+  {
+    "id": "proto.e10",
+    "weeks": [
+      7,
+      7
+    ],
+    "fixed": true,
+    "when": {
+      "path": "home"
+    },
+    "tone": "touching",
+    "source": "Following a concert from home through a friend's shaky video call, then saving for the next one.",
+    "steps": [
+      {
+        "id": "s1",
+        "text": {
+          "en": "Jo calls from the venue. Ceiling. Ceiling. One nostril. Ten thousand people roar, and Jo screams the fanchant completely wrong.",
+          "ko": ""
+        }
+      },
+      {
+        "id": "s2",
+        "text": {
+          "en": "The noise drops. Far off, your bias says, \"Far away with your light on? We know. Stand here next time.\"",
+          "ko": ""
+        }
+      },
+      {
+        "id": "s3",
+        "choices": [
+          {
+            "id": "a",
+            "text": {
+              "en": "Turn on your phone light",
+              "ko": ""
+            },
+            "effect": {
+              "energy": 1
+            },
+            "reply": {
+              "en": "One small star in your room. Jo sees it and goes quiet.",
+              "ko": ""
+            }
+          },
+          {
+            "id": "b",
+            "text": {
+              "en": "Cry a bit. It is allowed.",
+              "ko": ""
+            },
+            "effect": {
+              "bond.c": 1
+            },
+            "reply": {
+              "en": "\"not hanging up,\" says Jo. She stays until the last bow.",
+              "ko": ""
+            }
+          }
+        ]
+      },
+      {
+        "id": "s4",
+        "text": {
+          "en": "After the call, you tape a label on an empty jar: NEXT YEAR. It does not fix tonight.",
+          "ko": ""
+        }
+      },
+      {
+        "id": "s5",
+        "choices": [
+          {
+            "id": "a",
+            "text": {
+              "en": "Drop in 10 coins",
+              "ko": ""
+            },
+            "effect": {
+              "money": -10
+            },
+            "reply": {
+              "en": "Clink. Jo, hoarse: \"i heard that. tab one is yours next time.\"",
+              "ko": ""
+            }
+          },
+          {
+            "id": "b",
+            "text": {
+              "en": "Drop in 5 coins",
+              "ko": ""
+            },
+            "effect": {
+              "money": -5
+            },
+            "reply": {
+              "en": "A small clink still counts. You put the jar where you will see it.",
+              "ko": ""
+            }
+          },
+          {
+            "id": "c",
+            "text": {
+              "en": "Just the label for tonight",
+              "ko": ""
+            },
+            "reply": {
+              "en": "The jar can wait. So can you. It sits by the window, ready.",
+              "ko": ""
+            }
+          }
+        ]
+      }
+    ]
+  }
+]

@@ -1,0 +1,111 @@
+{
+  "v": 1,
+  "route": "kpop",
+  "savedAt": 1000,
+  "build": "fixture",
+  "player": {
+    "name": "",
+    "look": ""
+  },
+  "at": {
+    "year": 1,
+    "chapter": 1,
+    "week": 5,
+    "phase": "milestone"
+  },
+  "energy": 10,
+  "money": 240,
+  "bond": {
+    "c": 5
+  },
+  "bias": null,
+  "plan": [
+    "work",
+    "practice",
+    "rest"
+  ],
+  "flags": {
+    "week.energy": 10,
+    "week.money": 220,
+    "week.bond": 5,
+    "practiced": 1
+  },
+  "choices": {
+    "proto.e01.s2": "a",
+    "proto.c01.4": "a",
+    "proto.e02.s2": "a",
+    "proto.e03.s2": "a",
+    "proto.c03.6": "a",
+    "proto.e04.s2": "a",
+    "proto.c05.4": "a"
+  },
+  "seen": [
+    "proto.p01",
+    "proto.p02",
+    "proto.e01",
+    "proto.c01",
+    "proto.p03",
+    "proto.p04",
+    "proto.e02",
+    "proto.c02",
+    "proto.p05",
+    "proto.p06",
+    "proto.e03",
+    "proto.c03",
+    "proto.p07",
+    "proto.p08",
+    "proto.p18",
+    "proto.e04",
+    "proto.c04",
+    "proto.p09",
+    "proto.c05"
+  ],
+  "cards": {},
+  "memories": [],
+  "terms": [],
+  "games": {},
+  "ticket": "pending",
+  "rush": {
+    "round": "first",
+    "stage": "code",
+    "tier": "normal",
+    "proxy": false,
+    "practiced": true,
+    "close": false,
+    "tabUsed": false,
+    "group": "front",
+    "seats": [
+      18,
+      0,
+      15,
+      29,
+      28,
+      8,
+      17,
+      21,
+      11,
+      27,
+      12,
+      13,
+      3,
+      9,
+      5,
+      4,
+      16,
+      1,
+      14,
+      24,
+      7,
+      6,
+      2,
+      20
+    ],
+    "mapAt": 12000,
+    "perSec": 2,
+    "seat": 20,
+    "code": "5722",
+    "misses": 0
+  },
+  "queue": [],
+  "rng": 4039202509
+}

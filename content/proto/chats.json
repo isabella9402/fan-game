@@ -1,0 +1,741 @@
+[
+  {
+    "id": "proto.c01",
+    "week": 1,
+    "room": "group",
+    "messages": [
+      {
+        "from": "jo",
+        "text": {
+          "en": "TOUR. TOUR TOUR TOUR",
+          "ko": ""
+        }
+      },
+      {
+        "from": "leti",
+        "text": {
+          "en": "Confirmed by the official account. Sale date comes later.",
+          "ko": ""
+        }
+      },
+      {
+        "from": "tess",
+        "text": {
+          "en": "my wallet just made a small noise",
+          "ko": ""
+        }
+      },
+      {
+        "from": "jo",
+        "text": {
+          "en": "you. concert buddy. are we doing this",
+          "ko": ""
+        }
+      },
+      {
+        "choices": [
+          {
+            "id": "a",
+            "text": {
+              "en": "We are doing this",
+              "ko": ""
+            },
+            "effect": {
+              "bond.c": 1
+            },
+            "reply": {
+              "en": "GOOD. i already told my mirror.",
+              "ko": ""
+            }
+          },
+          {
+            "id": "b",
+            "text": {
+              "en": "If I can afford it",
+              "ko": ""
+            },
+            "reply": {
+              "en": "fair. we count first, scream second.",
+              "ko": ""
+            }
+          }
+        ]
+      },
+      {
+        "from": "leti",
+        "text": {
+          "en": "Helpful list: ticket, travel, food. Save for all three.",
+          "ko": ""
+        }
+      },
+      {
+        "from": "tess",
+        "text": {
+          "en": "adding a fourth line: emergency lightstick batteries",
+          "ko": ""
+        }
+      },
+      {
+        "from": "jo",
+        "text": {
+          "en": "and a throat lozenge. for me. i know myself",
+          "ko": ""
+        }
+      }
+    ]
+  },
+  {
+    "id": "proto.c02",
+    "week": 2,
+    "room": "group",
+    "messages": [
+      {
+        "from": "tess",
+        "text": {
+          "en": "rumor math: 120 plus 50 travel. that's 170 coins",
+          "ko": ""
+        }
+      },
+      {
+        "from": "leti",
+        "text": {
+          "en": "Rumor only. But it is a sensible target.",
+          "ko": ""
+        }
+      },
+      {
+        "from": "tess",
+        "text": {
+          "en": "allowance is slow. shifts are faster. naps are free",
+          "ko": ""
+        }
+      },
+      {
+        "from": "jo",
+        "text": {
+          "en": "close seats are 180 before travel. i looked and fainted",
+          "ko": ""
+        }
+      },
+      {
+        "from": "jo",
+        "text": {
+          "en": "back row with you beats front row alone btw",
+          "ko": ""
+        }
+      },
+      {
+        "from": "leti",
+        "text": {
+          "en": "That was almost gentle, Jo.",
+          "ko": ""
+        }
+      },
+      {
+        "from": "jo",
+        "text": {
+          "en": "I HAVE DEPTH",
+          "ko": ""
+        }
+      },
+      {
+        "from": "tess",
+        "text": {
+          "en": "saving this moment. filed under rare",
+          "ko": ""
+        }
+      },
+      {
+        "from": "leti",
+        "text": {
+          "en": "Work a shift if you can. Rest if you cannot.",
+          "ko": ""
+        }
+      }
+    ]
+  },
+  {
+    "id": "proto.c03",
+    "week": 3,
+    "room": "group",
+    "messages": [
+      {
+        "from": "jo",
+        "text": {
+          "en": "practice tonight?? clock is open",
+          "ko": ""
+        }
+      },
+      {
+        "from": "tess",
+        "text": {
+          "en": "can't. reorganizing my card binder by emotional damage",
+          "ko": ""
+        }
+      },
+      {
+        "from": "leti",
+        "text": {
+          "en": "Reminder: official app only. No seats from strangers.",
+          "ko": ""
+        }
+      },
+      {
+        "from": "tess",
+        "text": {
+          "en": "especially strangers with seven posts and big promises",
+          "ko": ""
+        }
+      },
+      {
+        "from": "leti",
+        "text": {
+          "en": "Practice helps. It is not a promise, but it helps.",
+          "ko": ""
+        }
+      },
+      {
+        "from": "jo",
+        "text": {
+          "en": "if anyone asks you to pay first, SEND IT HERE",
+          "ko": ""
+        }
+      },
+      {
+        "choices": [
+          {
+            "id": "a",
+            "text": {
+              "en": "Promise. Screenshot first, panic second.",
+              "ko": ""
+            },
+            "reply": {
+              "en": "that's my buddy",
+              "ko": ""
+            }
+          },
+          {
+            "id": "b",
+            "text": {
+              "en": "What if it looks really real?",
+              "ko": ""
+            },
+            "effect": {
+              "bond.c": 1
+            },
+            "reply": {
+              "en": "then we check together. real sellers don't rush you.",
+              "ko": ""
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "proto.c04",
+    "week": 4,
+    "room": "group",
+    "messages": [
+      {
+        "from": "leti",
+        "text": {
+          "en": "Ticket day checklist:\n- charger\n- saved login\n- quiet room",
+          "ko": ""
+        }
+      },
+      {
+        "from": "jo",
+        "text": {
+          "en": "quiet room?? in MY house??",
+          "ko": ""
+        }
+      },
+      {
+        "from": "tess",
+        "text": {
+          "en": "i've bribed my cat with a box",
+          "ko": ""
+        }
+      },
+      {
+        "from": "tess",
+        "text": {
+          "en": "negotiations ongoing. he now wants a second, larger box",
+          "ko": ""
+        }
+      },
+      {
+        "from": "jo",
+        "text": {
+          "en": "sleep early this week. that's an order",
+          "ko": ""
+        }
+      },
+      {
+        "from": "leti",
+        "text": {
+          "en": "You posted at 3 a.m. yesterday.",
+          "ko": ""
+        }
+      },
+      {
+        "from": "jo",
+        "text": {
+          "en": "that was RESEARCH",
+          "ko": ""
+        }
+      },
+      {
+        "from": "leti",
+        "text": {
+          "en": "Whatever happens next week, we tell each other. Good or bad.",
+          "ko": ""
+        }
+      }
+    ]
+  },
+  {
+    "id": "proto.c05",
+    "week": 5,
+    "room": "group",
+    "when": {
+      "ticket": "pending"
+    },
+    "messages": [
+      {
+        "from": "jo",
+        "text": {
+          "en": "IT'S TODAY. i ate one cracker. that's all i can do",
+          "ko": ""
+        }
+      },
+      {
+        "from": "tess",
+        "text": {
+          "en": "wearing my lucky socks. they do not match. intentional",
+          "ko": ""
+        }
+      },
+      {
+        "from": "leti",
+        "text": {
+          "en": "Breathe. Log in early. Do not refresh in the queue.",
+          "ko": ""
+        }
+      },
+      {
+        "from": "jo",
+        "text": {
+          "en": "buddy. say something before i combust",
+          "ko": ""
+        }
+      },
+      {
+        "choices": [
+          {
+            "id": "a",
+            "text": {
+              "en": "See you on the other side",
+              "ko": ""
+            },
+            "reply": {
+              "en": "other side. with seats. or with snacks.",
+              "ko": ""
+            }
+          },
+          {
+            "id": "b",
+            "text": {
+              "en": "I'm really nervous",
+              "ko": ""
+            },
+            "effect": {
+              "bond.c": 1
+            },
+            "reply": {
+              "en": "me too. shaky hands club. we click anyway.",
+              "ko": ""
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "proto.c06",
+    "week": 6,
+    "room": "group",
+    "when": {
+      "ticket": "won"
+    },
+    "messages": [
+      {
+        "from": "tess",
+        "text": {
+          "en": "seat map says we're in the same galaxy. amazing",
+          "ko": ""
+        }
+      },
+      {
+        "from": "leti",
+        "text": {
+          "en": "Meet at the big poster, two hours early.",
+          "ko": ""
+        }
+      },
+      {
+        "from": "jo",
+        "text": {
+          "en": "i'm bringing spare batteries. you WILL forget",
+          "ko": ""
+        }
+      },
+      {
+        "from": "leti",
+        "text": {
+          "en": "Some of us missed out. Be gentle when you post.",
+          "ko": ""
+        }
+      },
+      {
+        "from": "tess",
+        "text": {
+          "en": "yes. excited in here, soft out there",
+          "ko": ""
+        }
+      },
+      {
+        "choices": [
+          {
+            "id": "a",
+            "text": {
+              "en": "I would never",
+              "ko": ""
+            },
+            "reply": {
+              "en": "you would. i packed four.",
+              "ko": ""
+            }
+          },
+          {
+            "id": "b",
+            "text": {
+              "en": "Bring me some, please",
+              "ko": ""
+            },
+            "effect": {
+              "bond.c": 1
+            },
+            "reply": {
+              "en": "already in my bag with your name on them",
+              "ko": ""
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "proto.c07",
+    "week": 6,
+    "room": "group",
+    "when": {
+      "ticket": "lost"
+    },
+    "messages": [
+      {
+        "from": "leti",
+        "text": {
+          "en": "Returns tonight. No pressure on anyone.",
+          "ko": ""
+        }
+      },
+      {
+        "from": "tess",
+        "text": {
+          "en": "seats or no seats, your spot in this chat is reserved",
+          "ko": ""
+        }
+      },
+      {
+        "from": "jo",
+        "text": {
+          "en": "i'm calling ten minutes before. you're not doing it alone",
+          "ko": ""
+        }
+      },
+      {
+        "from": "tess",
+        "text": {
+          "en": "wearing the lucky socks again. they've been washed. probably",
+          "ko": ""
+        }
+      },
+      {
+        "from": "leti",
+        "text": {
+          "en": "Whatever the screen says, I'm glad you're here.",
+          "ko": ""
+        }
+      },
+      {
+        "choices": [
+          {
+            "id": "a",
+            "text": {
+              "en": "Thank you. I needed that.",
+              "ko": ""
+            },
+            "effect": {
+              "bond.c": 1
+            },
+            "reply": {
+              "en": "anytime. literally. i don't sleep.",
+              "ko": ""
+            }
+          },
+          {
+            "id": "b",
+            "text": {
+              "en": "Okay. One more try.",
+              "ko": ""
+            },
+            "reply": {
+              "en": "one more. eyes open, thumb ready.",
+              "ko": ""
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "proto.c08",
+    "week": 2,
+    "room": "dm.c",
+    "when": {
+      "did": "msg"
+    },
+    "messages": [
+      {
+        "from": "jo",
+        "text": {
+          "en": "real talk. first concert. i'm scared i'll cry ugly",
+          "ko": ""
+        }
+      },
+      {
+        "choices": [
+          {
+            "id": "a",
+            "text": {
+              "en": "Cry ugly. I'll stand in front.",
+              "ko": ""
+            },
+            "effect": {
+              "bond.c": 1
+            },
+            "reply": {
+              "en": "you can't even block my elbow. but thank you",
+              "ko": ""
+            }
+          },
+          {
+            "id": "b",
+            "text": {
+              "en": "I don't know all the chants yet",
+              "ko": ""
+            },
+            "effect": {
+              "bond.c": 1
+            },
+            "reply": {
+              "en": "yell what you know. i'll cover the rest.",
+              "ko": ""
+            }
+          }
+        ]
+      },
+      {
+        "from": "jo",
+        "text": {
+          "en": "ok. now go to sleep",
+          "ko": ""
+        }
+      }
+    ]
+  },
+  {
+    "id": "proto.c09",
+    "week": 4,
+    "room": "dm.c",
+    "when": {
+      "did": "msg"
+    },
+    "messages": [
+      {
+        "from": "jo",
+        "text": {
+          "en": "if only one of us gets in, what happens",
+          "ko": ""
+        }
+      },
+      {
+        "choices": [
+          {
+            "id": "a",
+            "text": {
+              "en": "The other one gets a call",
+              "ko": ""
+            },
+            "effect": {
+              "bond.c": 1
+            },
+            "reply": {
+              "en": "deal. whole night. bad camera and all.",
+              "ko": ""
+            }
+          },
+          {
+            "id": "b",
+            "text": {
+              "en": "Don't say that",
+              "ko": ""
+            },
+            "reply": {
+              "en": "not saying it won't stop it. we call each other. deal?",
+              "ko": ""
+            }
+          }
+        ]
+      },
+      {
+        "from": "you",
+        "text": {
+          "en": "Deal.",
+          "ko": ""
+        }
+      }
+    ]
+  },
+  {
+    "id": "proto.c10",
+    "week": 5,
+    "room": "dm.c",
+    "when": {
+      "ticket": "lost"
+    },
+    "messages": [
+      {
+        "from": "jo",
+        "text": {
+          "en": "i'm still here. no need to type",
+          "ko": ""
+        }
+      },
+      {
+        "from": "jo",
+        "text": {
+          "en": "concert night i'm calling you. you're getting every chant, badly",
+          "ko": ""
+        }
+      }
+    ]
+  },
+  {
+    "id": "proto.c11",
+    "week": 7,
+    "room": "dm.c",
+    "when": {
+      "path": "home"
+    },
+    "messages": [
+      {
+        "from": "jo",
+        "text": {
+          "en": "i'm in. it's huge. i wish you were next to me",
+          "ko": ""
+        }
+      },
+      {
+        "from": "jo",
+        "text": {
+          "en": "keep your phone charged. tonight you're in my pocket",
+          "ko": ""
+        }
+      },
+      {
+        "choices": [
+          {
+            "id": "a",
+            "text": {
+              "en": "Show me everything",
+              "ko": ""
+            },
+            "reply": {
+              "en": "starting with the floor. sorry. FLIPPING.",
+              "ko": ""
+            }
+          },
+          {
+            "id": "b",
+            "text": {
+              "en": "Have fun for both of us",
+              "ko": ""
+            },
+            "effect": {
+              "bond.c": 1
+            },
+            "reply": {
+              "en": "no. you're having some of it. pick up when i call.",
+              "ko": ""
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "proto.c12",
+    "week": 7,
+    "room": "group",
+    "messages": [
+      {
+        "from": "leti",
+        "text": {
+          "en": "Doors are open. Everyone, water.",
+          "ko": ""
+        }
+      },
+      {
+        "from": "tess",
+        "text": {
+          "en": "traded three cards in line. my binder has never been happier",
+          "ko": ""
+        }
+      },
+      {
+        "from": "jo",
+        "text": {
+          "en": "MY VOICE IS WARMING UP. neighbors say otherwise",
+          "ko": ""
+        }
+      },
+      {
+        "from": "leti",
+        "text": {
+          "en": "i can see the stage",
+          "ko": ""
+        }
+      },
+      {
+        "from": "tess",
+        "text": {
+          "en": "leti lost her punctuation. it's starting",
+          "ko": ""
+        }
+      }
+    ]
+  }
+]

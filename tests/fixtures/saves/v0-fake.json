@@ -1,0 +1,21 @@
+{
+  "v": 0,
+  "route": "kpop",
+  "savedAt": 500,
+  "build": "fixture",
+  "player": { "name": "", "look": "" },
+  "at": { "year": 1, "chapter": 1, "week": 3, "phase": "news" },
+  "energy": 7,
+  "coins": 130,
+  "bond": { "c": 4 },
+  "bias": null,
+  "plan": [],
+  "flags": {},
+  "choices": {},
+  "seen": [],
+  "cards": {},
+  "memories": [],
+  "terms": [],
+  "games": {},
+  "rng": 42
+}
