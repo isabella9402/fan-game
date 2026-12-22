@@ -12,6 +12,7 @@ import {
   type BubbleLine,
   type CastData,
   type Dir,
+  type Side,
   type SpriteId,
   type Tap,
   type Tile,
@@ -158,6 +159,39 @@ export function createWorld(area: AreaData, cast: CastData, lines: BubbleLine[],
 
 const between = (world: World, range: { min: number; max: number }) => range.min + (range.max - range.min) * random(world);
 
+// ---------- where one can stand ----------
+
+/** True for someone who has to stand still: being walked up to, or speaking. */
+const held = (world: World, w: Walker) => world.target === w.id || world.bubble?.who === w.id;
+
+const queues = new WeakMap<AreaData, Tile[]>();
+/** The places of the queue, front first. */
+function queuePlaces(area: AreaData): Tile[] {
+  let places = queues.get(area);
+  if (!places) {
+    const number = (name: string) => Number(QUEUE_SPOT.exec(name)![1]);
+    const names = Object.keys(area.spots).filter((name) => QUEUE_SPOT.test(name));
+    queues.set(area, (places = names.sort((a, b) => number(a) - number(b)).map((name) => area.spots[name]!)));
+  }
+  return places;
+}
+
+/** Tiles no order may end on: somebody stands there, or the queue does. */
+function takenTiles(world: World): Set<number> {
+  const width = gridOf(world.area).width;
+  const tiles = new Set(queuePlaces(world.area).map(([x, y]) => y * width + x));
+  for (const w of world.people) {
+    if (!w.next && (!w.path.length || held(world, w))) tiles.add(w.tile[1] * width + w.tile[0]);
+  }
+  return tiles;
+}
+
+/** Whether the player may stop on a tile: walkable, on the map, and nobody standing or queueing there. */
+export function free(world: World, tx: number, ty: number): boolean {
+  const grid = gridOf(world.area);
+  return walkable(grid, [tx, ty]) && !takenTiles(world).has(ty * grid.width + tx);
+}
+
 // ---------- orders ----------
 
 /** Sends the player to `goal`, keeping the step already being taken. */
@@ -181,37 +215,44 @@ function order(world: World, goal: Tile, target: string | null) {
   player.waitMs = 1;
 }
 
-/** The free tile beside any of `tiles` that is cheapest to walk to; else the nearest one can get. */
-function beside(world: World, tiles: Tile[]): Tile {
+/** The free tile among `tiles` that is cheapest to walk to, or null if none can be. */
+function cheapest(world: World, tiles: Tile[], taken: ReadonlySet<number>): Tile | null {
   const grid = gridOf(world.area);
   const from = resting(world.player);
   const crowded = standingTiles(world, world.player);
   let best: Tile | null = null;
   let cost = Infinity;
-  for (const [x, y] of tiles) {
-    // Below first: face to face is the nicer picture when two ways cost the same.
-    for (const near of [[x, y + 1], [x - 1, y], [x + 1, y], [x, y - 1]] as Tile[]) {
-      if (!walkable(grid, near) || tiles.some((t) => same(t, near))) continue;
-      const route = findPath(grid, from, near, crowded);
-      if (!route) continue;
-      // Not on top of somebody else, if there is another side.
-      const price = route.cost + (crowded.has(near[1] * grid.width + near[0]) ? C.PERSON_COST : 0);
-      if (price < cost) [best, cost] = [near, price];
-    }
+  for (const near of tiles) {
+    if (!walkable(grid, near) || taken.has(near[1] * grid.width + near[0])) continue;
+    const route = findPath(grid, from, near, crowded);
+    if (route && route.cost < cost) [best, cost] = [near, route.cost];
   }
-  return best ?? nearestReachable(grid, from, tiles[0]![0] + 0.5, tiles[0]![1] + 0.5);
+  return best;
+}
+
+/** The free tile nearest to [x, y] (in tiles) that the player can reach. */
+const nearestFree = (world: World, x: number, y: number, taken: ReadonlySet<number> = takenTiles(world)) =>
+  nearestReachable(gridOf(world.area), resting(world.player), x, y, taken);
+
+/**
+ * Where to stand to talk to someone at `spot`: at their side, so neither hides the other; else
+ * below; above only when nothing else can be reached.
+ */
+function approach(world: World, [x, y]: Tile): Tile {
+  const taken = takenTiles(world).add(y * gridOf(world.area).width + x);
+  return (
+    cheapest(world, [[x - 1, y], [x + 1, y]], taken) ??
+    cheapest(world, [[x, y + 1]], taken) ??
+    cheapest(world, [[x, y - 1]], taken) ??
+    nearestFree(world, x + 0.5, y + 0.5, taken)
+  );
 }
 
 /** What the player asked for with a tap. */
 export function tap(world: World, hit: Tap): void {
-  const grid = gridOf(world.area);
   if (hit.kind === 'person') {
     const other = world.people.find((w) => w.id === hit.id);
-    if (!other) return;
-    const spot = resting(other);
-    // Already next to them: stay and talk.
-    const near = Math.abs(spot[0] - world.player.tile[0]) + Math.abs(spot[1] - world.player.tile[1]) === 1;
-    order(world, near && !world.player.next ? world.player.tile : beside(world, [spot]), other.id);
+    if (other) order(world, approach(world, resting(other)), other.id);
     return;
   }
   if (hit.kind === 'prop') {
@@ -219,18 +260,18 @@ export function tap(world: World, hit: Tap): void {
     if (!prop) return;
     const [w, h] = prop.solid ?? [1, 1];
     const tiles = Array.from({ length: w * h }, (_, i): Tile => [prop.at[0] + (i % w), prop.at[1] + Math.floor(i / w)]);
-    order(world, beside(world, tiles), prop.id);
+    // Below first: facing the thing is the nicer picture when two ways cost the same.
+    const around = tiles.flatMap(([x, y]): Tile[] => [[x, y + 1], [x - 1, y], [x + 1, y], [x, y - 1]]);
+    const near = around.filter((n) => !tiles.some((t) => same(t, n)));
+    order(world, cheapest(world, near, takenTiles(world)) ?? nearestFree(world, prop.at[0] + 0.5, prop.at[1] + 0.5), prop.id);
     return;
   }
   const [x, y] = hit.tile;
-  // The tile itself when it can be walked to, else the closest one that can.
-  order(world, nearestReachable(grid, resting(world.player), x + 0.5, y + 0.5), null);
+  // The tile itself when the player can stop there, else the closest one where she can.
+  order(world, nearestFree(world, x + 0.5, y + 0.5), null);
 }
 
 // ---------- time ----------
-
-/** True for someone who has to stand still: being walked up to, or speaking. */
-const held = (world: World, w: Walker) => world.target === w.id || world.bubble?.who === w.id;
 
 function startStep(walker: Walker, over: number) {
   walker.next = walker.path.shift()!;
@@ -250,6 +291,13 @@ function glide(walker: Walker, speed: number): boolean {
   return true;
 }
 
+function sideOf(speaker: Tile, player: Tile): Side {
+  const dx = player[0] - speaker[0];
+  const dy = player[1] - speaker[1];
+  if (dx && Math.abs(dx) >= Math.abs(dy)) return dx < 0 ? 'left' : 'right';
+  return dy < 0 ? 'above' : 'below';
+}
+
 function movePlayer(world: World, events: WorldEvent[]) {
   const player = world.player;
   const arrived = player.next ? glide(player, C.PLAYER_SPEED) : false;
@@ -262,6 +310,12 @@ function movePlayer(world: World, events: WorldEvent[]) {
   const other = world.people.find((w) => w.id === world.target);
   // Someone on the move finishes their step first.
   if (other?.next) return;
+  // Somebody has come to stand here since the order was given: move on to a free tile.
+  const [x, y] = player.tile;
+  if (!free(world, x, y)) {
+    order(world, other ? approach(world, other.tile) : nearestFree(world, x + 0.5, y + 0.5), world.target);
+    return;
+  }
   player.waitMs = 0;
   events.push({ type: 'arrived', tile: [player.tile[0], player.tile[1]], target: world.target });
   world.target = null;
@@ -269,7 +323,8 @@ function movePlayer(world: World, events: WorldEvent[]) {
   player.dir = facing(player.tile, other.tile, player.dir);
   other.dir = facing(other.tile, player.tile, other.dir);
   if (other.lines.length) {
-    world.bubble = { who: other.id, line: other.lines[other.said % other.lines.length]!, msLeft: C.BUBBLE_MS };
+    const line = other.lines[other.said % other.lines.length]!;
+    world.bubble = { who: other.id, line, msLeft: C.BUBBLE_MS, side: sideOf(other.tile, player.tile) };
     other.said++;
   }
 }
@@ -295,7 +350,10 @@ function moveWalker(world: World, walker: Walker, taken: Map<number, number>) {
   if (walker.next) return;
   if (arrived && !walker.path.length && walker.route) {
     const wait = world.area.routes[walker.route]![walker.leg]!.waitS * 1000;
-    walker.waitMs = wait * (1 + C.WAIT_SPREAD * (2 * random(world) - 1));
+    const spread = 1 + C.WAIT_SPREAD * (2 * random(world) - 1);
+    // Nobody stops on the tile the player is on or heading for.
+    const { player } = world;
+    walker.waitMs = same(walker.tile, player.path.at(-1) ?? resting(player)) ? 0 : wait * spread;
   }
   // Only the queue walks without a route: at the end of it, face the door end of the line.
   if (arrived && !walker.path.length && !walker.route) {
@@ -332,10 +390,7 @@ function moveWalker(world: World, walker: Walker, taken: Map<number, number>) {
 
 /** Now and then the front of the queue goes to the back and everyone else moves up. */
 function shuffleQueue(world: World) {
-  const places = Object.keys(world.area.spots)
-    .filter((name) => QUEUE_SPOT.test(name))
-    .sort((a, b) => Number(QUEUE_SPOT.exec(a)![1]) - Number(QUEUE_SPOT.exec(b)![1]))
-    .map((name) => world.area.spots[name]!);
+  const places = queuePlaces(world.area);
   const queue: Walker[] = [];
   for (const place of places) {
     const w = world.people.find((p) => !p.route && same(p.path.at(-1) ?? resting(p), place));
@@ -401,23 +456,25 @@ export function frame(walker: Walker): { column: number; mirrored: boolean } {
 }
 
 /**
- * What is under a finger at world art pixel (x, y). People reach at least 44 CSS px; of those
- * under the finger the one whose middle is nearest wins; otherwise it is a walk order.
+ * What is under a finger at world art pixel (x, y). A person is their drawn body (the 26 x 40
+ * frame), widened to at least 44 CSS px. Of the bodies under the finger the one drawn in front
+ * wins; next to a body but on none, the nearest middle; otherwise it is a walk order.
  * `cssPerPx` is how many CSS px one art pixel takes on screen (zoom / devicePixelRatio).
  */
 export function hit(world: World, xPx: number, yPx: number, cssPerPx: number = C.CSS_PER_PX): Tap {
   const reach = C.TOUCH_CSS_PX / 2 / cssPerPx;
-  const halfWidth = Math.max(C.BODY.halfWidth, reach);
-  const halfHeight = Math.max(C.BODY.halfHeight, reach);
   let found: string | null = null;
+  // The feet row of the body under the finger; -Infinity while there is only a near miss.
+  let front = -Infinity;
   let distance = Infinity;
   for (const w of world.people) {
     const [x, y] = feet(w);
     const dx = Math.abs(xPx - x);
-    const dy = Math.abs(yPx - (y - C.BODY.middle));
-    if (dx > halfWidth || dy > halfHeight) continue;
+    const dy = Math.abs(yPx - (y - SPRITE.feet + SPRITE.h / 2));
+    if (dx > Math.max(SPRITE.w / 2, reach) || dy > Math.max(SPRITE.h / 2, reach)) continue;
+    const row = dx <= SPRITE.w / 2 && dy <= SPRITE.h / 2 ? y : -Infinity;
     const d = Math.hypot(dx, dy);
-    if (d < distance) [found, distance] = [w.id, d];
+    if (row > front || (row === front && d < distance)) [found, front, distance] = [w.id, row, d];
   }
   if (found) return { kind: 'person', id: found };
   // Nothing in the walk test can be used, so props are walked to like any other place.

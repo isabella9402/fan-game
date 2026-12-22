@@ -19,4 +19,3 @@ export const BUBBLE_MS = 3500; // vì sao: đủ đọc một câu 45 ký tự
 
 export const TOUCH_CSS_PX = 44; // vì sao: vùng chạm tối thiểu của ngưỡng chất lượng
 export const CSS_PER_PX = 3; // vì sao: máy 390 px ở 3x phóng 9, một điểm tranh là 3 px CSS
-export const BODY = { halfWidth: 8, halfHeight: 15, middle: 14 } as const; // vì sao: thân người 16x30 điểm tranh, tâm trên gót 14

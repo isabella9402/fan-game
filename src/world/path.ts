@@ -106,16 +106,19 @@ export function findPath(grid: Grid, from: Tile, to: Tile, crowded?: ReadonlySet
   return null;
 }
 
-/** Of the tiles that can be walked to from `from`, the one whose middle is nearest to [x, y] (in tiles). */
-export function nearestReachable(grid: Grid, from: Tile, x: number, y: number): Tile {
+/**
+ * Of the tiles that can be walked to from `from`, the one whose middle is nearest to [x, y] (in
+ * tiles). `taken` tiles are walked through but never chosen.
+ */
+export function nearestReachable(grid: Grid, from: Tile, x: number, y: number, taken?: ReadonlySet<number>): Tile {
   const seen = new Set([from[1] * grid.width + from[0]]);
   let found = from;
-  let distance = Math.hypot(from[0] + 0.5 - x, from[1] + 0.5 - y);
+  let distance = Infinity;
   for (const cell of seen) {
     const cx = cell % grid.width;
     const cy = Math.floor(cell / grid.width);
     const d = Math.hypot(cx + 0.5 - x, cy + 0.5 - y);
-    if (d < distance) {
+    if (d < distance && !taken?.has(cell)) {
       distance = d;
       found = [cx, cy];
     }

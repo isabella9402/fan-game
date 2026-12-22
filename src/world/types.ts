@@ -147,10 +147,14 @@ export interface Walker {
   said: number;
 }
 
+export type Side = 'left' | 'right' | 'below' | 'above';
+
 export interface Bubble {
   who: string;
   line: string;
   msLeft: number;
+  /** Where the player stood, seen from the speaker, when the line began. */
+  side: Side;
 }
 
 /** Everything that moves. It lives beside the store, never in it, and is rebuilt on entry. */

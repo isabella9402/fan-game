@@ -6,7 +6,7 @@ import { BUBBLES, CAST, STREET } from '../src/world/data';
 import { collisionGrid, walkable } from '../src/world/grid';
 import { findPath } from '../src/world/path';
 import { TILE, type Tile, type Walker, type World, type WorldEvent } from '../src/world/types';
-import { createWorld, feet, frame, hit, tap, tick } from '../src/world/world';
+import { createWorld, feet, frame, free, hit, tap, tick } from '../src/world/world';
 
 const grid = collisionGrid(STREET);
 const FRAME = 1000 / 60;
@@ -26,6 +26,11 @@ function run(world: World, ms: number): WorldEvent[] {
   return events;
 }
 const walkTo = (world: World, tile: Tile) => tap(world, { kind: 'walk', tile });
+/** Ticks until the order under way is done: the queue moves on again soon after. */
+function arrive(world: World) {
+  for (let i = 0; i < 60 * 30; i++) if (tick(world, FRAME).length) return;
+  throw new Error('never arrived');
+}
 
 function shortest(from: Tile, to: Tile): number {
   const distance = new Map([[`${from}`, 0]]);
@@ -197,6 +202,115 @@ describe('walking up to someone', () => {
   });
 });
 
+describe('where the player stops', () => {
+  const queueSpots = [1, 2, 3, 4].map((n) => STREET.spots[`queue-${n}`]!);
+  const put = (world: World, id: string, x: number, y: number) => (get(world, id).tile = [x, y]);
+  const on = (world: World, tile: Tile) => world.people.filter((w) => `${w.tile}` === `${tile}`).map((w) => w.id);
+
+  it('never on somebody: a tap on the road below Tess does not end inside her', () => {
+    const world = quiet();
+    world.player.tile = [16, 8];
+    expect(get(world, 'tess').tile).toEqual([13, 8]);
+    walkTo(world, [13, 9]);
+    run(world, 5000);
+    expect(world.player.tile).not.toEqual([13, 8]);
+    expect(on(world, world.player.tile)).toEqual([]);
+    expect(apart(world.player.tile, [13, 8])).toBe(1);
+  });
+
+  it('never on a queue spot, even a tapped one', () => {
+    const world = quiet();
+    walkTo(world, [16, 17]);
+    run(world, 8000);
+    expect(queueSpots).not.toContainEqual(world.player.tile);
+    expect(apart(world.player.tile, [16, 17])).toBe(1);
+  });
+
+  it('moves on if somebody has come to stand there since the order', () => {
+    const world = quiet();
+    walkTo(world, [2, 17]);
+    run(world, 500);
+    put(world, 'jo', 2, 17);
+    const events = run(world, 8000);
+    expect(events).toHaveLength(1);
+    expect(world.player.tile).not.toEqual([2, 17]);
+    expect(apart(world.player.tile, [2, 17])).toBe(1);
+  });
+
+  it('tells the screen which tiles are free to step on', () => {
+    const world = quiet();
+    expect(free(world, 13, 8)).toBe(false); // Tess
+    expect(free(world, 12, 8)).toBe(true);
+    expect(free(world, 13, 9)).toBe(false); // road
+    expect(free(world, -1, 8)).toBe(false);
+    expect(free(world, 1, 99)).toBe(false);
+    for (const [x, y] of queueSpots) expect(free(world, x, y)).toBe(false);
+  });
+
+  const ids = ['jo', 'tess', 'leti', 'passer.01', 'passer.02', 'passer.03', 'passer.04'];
+  const starts: Tile[] = [[16, 10], [2, 8], [28, 8], [1, 33], [28, 24], [13, 7], [9, 19], [20, 16], [12, 16]];
+
+  it.each(ids)('at the side of %s from anywhere, facing each other', (id) => {
+    for (const from of starts) {
+      const world = quiet();
+      world.player.tile = [from[0], from[1]];
+      const other = get(world, id);
+      tap(world, { kind: 'person', id });
+      arrive(world);
+      const [x, y] = other.tile;
+      const side = world.player.tile[0] < x ? 'left' : 'right';
+      expect([[x - 1, y], [x + 1, y]], `from ${from}`).toContainEqual(world.player.tile);
+      expect(on(world, world.player.tile)).toEqual([]);
+      expect(world.player.dir).toBe(side === 'left' ? 'right' : 'left');
+    }
+  });
+
+  it('says on which side she stands', () => {
+    for (const [from, side] of [[[2, 17], 'left'], [[28, 17], 'right']] as const) {
+      const world = quiet();
+      world.player.tile = [from[0], from[1]];
+      tap(world, { kind: 'person', id: 'passer.02' });
+      while (!world.bubble) tick(world, FRAME);
+      expect(world.bubble.side).toBe(side);
+      expect(get(world, 'passer.02').dir).toBe(side);
+    }
+  });
+
+  /** Sends the player to `id` with the given tiles occupied by the other named people. */
+  function talk(id: string, blocked: Tile[]) {
+    const world = quiet();
+    blocked.forEach(([x, y], i) => put(world, ['jo', 'tess', 'leti'][i]!, x, y));
+    tap(world, { kind: 'person', id });
+    arrive(world);
+    return world;
+  }
+
+  it('below when both sides are taken, above only when below is too', () => {
+    // queue-2 is at (16,17).
+    const below = talk('passer.02', [[15, 17], [17, 17]]);
+    expect(below.player.tile).toEqual([16, 18]);
+    expect(below.bubble!.side).toBe('below');
+    expect(below.player.dir).toBe('up');
+    const above = talk('passer.02', [[15, 17], [17, 17], [16, 18]]);
+    expect(above.player.tile).toEqual([16, 16]);
+    expect(above.bubble!.side).toBe('above');
+    // Below queue-4 stands the cafe's sign.
+    const sign = talk('passer.04', [[11, 17], [13, 17]]);
+    expect(sign.player.tile).toEqual([12, 16]);
+  });
+
+  it('on a free tile even when all four sides are taken', () => {
+    const world = talk('passer.02', [[15, 17], [17, 17], [16, 18]]);
+    put(world, 'passer.04', 16, 16);
+    world.player.tile = [2, 17];
+    tap(world, { kind: 'person', id: 'passer.02' });
+    arrive(world);
+    expect(world.bubble!.who).toBe('passer.02');
+    expect(on(world, world.player.tile)).toEqual([]);
+    expect(queueSpots).not.toContainEqual(world.player.tile);
+  });
+});
+
 describe('what is under the finger', () => {
   /** Three people shoulder to shoulder on the lower pavement. */
   function three() {
@@ -228,6 +342,26 @@ describe('what is under the finger', () => {
     }
     // The head is part of the body.
     expect(hit(world, x, y - 14)).toEqual({ kind: 'person', id: 'jo' });
+  });
+
+  it('picks the front person on their hair and face, the back one above their head', () => {
+    const world = quiet();
+    get(world, 'jo').tile = [8, 18];
+    get(world, 'tess').tile = [8, 19];
+    const [x, soles] = feet(get(world, 'tess'));
+    for (const up of [3, 14, 23, 28, 34]) {
+      for (const cssPerPx of [3, 1]) expect(hit(world, x, soles - up, cssPerPx), `${up}`).toEqual({ kind: 'person', id: 'tess' });
+    }
+    expect(hit(world, x, soles - 45)).toEqual({ kind: 'person', id: 'jo' });
+  });
+
+  it('prefers the body under the finger to a near miss of somebody else', () => {
+    const world = quiet();
+    get(world, 'jo').tile = [8, 18];
+    get(world, 'tess').tile = [10, 19];
+    const [x, soles] = feet(get(world, 'jo'));
+    // At zoom 1 Tess reaches this far too, and stands further in front.
+    expect(hit(world, x + 12, soles - 20, 1)).toEqual({ kind: 'person', id: 'jo' });
   });
 
   it('is a walk order anywhere else, the player included', () => {
@@ -281,6 +415,11 @@ describe('the crowd', () => {
 });
 
 describe('nobody is ever stuck (S4)', () => {
+  /** Somebody standing where the player is, or the queue's place: checked apart from `free`. */
+  const occupied = (world: World) =>
+    world.people.some((w) => !w.next && !w.path.length && `${w.tile}` === `${world.player.tile}`) ||
+    [1, 2, 3, 4].some((n) => `${STREET.spots[`queue-${n}`]}` === `${world.player.tile}`);
+
   /** 250 random taps; returns the longest the player had an order and did not move. */
   function play(seed: number, crowd: number) {
     const world = make(seed, crowd);
@@ -307,7 +446,11 @@ describe('nobody is ever stuck (S4)', () => {
         const p = world.player;
         const ordered = !!p.next || p.path.length > 0 || p.waitMs > 0;
         const before = `${p.tile} ${p.next} ${p.progress}`;
-        arrivals += tick(world, FRAME).length;
+        const events = tick(world, FRAME);
+        arrivals += events.length;
+        if (events.length) expect(free(world, p.tile[0], p.tile[1]), `seed ${seed}, tap ${taps}`).toBe(true);
+        // And while she stays there, nobody comes to stand on her.
+        if (!p.next && !p.path.length && !p.waitMs && taps > 0) expect(occupied(world), `seed ${seed}, tap ${taps}`).toBe(false);
         stopped = ordered && `${p.tile} ${p.next} ${p.progress}` === before ? stopped + FRAME : 0;
         worst = Math.max(worst, stopped);
         expect(walkable(grid, p.tile)).toBe(true);

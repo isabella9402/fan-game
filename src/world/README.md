@@ -60,9 +60,22 @@ Rows, in order (`SPRITES`): `you`, `jo`, `tess`, `leti`, `passer.a`, `passer.b`,
 
 A tapped person says the lines of their `who` in turn (`passer` lines for any passer).
 
+## Where the player stops
+- No order ends on a tile where someone stands, or on a queue spot: she takes the nearest free
+  tile she can reach. She still walks through people who are on the move.
+- Sent to a person, she stops at their side (left or right, the cheaper way), else below, and above
+  only when nothing else is reachable. Both turn to face each other, and `world.bubble.side`
+  (`'left' | 'right' | 'below' | 'above'`) says where she stands, seen from the speaker.
+
 ## For the screen builder
 `World` / `Walker` / `Tap` / `WorldEvent` in `types.ts` are fixed now; step 1 adds, in this folder:
 `createWorld(area, cast, lines, seed, crowd?)`, `tick(world, ms): WorldEvent[]` (changes `world` in
 place, fixed 1/60 s steps), `hit(world, xPx, yPx): Tap` (world art pixels; reach widened for a
 thumb), `tap(world, hit)`, `feet(walker): [xPx, yPx]`, `frame(walker): { column, mirrored }`.
 The walk test has no save: do not import `store.ts` from `walk.html`.
+
+- `free(world, tx, ty): boolean`: walkable, on the map, and nobody standing or queueing on the tile.
+  Ask it before a keyboard or d-pad step.
+- `hit` takes an optional fourth argument, CSS px per art px (zoom / devicePixelRatio, default 3).
+  A person is their 26 x 40 drawn body, widened to the thumb size; of bodies under the finger the
+  front one wins.
