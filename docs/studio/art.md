@@ -1,53 +1,41 @@
-# Hướng hình ảnh (bản ý tưởng, chờ chủ game chọn)
+# Hướng hình ảnh
 
-Ảnh ở `art/concept/` chỉ để xem hướng đi, chưa phải hình chính thức. Số stage, tên stage và câu chữ trên ảnh là ví dụ.
-Vẽ lại: `python art\concept\make.py` (cần Pillow; chạy lại cho đúng ảnh cũ). `pixel.py`, `chars.py`, `hud.py`, `bedroom.py`, `outdoor.py` là phần của nó.
+**Chủ game đã chốt:** phương án 1 "pastel ấm", phóng 3 lần, một khu phố liền. Ảnh ý tưởng ở `art/concept/` chỉ còn để tham khảo.
 
-Xem theo thứ tự: `00_bedroom_compare` → `01_bedroom_v1_cozy` → `02_bedroom_v2_neon` → `03_street` → `04_concert_dusk` → `05_characters`.
-
-## Khung và tỉ lệ
-- Ô 16 px, phóng 3 lần trên iPhone (390×844): thấy khoảng 8 ô ngang, 17,5 ô dọc. Màn gốc 130×282 px, ảnh xuất 2x là 780×1688.
-- Chỉ phóng số nguyên, không làm mờ. Chừa phía trên cho tai thỏ, phía dưới cho vạch home.
-- Phóng 4 lần thì nhân vật to hơn nhưng chỉ còn 6×13 ô, phố và sân concert sẽ chật. Đề xuất giữ 3 lần.
-- HUD: thanh tên stage, một dòng mục tiêu, nút điện thoại góc dưới phải (cạnh 69 px trên màn thật).
-
-## Hai phương án màu
-| Vai màu | 1: Pastel ấm | 2: Đêm neon |
-|---|---|---|
-| Tường / sàn | `#f6cdb9` / `#d9a178` | `#2b2361` / `#211a4a` |
-| Gỗ / chăn | `#b9744f` / `#c3a9ee` | `#3c3170` / `#5a2f8e` |
-| Viền | `#4a2c44` (nâu mận) | `#0b0720` (gần đen) |
-| Nhấn | `#ff8fa3` `#ffd66b` `#8fd1b8` `#9db4f2` | `#ff4fc3` `#ffe27a` `#4ff5d2` `#7c8cff` |
-| Chất | góc bo tròn, rèm, ván gỗ, đèn bàn vàng | góc vuông, sàn ô, đèn LED, biển neon |
-
-**Đề xuất phương án 1** (phố và concert đã vẽ theo nó):
-- Nhân vật và chữ nổi rõ trên nền sáng ở cỡ điện thoại; ở phương án 2 đồ đạc dễ chìm vào nhau.
-- Đổi được theo giờ (ngày, chạng vạng, đêm) mà vẫn cùng một game. Cảnh concert trong nhà có thể mượn ánh neon.
-
-## Nhân vật
-- Chibi đầu to: rộng khoảng 1 ô, cao khoảng 1,7–2 ô; đầu và tóc chiếm hơn nửa. Viền 1 px.
-- Người chơi đi bốn hướng, mỗi hướng 2 khung bước; trái là ảnh lật của phải.
-- Phân biệt bằng dáng trước, màu sau (xem dải bóng đen trong `05_characters`):
+## Khung, màu, nhân vật
+- Ô 16 px, phóng 3 lần trên iPhone: thấy khoảng 8 ô ngang, 17,5 ô dọc. Chỉ phóng số nguyên, không làm mờ.
+- Màu: viền `#4a2c44`; tường `#f6cdb9`; gỗ `#b9744f`; lát vỉa hè `#dccdcb`; đường `#7a7192`; cỏ `#a8d297`; nhấn `#ff8fa3` `#ffd66b` `#8fd1b8` `#b79cf0`.
+- Chibi đầu to: rộng khoảng 1 ô, cao khoảng 2 ô, viền 1 px. Bóng dưới chân do game vẽ, không nằm trong tranh.
+- Hoạ tiết chung của phố và lightstick: nửa vầng trăng có chấm (dấu fermata).
 
 | Ai | Dấu nhận ra |
 |---|---|
-| Người chơi | búi nhỏ trên đỉnh, hoodie tím, túi đeo chéo có huy hiệu |
-| Leti / Tess / Jo | đuôi tóc thấp, kính, túi vải / hai búi, balo, váy / mũ lưỡi trai lệch, giơ lightstick |
-| SEOJU / YEOUN / HWIMO | cao nhất, tóc vuốt dựng, áo dài / tóc dài, khăn / mũ tai bèo |
-| DODAM / RAON | tóc bông tròn, tai nghe đeo cổ / thấp nhất, chỏm tóc, áo phao |
+| `you` | búi nhỏ trên đỉnh, hoodie tím, túi đeo chéo |
+| `jo` / `tess` / `leti` | mũ lệch, giơ lightstick / hai búi, balo, váy / cao, đuôi tóc thấp, kính, áo len dài, túi vải |
+| `passer.a` / `b` / `c` | tóc đen dài, nơ hồng / tóc tím, balo cam to / đuôi ngựa, váy hồng |
+| `passer.d` / `e` / `f` | cô hàng xóm tóc uốn xám, túi đi chợ / mũ len quả bông, tóc tết / anh cao, kính, ống poster |
 
-- Người chơi và Leti có bóng đen gần nhau hơn các cặp khác; bản chính thức nên tách thêm.
-- Lightstick: nửa vầng trăng có chấm (dấu fermata).
+Leti được làm cao hơn và áo dài hơn so với ảnh ý tưởng để bóng đen khác người chơi rõ hơn.
 
-## Vẽ bằng code và gói ngoài
-- Trong ảnh này mọi thứ đều do code vẽ, kể cả hai bộ chữ; không dùng gì bên ngoài.
-- Nên tiếp tục tự vẽ: nhân vật, lightstick, album, card, đồ sự kiện fan (phần làm nên chất riêng).
-- Có thể lấy từ gói có giấy phép rõ: sàn, tường, đường, cây, đồ nội thất thường. Phải hợp màu, ghi vào `CREDITS.md`.
-- Chữ tiếng Hàn và tiếng Anh trong game sẽ dùng font thật (chọn sau, cần giấy phép rõ).
+## Quy trình xuất tranh
+Một lệnh: `python art\build.py` (cần `pip install pillow fonttools brotli`). Chạy lại cho đúng file cũ. PNG và font được commit, CI không cần Python.
 
-## Chủ game chọn
-1. Phương án 1 hay 2 (hoặc 1 cho đời thường, 2 cho concert).
-2. Cỡ phóng 3 lần (đề xuất) hay 4 lần.
-3. Nhân vật: tỉ lệ đầu thân như ảnh được chưa; người nào cần đổi dáng, tóc, màu.
-4. Người chơi có mấy mẫu ngoại hình để chọn (đề xuất: 4 kiểu tóc, 4 màu da, 6 màu áo).
-5. Điều khiển đi lại: chạm vào chỗ muốn tới (đề xuất) hay nút điều hướng trên màn hình. Ảnh chưa vẽ nút.
+| File trong `art/` | Việc |
+|---|---|
+| `build.py` | đọc bản đồ, ghép nền và lớp che, xuất, ghi `src/assets/manifest.json` |
+| `ground.py`, `fronts.py`, `props.py` | nền theo ô, sáu mặt tiền, đồ trên phố (tên hàm là `art` trong bản đồ) |
+| `chars.py`, `pixel.py` | nhân vật, đồ nghề vẽ |
+| `font.py` | cắt Galmuri11 theo chữ trong `content/walk/bubbles.json` và `src/walk/strings.ts` |
+| `preview.py` | ảnh xem thử ở `art/preview/` (cả phố 2x và ba khung điện thoại) |
+
+Kết quả trong `src/assets/`: `area/town.street.png` (512×576), `area/town.street.over.png`, `chars/street.png` (10 hàng × 9 khung 26×40), `fonts/galmuri11-walk.woff2`. Cả bốn khoảng 76 KB.
+
+- **Sửa chữ trong bong bóng hoặc giao diện, hay sửa bản đồ, thì phải chạy lại lệnh trên.** `manifest.json` giữ mã sha256 (file chữ đọc CRLF như LF) để test phát hiện khi quên.
+- **Lớp che** chỉ chứa phần có thể che người đứng phía sau và không đè người đứng phía trước: ngọn cây, mái trạm xe, màn hình công viên, đỉnh đồ cao, dây đèn ngang ngõ. Tán cây, mái kính và màn hình hơi trong để không mất dấu nhân vật.
+- Mái hiên tiệm nằm trên nền vì không có chỗ đứng phía sau nó.
+- **Đồ trong bản đồ:** ảnh canh mép trái ở `at`, đáy ở hàng cuối của móng. Ngoại lệ: cây và vòng gạch canh giữa vì rộng hơn móng. Dây cờ và đồ treo cao có phần đệm trong suốt bên dưới.
+- Chữ trong tranh chỉ là biển hiệu trang trí (ALBUMS, CAFE, PRINT, NET CAFE, MART).
+
+## Còn để sau
+- Chưa có hoạt ảnh môi trường (đèn, cờ đứng yên, đỡ tốn pin).
+- Người chơi chưa có mẫu ngoại hình để chọn (đề xuất: 4 kiểu tóc, 4 màu da, 6 màu áo).
