@@ -1,15 +1,15 @@
 # Trạng thái studio: game đu idol (chưa có tên)
 
-**Giai đoạn:** 3 Bản thử vòng chơi (thiết kế và công nghệ đã duyệt 22/12/2026) · **Nhánh:** `claude/adoring-brahmagupta-nwprkw` · **Deploy:** chưa có
+**Giai đoạn:** 3 Bản thử vòng chơi (thiết kế và công nghệ đã duyệt 22/12/2026) · **Nhánh:** `claude/adoring-brahmagupta-nwprkw` · **Deploy:** bản thử ô xám, chủ game bấm Run workflow ngày 22/12/2026 (commit `7466489` trên `main`), link `https://isabella9402.github.io/fan-game/`
 
 Repo này chỉ chứa game đu idol. Tài liệu được viết ở giai đoạn 1 và 2 trong một repo khác rồi chuyển sang đây ngày 22/12/2026.
 
 ## Đang làm
 - **Đợt 01 (bản thử ô xám) đã xong phần làm, chờ chủ game chơi.** Kết quả, số đo và lỗi đã biết ở cuối [batches/01-greybox.md](batches/01-greybox.md). Trò săn vé đã được làm lại thành mô phỏng ticketing thật theo [ticketing.md](ticketing.md).
-- Chủ game muốn link mở thẳng trên iPhone, nghĩa là chuyển repo sang công khai và bật GitHub Pages. Director đã soát repo (không có khóa, không có tài nguyên ngoài) và gửi hướng dẫn ba bước. Còn chờ chủ game trả lời hai việc: cho viết lại dòng cuối các commit của nhánh (đang ghi tên model, trái luật repo) và cho đẩy nhánh lên `main` (nút "Run workflow" chỉ hiện khi workflow nằm trên `main`). Workflow phát hành chưa chạy lần nào.
+- Repo đã công khai và bật GitHub Pages (chủ game làm ngày 22/12/2026). Director đã bỏ tên model khỏi dòng cuối các commit của nhánh và đẩy nhánh lên `main` theo lựa chọn của chủ game. Workflow `release` chạy đạt cả build lẫn deploy. Director không mở được trang từ máy làm việc (mạng chặn), nên chưa ai xác nhận trang hiển thị đúng ngoài chủ game.
 
 ## Chờ chủ game
-- Trả lời hai việc trên, làm ba bước trên GitHub (Public, bật Pages, Run workflow), rồi chơi bản thử khoảng 20 phút và trả lời ba câu hỏi của bản thử. Cách dự phòng: chạy trên Windows bằng `npm run build` rồi `npm run preview:lan`, mở từ iPhone cùng Wi-Fi.
+- Chơi bản thử trên iPhone qua link khoảng 20 phút và trả lời ba câu hỏi của bản thử. Cách dự phòng: chạy trên Windows bằng `npm run build` rồi `npm run preview:lan`, mở từ iPhone cùng Wi-Fi.
 - Soát 6 chuỗi tiếng Hàn đánh dấu (?) trong `ticketing.md` mục g.
 - Ba điểm director tạm quyết theo đề xuất của game-designer: chế độ thong thả làm người tay nhanh gần như chắc đỗ; trang tự tải lại cũng mất chỗ; khu sàn khó hơn khu tầng trên.
 - Nghe bộ mẫu giọng theo `audio.md` (tự làm trên Windows).
@@ -32,6 +32,7 @@ Repo này chỉ chứa game đu idol. Tài liệu được viết ở giai đo�
 | 22/12 | Code ở repo mới do chủ game tự tạo; giữ save bằng cài lên màn hình chính và bản sao save, không hứa offline; phát hành bằng nút "Run workflow", không phải đẩy lên `main` | Chủ game chọn ở cổng thiết kế |
 | 22/12 | Chủ game tạo repo riêng tư `fan-game`; duyệt kế hoạch đợt 01; chơi bản thử qua Wi-Fi chung với máy Windows, repo vẫn riêng tư | Chủ game chọn |
 | 22/12 | Trò săn vé mô phỏng đủ quy trình ticketing thật (giờ server, hàng chờ, 이선좌, thanh toán, 취켓팅), làm ngay trong đợt 01; thông báo của app vé bằng tiếng Hàn kèm dòng dịch | Chủ game yêu cầu và chọn mức "đủ quy trình" |
+| 22/12 | Chuyển repo sang công khai và phát hành bản thử lên GitHub Pages để mở thẳng trên iPhone; `main` nhận code của nhánh làm việc | Chủ game chọn thay cho cách chạy trên Windows |
 | 22/12 | Cái nhìn tích cực, cảm động và hài xen kẽ | Mục tiêu của chủ game |
 | 22/12 | Cả đời fan nhiều năm, phát hành theo chương; bản đầu là năm đầu tiên | Chủ game muốn đủ một đời fan mà vẫn sớm có bản chơi được |
 | 22/12 | Điện thoại dọc trước, PC cũng chạy | Chơi lúc rảnh, mở bằng link |
