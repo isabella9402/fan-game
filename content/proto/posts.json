@@ -14,6 +14,20 @@
     "likes": 48200
   },
   {
+    "id": "proto.p24",
+    "week": 1,
+    "account": "@jo_is_loud",
+    "kind": "friend",
+    "text": {
+      "en": "NOCTAVE TOUR!! it's jo, your loud concert buddy. we've been yelling about this for months. it's HAPPENING.",
+      "ko": ""
+    },
+    "tags": [
+      "#NOCTAVE_Tour"
+    ],
+    "likes": 340
+  },
+  {
     "id": "proto.p02",
     "week": 1,
     "account": "@3am_fermata",
@@ -26,6 +40,20 @@
       "#NOCTAVE_Tour"
     ],
     "likes": 2140
+  },
+  {
+    "id": "proto.p25",
+    "week": 2,
+    "account": "@jo_is_loud",
+    "kind": "friend",
+    "text": {
+      "en": "fan-club presale: got ONE seat. just mine, no plus one. public sale, we get YOU in.",
+      "ko": ""
+    },
+    "tags": [
+      "#TicketWar"
+    ],
+    "likes": 415
   },
   {
     "id": "proto.p03",
@@ -118,7 +146,7 @@
     "account": "@tess_sleeves",
     "kind": "friend",
     "text": {
-      "en": "made a savings chart. colored in one square. stared at it for ten minutes. very handsome square.",
+      "en": "i still need a seat too. made a savings chart, colored one square. very handsome square.",
       "ko": ""
     },
     "tags": [],

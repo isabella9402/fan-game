@@ -65,12 +65,17 @@ describe('seat map', () => {
   it.each([
     ['front', 11],
     ['middle', 7],
-    ['back', 2],
   ] as const)('%s opens with %i free seats losing 2 a second', (group, count) => {
     const map = onMap({ group });
     expect(new Set(map.seats).size).toBe(count);
     expect(map.seats.every((s) => s >= 0 && s < B.SEAT_GRID)).toBe(true);
     expect(T.freeSeats(map, 1000)).toHaveLength(count - 2);
+  });
+
+  it.each([false, true])('shows no map at the back of the queue: sold out (relaxed %s)', (relaxed) => {
+    expect(onMap({ group: 'back' }, relaxed)).toMatchObject({ stage: 'lost', seats: [] });
+    // The friend's tab is in the same place in line, so it cannot help either.
+    expect(onMap({ group: 'back', close: true }, relaxed)).toMatchObject({ stage: 'lost', tabUsed: false });
   });
 
   it('loses seats half as fast in relaxed mode', () => {

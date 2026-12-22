@@ -4,8 +4,9 @@ import { useStore } from 'zustand';
 import { content } from './content/load';
 import { newSave, resume, step } from './engine/step';
 import type { Action, Content, SaveV1 } from './engine/types';
-import { loadSave, writeSave, type Store } from './save/save';
+import { loadSave, storedText, writeSave, type Store } from './save/save';
 
+/** `stale`: the game is open in another tab and has moved on there; the player has to reload. */
 export type Notice = 'corrupt' | 'newer' | 'stale' | 'write-failed' | null;
 
 export interface GameState {
@@ -29,14 +30,14 @@ export function createGameStore({ storage, content, seed, now, build }: Deps) {
   const fresh = () => ({ ...newSave(seed()), build });
   const loaded = loadSave(storage);
   const initial = loaded.status === 'ok' ? resume(loaded.save, content) : fresh();
-  // savedAt of what this tab believes is stored.
-  let stored: number | null = loaded.status === 'ok' && !loaded.writeFailed ? loaded.save.savedAt : null;
+  // The stored text this tab started from (after any migration or corrupt copy).
+  let seen = storedText(storage);
 
   const store = createStore<GameState>()((set, get) => {
-    const persist = (next: SaveV1, expected: number | null) => {
-      const result = writeSave(storage, { ...next, build }, expected, now());
+    const persist = (next: SaveV1) => {
+      const result = writeSave(storage, { ...next, build }, seen, now());
       if (result.ok) {
-        stored = result.save.savedAt;
+        seen = result.raw;
         set({ save: result.save, notice: null });
       } else if (result.reason === 'write-failed') {
         // Play on in memory, but say so.
@@ -59,10 +60,10 @@ export function createGameStore({ storage, content, seed, now, build }: Deps) {
         const { save, locked } = get();
         if (locked) return;
         const next = step(save, action, content);
-        if (next !== save) persist(next, stored);
+        if (next !== save) persist(next);
       },
       newGame: () => {
-        if (!get().locked) persist(fresh(), null);
+        if (!get().locked) persist(fresh());
       },
     };
   });

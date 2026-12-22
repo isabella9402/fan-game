@@ -25,9 +25,6 @@
               "en": "Count your coins right now",
               "ko": ""
             },
-            "effect": {
-              "energy": -1
-            },
             "reply": {
               "en": "You count twice. The number stays small. Still, it is a number that can grow.",
               "ko": ""
@@ -99,11 +96,11 @@
           {
             "id": "b",
             "text": {
-              "en": "Blame your thumb",
+              "en": "Blame the clock",
               "ko": ""
             },
             "reply": {
-              "en": "Jo agrees the thumb has been lazy for years. The thumb has no comment.",
+              "en": "Jo says that clock has had it in for her since day one. She has names and dates.",
               "ko": ""
             }
           },
@@ -172,9 +169,6 @@
             "text": {
               "en": "Ask how much they want",
               "ko": ""
-            },
-            "effect": {
-              "energy": -1
             },
             "reply": {
               "en": "Jo catches your screenshot in time. \"Before you send anything: nothing. Block.\" You block. Your coins stay home.",
@@ -326,7 +320,7 @@
       {
         "id": "s1",
         "text": {
-          "en": "It is over. None of those seats is yours. You put the phone face down.",
+          "en": "Tonight is gone. Those seats went to other people. Returned tickets come next week. You put the phone face down.",
           "ko": ""
         }
       },
@@ -371,11 +365,11 @@
           {
             "id": "c",
             "text": {
-              "en": "\"At least my thumb tried.\"",
+              "en": "\"I had my victory snacks ready.\"",
               "ko": ""
             },
             "reply": {
-              "en": "\"your thumb fought bravely. we feed it and try again.\" You almost laugh.",
+              "en": "\"then they're sad snacks now. eat them anyway. that's the rule.\" You almost laugh.",
               "ko": ""
             }
           }
@@ -534,7 +528,7 @@
       {
         "id": "s1",
         "text": {
-          "en": "The house lights die. Thousands of little lights wake up, and one of them is yours. Jo grabs your sleeve and does not let go.",
+          "en": "The house lights die. Thousands of little lights wake up, and one of them is yours. Jo texts from her seat: WE ARE HERE.",
           "ko": ""
         }
       },
@@ -548,7 +542,53 @@
       {
         "id": "s3",
         "text": {
-          "en": "Tomorrow you will have no voice. Tonight Jo is crying, denying it, and asking you where the exit is. You keep the ticket stub.",
+          "en": "Tomorrow you will have no voice. Tonight Jo finds you, crying, denying it, asking where the exit is. You keep the ticket stub.",
+          "ko": ""
+        }
+      }
+    ]
+  },
+  {
+    "id": "proto.e17",
+    "weeks": [
+      7,
+      7
+    ],
+    "fixed": true,
+    "when": {
+      "path": "concert",
+      "tier": "near"
+    },
+    "tone": "touching",
+    "source": "What a close seat is like: small human details a screen never shows.",
+    "steps": [
+      {
+        "id": "s1",
+        "text": {
+          "en": "What stays with you: how close. You saw sweat, a loose shoelace, your bias mouthing \"wow\" to himself before the last song.",
+          "ko": ""
+        }
+      }
+    ]
+  },
+  {
+    "id": "proto.e18",
+    "weeks": [
+      7,
+      7
+    ],
+    "fixed": true,
+    "when": {
+      "path": "concert",
+      "tier": "normal"
+    },
+    "tone": "touching",
+    "source": "What a far seat gives: the whole crowd of fan lights moving together.",
+    "steps": [
+      {
+        "id": "s1",
+        "text": {
+          "en": "What stays with you: the far rows see everything. A whole ocean of lights, breathing in time. The five on stage keep staring at it.",
           "ko": ""
         }
       }

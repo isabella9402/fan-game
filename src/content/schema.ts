@@ -9,6 +9,7 @@ const when = z.strictObject({
   'bond.c': z.string().regex(/^(>=|<=|==|=|>|<)\s*\d+$/).optional(),
   ticket: z.enum(['pending', 'won', 'lost']).optional(),
   path: z.enum(['concert', 'home']).optional(),
+  tier: z.enum(['normal', 'near']).optional(),
 });
 
 const choice = z.strictObject({

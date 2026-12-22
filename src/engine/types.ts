@@ -5,6 +5,11 @@ export type Phase = 'news' | 'plan' | 'live' | 'chat' | 'recap' | 'milestone';
 export type TicketStatus = 'pending' | 'won' | 'lost';
 export type Path = 'concert' | 'home';
 export type Tier = 'normal' | 'near';
+export type LostReason = 'sold-out-before-turn' | 'seats-gone' | 'faked';
+/** Why an action card is greyed out. */
+export type LockReason = 'not-planning' | 'already-practiced' | 'week-full' | 'once-a-week' | 'too-tired';
+/** Why confirmPlan would be refused. */
+export type ConfirmReason = 'not-planning' | 'week-not-full' | 'plan-too-tiring';
 export type QueueGroup = 'front' | 'middle' | 'back';
 export type RushStage = 'choose' | 'countdown' | 'queue' | 'map' | 'code' | 'won' | 'lost';
 
@@ -75,6 +80,8 @@ export interface When {
   'bond.c'?: string;
   ticket?: TicketStatus;
   path?: Path;
+  /** The tier of the ticket you hold. */
+  tier?: Tier;
 }
 
 export interface Effect {

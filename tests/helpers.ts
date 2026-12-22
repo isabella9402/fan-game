@@ -1,4 +1,4 @@
-import { legalActions, newSave, step } from '../src/engine/step';
+import { canPlan, legalActions, newSave, step } from '../src/engine/step';
 import type { Action, ActionId, Content, SaveV1 } from '../src/engine/types';
 import type { Store } from '../src/save/save';
 
@@ -30,7 +30,9 @@ export function playUntil(
   let s = save;
   for (let i = 0; i < 2000 && !done(s); i++) {
     if (s.at.phase === 'plan') {
-      s = run(s, content, ...plan.map((id): Action => ({ type: 'plan', id })), { type: 'confirmPlan' });
+      // A locked action (a second practice, a shift when tired) becomes a rest.
+      for (const id of plan) s = step(s, { type: 'plan', id: canPlan(s, id) ? id : 'rest' }, content);
+      s = step(s, { type: 'confirmPlan' }, content);
     } else if (s.at.phase === 'milestone' && s.rush && s.rush.stage !== 'won' && s.rush.stage !== 'lost') {
       s = win ? winRush(s, content) : step(s, { type: 'ticket/fakeLose' }, content);
     } else {

@@ -66,7 +66,9 @@ export function openMap(rush: RushState, at: number, relaxed: boolean, rng: numb
   const grid = Array.from({ length: B.SEAT_GRID }, (_, i) => i);
   const [seats, next] = sample(grid, count, rng);
   const perSec = relaxed ? rate * B.RELAXED_LOSS_FACTOR : rate;
-  return [{ ...rush, stage: 'map', seats, mapAt: at, perSec, seat: null, code: null }, next];
+  // No seats for this place in the queue: sold out before your turn.
+  const stage = seats.length ? 'map' : 'lost';
+  return [{ ...rush, stage, seats, mapAt: at, perSec, seat: null, code: null }, next];
 }
 
 export function takenCount(rush: RushState, at: number): number {

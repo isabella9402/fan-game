@@ -100,6 +100,38 @@ describe('save layer', () => {
     expect(game.getState()).toMatchObject({ notice: 'write-failed', locked: false, save: { at: { phase: 'plan' } } });
   });
 
+  it('does not let a tab opened before the first save overwrite progress or a miss', () => {
+    const { store, data } = memoryStore();
+    const first = gameOn(store);
+    const second = gameOn(store, 9000);
+    first.getState().dispatch({ type: 'continue' });
+    const theirs = data[SAVE_KEY];
+    second.getState().dispatch({ type: 'continue' });
+    second.getState().newGame();
+    expect(second.getState()).toMatchObject({ notice: 'stale', locked: true });
+    expect(data[SAVE_KEY]).toBe(theirs);
+
+    const miss = memoryStore({ [SAVE_KEY]: fixture('v1-rush') });
+    const stale = gameOn(miss.store);
+    gameOn(miss.store).getState().dispatch({ type: 'ticket/fakeLose' });
+    const lost = miss.data[SAVE_KEY];
+    stale.getState().dispatch({ type: 'ticket/fakeLose' });
+    stale.getState().newGame();
+    expect(stale.getState().notice).toBe('stale');
+    expect(miss.data[SAVE_KEY]).toBe(lost);
+  });
+
+  it('applies the same rule after a broken save', () => {
+    const { store, data } = memoryStore({ [SAVE_KEY]: '{ not json' });
+    const first = gameOn(store);
+    const second = gameOn(store, 9000);
+    first.getState().dispatch({ type: 'continue' });
+    const theirs = data[SAVE_KEY];
+    second.getState().dispatch({ type: 'continue' });
+    expect(second.getState().notice).toBe('stale');
+    expect(data[SAVE_KEY]).toBe(theirs);
+  });
+
   it('stops writing when another tab has saved since', () => {
     const { store, data } = memoryStore();
     const old = gameOn(store);

@@ -9,9 +9,12 @@ import {
   type ActionId,
   type Chat,
   type Choice,
+  type ConfirmReason,
   type Content,
   type Effect,
   type GameEvent,
+  type LockReason,
+  type LostReason,
   type Post,
   type RushState,
   type SaveV1,
@@ -88,11 +91,23 @@ function compare(value: number, rule: string): boolean {
   }
 }
 
-/** The path exists only on concert week, when the returns round can no longer change it. */
+/** The path is settled once the returns round can no longer change it. */
 export function pathOf(save: SaveV1) {
-  if (save.at.week < B.CONCERT_WEEK) return null;
+  const { week } = save.at;
+  const settled =
+    week > B.RETURNS_WEEK ||
+    (week === B.RETURNS_WEEK &&
+      (save.ticket === 'won' || (save.rush !== null && T.isOver(save.rush)) || nothingToBuy(save)));
+  if (!settled) return null;
   return save.ticket === 'won' ? 'concert' : 'home';
 }
+
+/** Week 6 after a friend-seat win with too little money: there is no rush to play. */
+export const nothingToBuy = (save: SaveV1) =>
+  save.at.week === B.RETURNS_WEEK && save.flags['ticket.skip'] === 1;
+
+const tierHeld = (save: SaveV1) =>
+  save.ticket !== 'won' ? null : save.flags['ticket.near'] === 1 ? 'near' : 'normal';
 
 export function matches(save: SaveV1, when: When | undefined): boolean {
   if (!when) return true;
@@ -100,6 +115,7 @@ export function matches(save: SaveV1, when: When | undefined): boolean {
   if (when['bond.c'] !== undefined && !compare(save.bond.c ?? 0, when['bond.c'])) return false;
   if (when.ticket !== undefined && save.ticket !== when.ticket) return false;
   if (when.path !== undefined && pathOf(save) !== when.path) return false;
+  if (when.tier !== undefined && tierHeld(save) !== when.tier) return false;
   return true;
 }
 
@@ -119,16 +135,29 @@ export function preview(save: SaveV1, plan: readonly ActionId[] = save.plan) {
   return plan.reduce(applyAction, { energy: save.energy, money: save.money, bond: save.bond.c ?? 0 });
 }
 
-function allowed(save: SaveV1, plan: readonly ActionId[], id: ActionId): boolean {
-  if (plan.length >= B.SLOTS) return false;
-  if (id === 'msg' && plan.filter((p) => p === 'msg').length >= B.MSG_PER_WEEK) return false;
+function blocked(save: SaveV1, plan: readonly ActionId[], id: ActionId): LockReason | null {
+  if (id === 'practice' && (save.flags.practiced === 1 || plan.includes('practice'))) return 'already-practiced';
+  if (plan.length >= B.SLOTS) return 'week-full';
+  if (id === 'msg' && plan.filter((p) => p === 'msg').length >= B.MSG_PER_WEEK) return 'once-a-week';
   // Judged on the energy left after the slots already filled, so three shifts cannot be stacked.
-  if (id === 'work' && preview(save, plan).energy <= B.LOW_ENERGY) return false;
-  return true;
+  if (id === 'work' && preview(save, plan).energy <= B.LOW_ENERGY) return 'too-tired';
+  return null;
 }
 
-export const canPlan = (save: SaveV1, id: ActionId) =>
-  save.at.phase === 'plan' && allowed(save, save.plan, id);
+export const lockReason = (save: SaveV1, id: ActionId): LockReason | null =>
+  save.at.phase === 'plan' ? blocked(save, save.plan, id) : 'not-planning';
+
+export const canPlan = (save: SaveV1, id: ActionId) => lockReason(save, id) === null;
+
+/** Slots run in order, so removing a rest can leave a later shift without the energy for it. */
+export function confirmReason(save: SaveV1): ConfirmReason | null {
+  if (save.at.phase !== 'plan') return 'not-planning';
+  if (save.plan.length !== B.SLOTS) return 'week-not-full';
+  const tooTired = save.plan.some(
+    (id, i) => id === 'work' && preview(save, save.plan.slice(0, i)).energy <= B.LOW_ENERGY,
+  );
+  return tooTired ? 'plan-too-tiring' : null;
+}
 
 // ---------- story queue ----------
 
@@ -153,16 +182,18 @@ function pickEvents(save: SaveV1, content: Content, withRandom: boolean): [strin
   return [[...fixed, ...picked], rng];
 }
 
-function chatsOfWeek(save: SaveV1, content: Content): string[] {
-  let list = content.chats.filter(
+function chatsOfWeek(save: SaveV1, content: Content): { play: string[]; replaced: string[] } {
+  const list = content.chats.filter(
     (c) => c.week === save.at.week && !save.seen.includes(c.id) && matches(save, c.when),
   );
   // Messaging the friend swaps the group chat for the private one (GDD "Core loop").
-  if (list.some((c) => c.room === 'dm.c' && c.when?.did === 'msg')) {
-    list = list.filter((c) => c.room !== 'group');
-  }
+  const swap = list.some((c) => c.room === 'dm.c' && c.when?.did === 'msg');
   const rank = (c: Chat) => (c.room === 'group' ? 0 : 1);
-  return [...list].sort((a, b) => rank(a) - rank(b)).map((c) => c.id);
+  const ids = (chats: Chat[]) => chats.map((c) => c.id);
+  return {
+    play: ids(list.filter((c) => !swap || c.room !== 'group').sort((a, b) => rank(a) - rank(b))),
+    replaced: swap ? ids(list.filter((c) => c.room === 'group')) : [],
+  };
 }
 
 /** Starts the first playable item of the queue, or moves past the phase when there is none. */
@@ -187,8 +218,11 @@ function startLive(save: SaveV1, content: Content, withRandom: boolean): SaveV1 
   return playNext({ ...save, rng }, content, 'live', queue);
 }
 
-const startChat = (save: SaveV1, content: Content) =>
-  playNext(save, content, 'chat', chatsOfWeek(save, content));
+function startChat(save: SaveV1, content: Content): SaveV1 {
+  const { play, replaced } = chatsOfWeek(save, content);
+  // Marked seen so they do not come back after the ticket rush.
+  return playNext({ ...save, seen: [...save.seen, ...replaced] }, content, 'chat', play);
+}
 
 const toPhase = (save: SaveV1, phase: SaveV1['at']['phase'], ref?: string): SaveV1 => ({
   ...save,
@@ -203,11 +237,17 @@ function afterChat(save: SaveV1, content: Content): SaveV1 {
   if (save.at.week === B.CONCERT_WEEK) return startLive(save, content, false);
   const rushDue =
     save.rush === null &&
+    !nothingToBuy(save) &&
     (save.at.week === B.SALE_WEEK || (save.at.week === B.RETURNS_WEEK && save.ticket !== 'won'));
   if (!rushDue) return toPhase(save, 'recap');
   const round = save.at.week === B.SALE_WEEK ? 'first' : 'returns';
   const rush = T.startRush(round, save.flags.practiced === 1, save.bond.c ?? 0);
-  return { ...toPhase(save, 'milestone'), rush };
+  // The friend already has a seat and yours is out of reach: play what that settles, no rush.
+  if (round === 'returns' && save.flags['ticket.friend'] === 1 && save.money < T.tripCost('normal', rush.close)) {
+    return startLive({ ...save, flags: { ...save.flags, 'ticket.skip': 1 } }, content, false);
+  }
+  const { 'rush.offset': _offset, 'rush.why': _why, ...flags } = save.flags;
+  return { ...toPhase(save, 'milestone'), rush, flags };
 }
 
 // ---------- what is on screen ----------
@@ -315,7 +355,8 @@ function rushStep(save: SaveV1, rush: RushState, action: Action): [RushState, nu
     case 'ticket/choose':
       return [T.chooseTier(rush, action.tier, save.money), save.rng];
     case 'ticket/proxy':
-      return [T.playForFriend(rush, save.money), save.rng];
+      // The friend's seat is won once.
+      return [save.flags['ticket.friend'] === 1 ? rush : T.playForFriend(rush, save.money), save.rng];
     case 'ticket/press':
       return [T.press(rush, action.at, action.zeroAt), save.rng];
     case 'ticket/openMap':
@@ -334,12 +375,41 @@ function rushStep(save: SaveV1, rush: RushState, action: Action): [RushState, nu
   }
 }
 
+// Flags hold numbers, so a reason is saved as its place in this list. Append only.
+const LOST_REASONS: LostReason[] = ['sold-out-before-turn', 'seats-gone', 'faked'];
+
+/** The facts behind the current rush, to explain a queue place or a result truthfully. */
+export function rushReport(save: SaveV1) {
+  const rush = save.rush;
+  if (!rush) return null;
+  const first = rush.round === 'first';
+  return {
+    group: rush.group,
+    /** Press time minus zero in ms: negative is early. Null when there was no press. */
+    offsetMs: save.flags['rush.offset'] ?? null,
+    windows: B.PRESS_WINDOWS[rush.practiced ? 'practiced' : 'normal'],
+    seatsAtStart: first ? (rush.group ? B.QUEUE_SEATS[rush.group] : null) : B.RETURN_SEATS,
+    // Relaxed mode is known once the map has been asked for.
+    lossPerSec: rush.perSec || (first ? B.FIRST_LOSS_PER_SEC : B.RETURN_LOSS_PER_SEC),
+    reason: rush.stage === 'lost' ? (LOST_REASONS[save.flags['rush.why'] ?? -1] ?? null) : null,
+  };
+}
+
 function ticket(save: SaveV1, action: Action): SaveV1 {
   const rush = save.rush;
   if (save.at.phase !== 'milestone' || !rush || T.isOver(rush)) return save;
   const [next, rng] = rushStep(save, rush, action);
   if (next === rush) return save;
-  const out: SaveV1 = { ...save, rush: next, rng };
+  const flags = { ...save.flags };
+  if (action.type === 'ticket/press') flags['rush.offset'] = Math.round(action.at - action.zeroAt);
+  if (next.stage === 'lost') {
+    const why: LostReason =
+      action.type === 'ticket/fakeLose' ? 'faked'
+      : action.type === 'ticket/openMap' ? 'sold-out-before-turn'
+      : 'seats-gone';
+    flags['rush.why'] = LOST_REASONS.indexOf(why);
+  }
+  const out: SaveV1 = { ...save, rush: next, rng, flags };
   if (next.stage === 'lost') return { ...out, ticket: 'lost' };
   if (next.stage !== 'won') return out;
   // Proxy win is the friend's seat: nothing is charged and you still have no ticket.
@@ -360,17 +430,12 @@ export function step(save: SaveV1, action: Action, content: Content): SaveV1 {
       return proceed(save, content);
     case 'plan':
       return canPlan(save, action.id) ? { ...save, plan: [...save.plan, action.id] } : save;
-    case 'unplan': {
+    case 'unplan':
+      // Only the tapped slot goes; confirmReason says if what is left no longer works.
       if (save.at.phase !== 'plan' || save.plan[action.slot] === undefined) return save;
-      // Re-check what is left: removing a rest can make a later shift illegal.
-      const plan: ActionId[] = [];
-      save.plan.forEach((id, i) => {
-        if (i !== action.slot && allowed(save, plan, id)) plan.push(id);
-      });
-      return { ...save, plan };
-    }
+      return { ...save, plan: save.plan.filter((_, i) => i !== action.slot) };
     case 'confirmPlan': {
-      if (save.at.phase !== 'plan' || save.plan.length !== B.SLOTS) return save;
+      if (confirmReason(save) !== null) return save;
       const after = preview(save);
       const flags = save.plan.includes('practice') ? { ...save.flags, practiced: 1 } : save.flags;
       return startLive(

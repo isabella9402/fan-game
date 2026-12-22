@@ -1,7 +1,20 @@
 import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import * as B from '../src/engine/balance';
-import { canPlan, currentChat, currentEvent, feed, newSave, pathOf, step, unreadPosts } from '../src/engine/step';
+import {
+  canPlan,
+  confirmReason,
+  currentChat,
+  currentEvent,
+  feed,
+  lockReason,
+  newSave,
+  nothingToBuy,
+  pathOf,
+  rushReport,
+  step,
+  unreadPosts,
+} from '../src/engine/step';
 import { ACTION_IDS, type Action, type Chat, type Content, type GameEvent, type When } from '../src/engine/types';
 import { atWeek, EMPTY, playUntil, run, t, winRush } from './helpers';
 
@@ -54,7 +67,7 @@ describe('week loop', () => {
   it('applies the three slots and then recovers for the next week', () => {
     const week1 = run(planning(), EMPTY, ...plan('work', 'work', 'msg'), { type: 'confirmPlan' });
     expect(week1).toMatchObject({ energy: 4, money: 140, bond: { c: 4 }, at: { phase: 'recap' } });
-    expect(step(week1, next, EMPTY)).toMatchObject({ energy: 7, money: 150, plan: [], at: { week: 2, phase: 'news' } });
+    expect(step(week1, next, EMPTY)).toMatchObject({ energy: 5, money: 150, plan: [], at: { week: 2, phase: 'news' } });
   });
 
   it('needs three filled slots and returns the same object for an illegal action', () => {
@@ -74,9 +87,31 @@ describe('week loop', () => {
     expect(canPlan(run({ ...planning(), energy: 5 }, EMPTY, ...plan('work')), 'work')).toBe(false);
   });
 
-  it('drops a shift that is no longer legal after removing a rest', () => {
-    const s = run({ ...planning(), energy: 2 }, EMPTY, ...plan('rest', 'work'));
-    expect(step(s, { type: 'unplan', slot: 0 }, EMPTY).plan).toEqual([]);
+  it('says why a card is greyed out', () => {
+    const s = planning();
+    expect(lockReason(s, 'work')).toBeNull();
+    expect(lockReason({ ...s, energy: 2 }, 'work')).toBe('too-tired');
+    expect(lockReason(run(s, EMPTY, ...plan('msg')), 'msg')).toBe('once-a-week');
+    expect(lockReason(run(s, EMPTY, ...plan('rest', 'rest', 'rest')), 'rest')).toBe('week-full');
+    expect(lockReason(newSave(1), 'rest')).toBe('not-planning');
+    expect(confirmReason(s)).toBe('week-not-full');
+    expect(confirmReason(newSave(1))).toBe('not-planning');
+  });
+
+  it('removes only the tapped slot and refuses a plan that no longer works', () => {
+    const s = run({ ...planning(), energy: 2 }, EMPTY, ...plan('rest', 'work', 'content'));
+    const without = step(s, { type: 'unplan', slot: 0 }, EMPTY);
+    expect(without.plan).toEqual(['work', 'content']);
+    const full = step(without, { type: 'plan', id: 'rest' }, EMPTY);
+    expect(confirmReason(full)).toBe('plan-too-tiring');
+    expect(step(full, { type: 'confirmPlan' }, EMPTY)).toBe(full);
+  });
+
+  it('allows practice once, in a week and for the whole game', () => {
+    const once = run(planning(), EMPTY, ...plan('practice'));
+    expect(lockReason(once, 'practice')).toBe('already-practiced');
+    const later = atWeek(3, EMPTY, { plan: ['practice', 'rest', 'rest'] });
+    expect(lockReason(step(later, next, EMPTY), 'practice')).toBe('already-practiced');
   });
 
   it('never lets energy or money leave their bounds', () => {
@@ -168,7 +203,7 @@ describe('side stories', () => {
   };
 
   it.each(['browse', 'work', 'rest'] as const)('draws the story unlocked by %s, on top of the fixed one', (id) => {
-    expect(drawn(1, id, 'practice', 'practice')).toEqual([`on.${id}`]);
+    expect(drawn(1, id, 'msg', 'practice')).toEqual([`on.${id}`]);
   });
 
   it('draws exactly one a week, and only one the plan allows', () => {
@@ -182,7 +217,7 @@ describe('side stories', () => {
   });
 
   it('falls back to a story with no condition', () => {
-    expect(drawn(1, 'practice', 'practice', 'practice')).toEqual(['any']);
+    expect(drawn(1, 'msg', 'practice', 'content')).toEqual(['any']);
   });
 });
 
@@ -239,10 +274,61 @@ describe('chats around the ticket rush', () => {
     expect(played(content, 7, { ...options, plan: [...options.plan] })).toEqual(['both', 'e.concert']);
   });
 
-  it('has no path until concert week, then settles it from the ticket', () => {
-    expect(pathOf({ ...atWeek(6, content), ticket: 'won' })).toBeNull();
+  it('settles the path only when the returns round can no longer change it', () => {
+    expect(pathOf({ ...atWeek(5, content), ticket: 'won' })).toBeNull();
+    expect(pathOf(atWeek(6, content))).toBeNull();
+    expect(pathOf(atWeek(6, content, { plan: ['work', 'work', 'rest'], win: true }))).toBe('concert');
     expect(pathOf(atWeek(7, content))).toBe('home');
-    expect(pathOf(atWeek(7, content, { plan: ['work', 'work', 'rest'], win: true }))).toBe('concert');
+  });
+});
+
+describe('week 6 after the second miss', () => {
+  const content: Content = {
+    ...EMPTY,
+    chats: [chat('group.lost', 6, 'group', { ticket: 'lost' }), chat('dm.home', 6, 'dm.c', { path: 'home' })],
+  };
+
+  it('plays the "home" message after the lost returns round, not before', () => {
+    expect(played(content, 6)).toEqual(['group.lost', 'RUSH', 'dm.home']);
+  });
+});
+
+describe('messaging the friend, weeks 1 to 6', () => {
+  const weeks = [1, 2, 3, 4, 5, 6];
+  const content: Content = {
+    ...EMPTY,
+    chats: weeks.flatMap((w) => [chat(`group${w}`, w, 'group'), chat(`dm${w}`, w, 'dm.c', { did: 'msg' })]),
+  };
+  const msg = { plan: ['msg', 'rest', 'rest'] as ('msg' | 'rest')[] };
+
+  it.each(weeks)('week %i: private chat with msg, group chat without, also around the rush', (week) => {
+    const rush = week >= 5 ? ['RUSH'] : [];
+    // A replaced group chat must not come back after the ticket rush.
+    expect(played(content, week, msg)).toEqual([`dm${week}`, ...rush]);
+    expect(played(content, week)).toEqual([`group${week}`, ...rush]);
+  });
+});
+
+describe('ticket tier', () => {
+  const content: Content = {
+    ...EMPTY,
+    events: [
+      event('near', [7, 7], { when: { path: 'concert', tier: 'near' } }),
+      event('normal', [7, 7], { when: { path: 'concert', tier: 'normal' } }),
+    ],
+  };
+
+  it.each(['near', 'normal'] as const)('plays only the %s concert variant', (tier) => {
+    let s = playUntil(newSave(1), content, (x) => x.rush !== null, { plan: ['work', 'work', 'rest'] });
+    s = run({ ...s, money: 500 }, content, { type: 'ticket/choose', tier }, { type: 'ticket/press', at: 0, zeroAt: 0 }, { type: 'ticket/openMap', at: 0 });
+    s = step(s, { type: 'ticket/pick', at: 0, seat: s.rush!.seats.at(-1)! }, content);
+    s = step(s, { type: 'ticket/enter', at: 0, code: s.rush!.code! }, content);
+    const end = playUntil(s, content, (x) => x.at.ref === 'end');
+    expect(end.seen).toEqual([tier]);
+  });
+
+  it('shows no tier variant without a ticket', () => {
+    expect(playUntil(newSave(1), content, (x) => x.at.ref === 'end').seen).toEqual([]);
   });
 });
 
@@ -263,6 +349,48 @@ describe('ticket money and ending', () => {
     x = step(x, { type: 'ticket/pick', at: 0, seat: x.rush!.seats.at(-1)! }, EMPTY);
     x = step(x, { type: 'ticket/enter', at: 0, code: x.rush!.code! }, EMPTY);
     expect(x).toMatchObject({ ticket: 'lost', money: 100, rush: { stage: 'won', proxy: true } });
+  });
+
+  it('wins the friend seat once: no second hunt, and no rush while still short', () => {
+    let s = { ...toRush(['rest', 'rest', 'rest']), money: 100 };
+    s = run(s, EMPTY, { type: 'ticket/proxy' }, { type: 'ticket/press', at: 0, zeroAt: 0 }, { type: 'ticket/openMap', at: 0 });
+    s = step(s, { type: 'ticket/pick', at: 0, seat: s.rush!.seats.at(-1)! }, EMPTY);
+    s = step(s, { type: 'ticket/enter', at: 0, code: s.rush!.code! }, EMPTY);
+    const short = playUntil(s, EMPTY, (x) => x.at.week === 6 && x.at.phase === 'recap');
+    expect(short).toMatchObject({ rush: null, ticket: 'lost', money: 110 });
+    expect(nothingToBuy(short)).toBe(true);
+    expect(pathOf(short)).toBe('home');
+    expect(nothingToBuy(step(short, next, EMPTY))).toBe(false);
+
+    // With enough money by then the round is for your own seat, never the friend's again.
+    const rich = playUntil({ ...s, money: 500 }, EMPTY, (x) => x.at.week === 6 && x.rush !== null);
+    expect(rich.rush).toMatchObject({ round: 'returns', stage: 'choose' });
+    const broke = { ...rich, money: 0 };
+    expect(step(broke, { type: 'ticket/proxy' }, EMPTY)).toBe(broke);
+  });
+
+  it('keeps what is needed to explain a result', () => {
+    const s = toRush(['work', 'work', 'rest']);
+    const queued = run(s, EMPTY, { type: 'ticket/choose', tier: 'normal' }, { type: 'ticket/press', at: 3000, zeroAt: 5000 });
+    expect(rushReport(queued)).toEqual({
+      group: 'back',
+      offsetMs: -2000,
+      windows: { front: 400, middle: 1200 },
+      seatsAtStart: 0,
+      lossPerSec: 2,
+      reason: null,
+    });
+    const soldOut = step(queued, { type: 'ticket/openMap', at: 0 }, EMPTY);
+    expect(soldOut.ticket).toBe('lost');
+    expect(rushReport(soldOut)?.reason).toBe('sold-out-before-turn');
+    expect(rushReport(step(queued, { type: 'ticket/fakeLose' }, EMPTY))?.reason).toBe('faked');
+
+    const map = run(s, EMPTY, { type: 'ticket/choose', tier: 'normal' }, { type: 'ticket/press', at: 0, zeroAt: 0 }, { type: 'ticket/openMap', at: 0, relaxed: true });
+    const gone = step(map, { type: 'ticket/tick', at: 60_000 }, EMPTY);
+    expect(rushReport(gone)).toMatchObject({ reason: 'seats-gone', seatsAtStart: 11, lossPerSec: 1 });
+    // The next round starts clean.
+    const again = playUntil(step(gone, next, EMPTY), EMPTY, (x) => x.at.week === 6 && x.rush !== null);
+    expect(rushReport(again)).toMatchObject({ offsetMs: null, reason: null, group: null, seatsAtStart: 4 });
   });
 
   it('ends after week 7 with nothing left to do', () => {

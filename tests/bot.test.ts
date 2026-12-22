@@ -2,7 +2,16 @@
 import { describe, expect, it } from 'vitest';
 import { content } from '../src/content/load';
 import * as B from '../src/engine/balance';
-import { currentChat, currentEvent, legalActions, newSave, resume, step, unreadPosts } from '../src/engine/step';
+import {
+  currentChat,
+  currentEvent,
+  legalActions,
+  lockReason,
+  newSave,
+  resume,
+  step,
+  unreadPosts,
+} from '../src/engine/step';
 import { nextRandom } from '../src/engine/rng';
 import { freeSeats } from '../src/engine/ticket';
 import type { Action, SaveV1 } from '../src/engine/types';
@@ -41,9 +50,11 @@ function playRandom(seed: number) {
   let now = 0;
   const weekWords: number[] = Array(B.WEEKS + 1).fill(0);
   weekWords[1] = postWords(save);
+  let tired = false; // a shift was locked for lack of energy at some point
 
   for (let taps = 0; taps < 3000; taps++) {
-    if (save.at.ref === 'end') return { save, weekWords };
+    if (save.at.ref === 'end') return { save, weekWords, tired };
+    tired ||= lockReason(save, 'work') === 'too-tired';
     let action: Action;
     const rush = save.rush;
     if (save.at.phase === 'milestone' && rush && rush.stage !== 'won' && rush.stage !== 'lost') {
@@ -61,7 +72,10 @@ function playRandom(seed: number) {
       else if (rush.stage === 'map') action = { type: 'ticket/pick', at: now, seat: pick(freeSeats(rush, now)) };
       else action = { type: 'ticket/enter', at: now, code: rand() < 0.1 ? 'no' : rush.code! };
     } else {
-      const legal = legalActions(save, content).filter((a) => a.type !== 'unplan' || rand() < 0.1);
+      const all = legalActions(save, content);
+      // Slots are removed now and then, or when nothing else is possible.
+      const kept = all.filter((a) => a.type !== 'unplan' || rand() < 0.1);
+      const legal = kept.length ? kept : all;
       if (legal.length === 0) throw new Error(`stuck at week ${save.at.week} ${save.at.phase} ${save.at.ref} (seed ${seed})`);
       action = pick(legal);
     }
@@ -90,12 +104,14 @@ describe('random players', () => {
   it('1,000 runs finish with no stuck state and stay within bounds', { timeout: 120_000 }, () => {
     const longest: number[] = Array(B.WEEKS + 1).fill(0);
     let concerts = 0;
+    let locked = 0;
     for (let seed = 1; seed <= 1000; seed++) {
-      const { save, weekWords } = playRandom(seed);
+      const { save, weekWords, tired } = playRandom(seed);
+      if (tired) locked++;
       if (save.ticket === 'won') concerts++;
       weekWords.forEach((n, week) => (longest[week] = Math.max(longest[week]!, n)));
     }
-    console.log(`bot: ${concerts}/1000 reached the concert; most words read per week 1-7: ${longest.slice(1).join(', ')}`);
+    console.log(`bot: ${concerts}/1000 reached the concert; ${locked}/1000 hit the low-energy lock; most words read per week 1-7: ${longest.slice(1).join(', ')}`);
     expect(concerts).toBeGreaterThan(0);
     expect(concerts).toBeLessThan(1000);
   });

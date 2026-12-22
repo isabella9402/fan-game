@@ -85,6 +85,16 @@ describe('ticket success rates', () => {
     }
   });
 
+  // A queue place either shows no map, or a person can win from it.
+  it('gives every group with a seat map at least a 10% chance, and the rest none', () => {
+    for (const [name, r] of Object.entries(rows)) {
+      for (const [group, [won, all]] of Object.entries(r.groups)) {
+        if (B.QUEUE_SEATS[group as QueueGroup] > 0) expect(won / all, `${name}, ${group}`).toBeGreaterThanOrEqual(0.1);
+        else expect(won, `${name}, ${group}`).toBe(0);
+      }
+    }
+  });
+
   it.each(['unprepared', 'prepared'] as const)('keeps %s players within 8 points of the GDD targets', (name) => {
     for (const round of ['first', 'after'] as const) {
       expect(Math.abs(rows[name][round] - TARGETS[name][round]), `${name}, ${round}`).toBeLessThanOrEqual(DRIFT);

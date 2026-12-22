@@ -18,7 +18,7 @@ export type LoadResult =
   | { status: 'corrupt'; preserved: boolean; backup: SaveV1 | null };
 
 export type WriteResult =
-  | { ok: true; save: SaveV1 }
+  | { ok: true; save: SaveV1; raw: string }
   | { ok: false; reason: 'write-failed' | 'newer' | 'stale' };
 
 type Obj = Record<string, unknown>;
@@ -124,26 +124,28 @@ export function loadSave(store: Store, migrations: Migrations = MIGRATIONS): Loa
   return { status: 'ok', save, migratedFrom: data.v as number, writeFailed: !stored };
 }
 
+/** What is stored right now, as text. The baseline for the next write. */
+export const storedText = (store: Store) => read(store, SAVE_KEY);
+
 /**
- * `expected` is the savedAt this tab last read or wrote; a different one means another tab
- * saved since. Pass null to overwrite on purpose (new game).
+ * `seen` is the stored text this tab last read or wrote (null: there was none). Anything else in
+ * storage is another tab's progress and is never overwritten.
  */
-export function writeSave(store: Store, save: SaveV1, expected: number | null, now: number): WriteResult {
+export function writeSave(store: Store, save: SaveV1, seen: string | null, now: number): WriteResult {
   const raw = read(store, SAVE_KEY);
   if (raw !== null) {
     const old = parse(raw);
     if (old && (old.v as number) > SAVE_VERSION) return { ok: false, reason: 'newer' };
+    if (raw !== seen) return { ok: false, reason: 'stale' };
     if (!old || (old.v === SAVE_VERSION && !isSaveV1(old))) {
       // Unreadable: overwrite only once a copy is safe.
       if (!put(store, CORRUPT_KEY, raw)) return { ok: false, reason: 'write-failed' };
-    } else {
-      if (expected !== null && old.savedAt !== expected) return { ok: false, reason: 'stale' };
-      if ((old.v as number) < SAVE_VERSION && !put(store, BACKUP_KEY, raw)) {
-        return { ok: false, reason: 'write-failed' };
-      }
+    } else if ((old.v as number) < SAVE_VERSION && !put(store, BACKUP_KEY, raw)) {
+      return { ok: false, reason: 'write-failed' };
     }
   }
   const stamped = { ...save, savedAt: now };
-  if (!put(store, SAVE_KEY, JSON.stringify(stamped))) return { ok: false, reason: 'write-failed' };
-  return { ok: true, save: stamped };
+  const text = JSON.stringify(stamped);
+  if (!put(store, SAVE_KEY, text)) return { ok: false, reason: 'write-failed' };
+  return { ok: true, save: stamped, raw: text };
 }

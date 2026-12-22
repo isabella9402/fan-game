@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { content } from '../src/content/load';
 import { contentSchema } from '../src/content/schema';
 import { WEEKS } from '../src/engine/balance';
-import { newSave } from '../src/engine/step';
+import { newSave, step } from '../src/engine/step';
 import type { Choice } from '../src/engine/types';
 import { playUntil } from './helpers';
 
@@ -45,6 +45,30 @@ describe('content/proto', () => {
     expect(has(won, 'e05 p19 e08 c06 p12 e09 c12')).toEqual([]);
     expect(lost).not.toContain('proto.e09');
     expect(won).not.toContain('proto.c11');
+  });
+
+  // The real files: c18 after the second miss, and one concert variant per ticket tier.
+  it('plays the week-6 "home" message only after the returns round is lost', () => {
+    const save = playUntil(newSave(1), content, (s) => s.at.week === 6 && s.rush !== null);
+    expect(save.seen).not.toContain('proto.c18');
+    expect(playUntil(save, content, (s) => s.at.week === 7).seen).toContain('proto.c18');
+    const won = playUntil(newSave(1), content, (s) => s.at.ref === 'end', { plan: ['work', 'work', 'rest'], win: true });
+    expect(won.seen).not.toContain('proto.c18');
+  });
+
+  it.each([
+    ['near', 'proto.e17', 'proto.e18'],
+    ['normal', 'proto.e18', 'proto.e17'],
+  ] as const)('plays the %s concert variant and not the other', (tier, shown, hidden) => {
+    let s = playUntil(newSave(1), content, (x) => x.rush !== null, { plan: ['work', 'work', 'rest'] });
+    s = step({ ...s, money: 500 }, { type: 'ticket/choose', tier }, content);
+    s = step(s, { type: 'ticket/press', at: 0, zeroAt: 0 }, content);
+    s = step(s, { type: 'ticket/openMap', at: 0 }, content);
+    s = step(s, { type: 'ticket/pick', at: 0, seat: s.rush!.seats.at(-1)! }, content);
+    s = step(s, { type: 'ticket/enter', at: 0, code: s.rush!.code! }, content);
+    const end = playUntil(s, content, (x) => x.at.ref === 'end');
+    expect(end.seen).toEqual(expect.arrayContaining(['proto.e09', shown]));
+    expect(end.seen).not.toContain(hidden);
   });
 
   it('always offers a choice that costs no money', () => {
