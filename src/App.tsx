@@ -4,7 +4,7 @@ import { Chat } from './apps/Chat';
 import { End } from './apps/End';
 import { Live } from './apps/Live';
 import { News } from './apps/News';
-import { Confirm, Settings, Stats } from './apps/Panels';
+import { Confirm, ConfirmFakeMiss, Settings, Stats } from './apps/Panels';
 import { Plan } from './apps/Plan';
 import { Recap } from './apps/Recap';
 import { Title } from './apps/Title';
@@ -70,14 +70,15 @@ export function App() {
   const notice = useGame((s) => s.notice);
   const newGame = useGame((s) => s.newGame);
   const [playing, setPlaying] = useState(saleIsLive);
-  const [panel, setPanel] = useState<'settings' | 'stats' | 'confirm' | null>(null);
+  const [panel, setPanel] = useState<'settings' | 'stats' | 'confirm' | 'fake' | null>(null);
   const ended = save.at.ref === 'end';
   const inRush = save.at.phase === 'milestone' && !ended;
+  const rushRunning = inRush && !!save.rush && save.rush.stage !== 'won' && save.rush.stage !== 'lost';
   // Nothing done here would be kept, so nothing is offered.
   const blocked = notice === 'stale' || notice === 'newer';
   useWeekTimer(playing && !ended && !panel && !blocked);
-  const [key, ms] = screenGuard(save);
-  const guard = useGuard(`${playing}.${panel}.${playing ? key : ''}`, ms);
+  const [key, ms, quiet] = screenGuard(save);
+  const guard = useGuard(`${playing}.${panel}.${playing ? key : ''}`, ms, quiet);
 
   const resume = () => {
     unlockAudio();
@@ -114,7 +115,7 @@ export function App() {
                 {NOTICES[notice]}
               </p>
             )}
-            {playing && <StatusBar save={save} onMenu={inRush ? undefined : () => setPanel('settings')} />}
+            {playing && <StatusBar save={save} onMenu={() => setPanel('settings')} />}
             {playing ? (
               <Game save={save} paused={!!panel} onNew={() => setPanel('confirm')} onStats={() => setPanel('stats')} />
             ) : (
@@ -136,8 +137,9 @@ export function App() {
                   <Settings
                     onClose={close}
                     onStats={playing ? () => setPanel('stats') : undefined}
+                    onFakeMiss={playing && rushRunning ? () => setPanel('fake') : undefined}
                     onTitle={
-                      playing
+                      playing && !inRush
                         ? () => {
                             close();
                             setPlaying(false);
@@ -147,6 +149,15 @@ export function App() {
                   />
                 )}
                 {panel === 'stats' && <Stats onClose={close} />}
+                {panel === 'fake' && (
+                  <ConfirmFakeMiss
+                    onYes={() => {
+                      gameStore().getState().dispatch({ type: 'ticket/fakeLose', at: Date.now() });
+                      close();
+                    }}
+                    onNo={close}
+                  />
+                )}
                 {panel === 'confirm' && <Confirm onYes={fresh} onNo={close} />}
               </div>
             )}

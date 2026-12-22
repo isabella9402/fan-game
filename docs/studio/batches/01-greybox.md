@@ -45,5 +45,24 @@ Chủ game muốn trò săn vé mô phỏng đúng quy trình fan thật trải 
 
 **Clip giọng phải tạo:** vẫn 0.
 
-## Kết quả
-(điền khi bàn giao)
+## Kết quả (22/12/2026, chờ chủ game chơi)
+
+**Đã có:** bản ô xám 7 tuần chơi được trọn hai đường (concert, ở nhà), vòng tuần 3 ô việc, chat tự chạy, và trò săn vé mô phỏng quy trình thật (app SeatPop: chuẩn bị, giờ server, 예매하기, hàng chờ có số, ký tự bảo mật, khu và ghế với 이미 선택된 좌석입니다, thanh toán có hạn, 취켓팅 nửa đêm ở tuần 6, tab của Jo, bấm hộ Tess, chế độ thong thả). Save đang ở phiên bản 3, có migration từ v1 và v2 kèm test.
+
+**Director tự chạy lần cuối:** `npx tsc -b` sạch; `npx vitest run` 162/162; `npx vite build` được; `node scripts/smoke.mjs` qua hết, 0 lỗi trang; `node scripts/measure_load.mjs` 0,49 giây, 100 KB (ngưỡng 3 giây, 3 MB). `node scripts/shots.mjs`: ui-ux báo 284 ảnh, 0 vi phạm ở 4 cỡ màn; director chỉ xem một số ảnh, không chạy lại.
+
+**Tỷ lệ đỗ theo bot (dev báo, test tự báo lỗi nếu lệch quá 8 điểm):** không chuẩn bị 40% / 61%; có tập và có bạn giúp 59% / 78%; chỉ tập 49% / 70%; chỉ có bạn 55% / 74%. Một buổi săn vé của bot dài 33 giây (lâu nhất 51).
+
+**Số lượt agent:** dev, writer, ui-ux, qa, playtester, game-designer, qa lần hai = 7 agent, nhiều agent được gọi tiếp nhiều lượt để sửa. Vượt mức 6 vì chủ game đổi phạm vi giữa đợt. Clip giọng: 0.
+
+**Lỗi đã biết, chưa sửa:**
+- Xếp lịch tuần còn nhạt: sức hiếm khi cạn vì "xem content" hồi 2 sức quá dễ (đã giảm sức hồi mỗi tuần của bản thử từ 3 xuống 1 mà chưa đủ). Chờ chủ game chơi rồi game-designer sửa.
+- Tỷ lệ đỗ nhạy với tốc độ tay: chậm hơn mô hình 25% thì đợt mở bán còn khoảng 26% (43% khi có chuẩn bị). Bản thử ghi số giây gõ mã và chạm ghế đầu để so.
+- Người có chuẩn bị mà luôn chọn khu B thấp hơn đích khoảng 8 điểm; 이선좌 ở đợt mở bán hiếm hơn bản luật ghi (14% đến 26% số buổi).
+- Chỉnh lùi đồng hồ máy không lấy lại được ghế hay giờ, nhưng buổi săn vé đứng yên trong lúc đồng hồ bị lùi. Không có máy chủ thì không khóa hết được.
+- Sau mỗi lần đổi màn trong app vé, cú chạm trong 0,5 giây đầu bị bỏ qua (chống bấm liên tục trúng nút màn sau). Cần cảm nhận trên máy thật.
+- Sau khi bấm hộ Tess, câu về đợt nửa đêm chỉ nói có điều kiện vì engine chưa cho biết chắc.
+- Thiếu phím tắt trên PC; save bị sửa tay cho ra màn lỗi; tin trả lời lựa chọn trong chat hiện như lời Jo; truyện tuần 5 và 6 còn vài chữ "returns" chưa đổi sang 취켓팅.
+- Chưa ai kiểm trên iPhone thật hay Safari: tiếng bíp, vùng an toàn, chữ Hàn, cảm giác bấm, độ mượt, việc iPhone tự tải lại trang.
+
+**Chờ chủ game:** chơi khoảng 20 phút rồi trả lời ba câu hỏi ở mục tiêu; soát 6 chuỗi tiếng Hàn đánh dấu (?) trong `ticketing.md` mục g.

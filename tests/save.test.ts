@@ -1,8 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { content } from '../src/content/load';
-import { newSave, resume, step } from '../src/engine/step';
+import { newSave, resume, rushReport, rushView, step } from '../src/engine/step';
 import * as T from '../src/engine/ticket';
+import { earlierWin, happened, tryNext } from '../src/minigames/ticket/explain';
 import type { SaveV2, TicketAction } from '../src/engine/types';
 import {
   BACKUP_KEY,
@@ -15,7 +16,7 @@ import {
   type Store,
 } from '../src/save/save';
 import { createGameStore } from '../src/store';
-import { memoryStore, playUntil, winRush } from './helpers';
+import { memoryStore, playUntil, still, winRush } from './helpers';
 
 const fixture = (name: string) => readFileSync(new URL(`./fixtures/saves/${name}.json`, import.meta.url), 'utf8');
 
@@ -37,10 +38,15 @@ const load = (raw: string) => {
 };
 
 describe('old saves load and continue one week', () => {
-  it.each(['v1-start', 'v1-midweek', 'v1-rush'])('%s', (name) => {
+  it.each(['v1-start', 'v1-midweek', 'v1-rush', 'v2-rush'])('%s', (name) => {
     let save = resume(load(fixture(name)).save, content);
-    expect(save.v).toBe(2);
+    expect(save.v).toBe(3);
     const week = save.at.week;
+    // Version 2 was saved on the seat map: it keeps that session, with the new fields empty.
+    if (name === 'v2-rush') {
+      expect(save.rush).toMatchObject({ stage: 'map', section: 'B', seenAt: 0, shiftMs: 0, tabMisses: 0 });
+      save = step(save, { type: 'ticket/fakeLose', at: 0 }, content);
+    }
     // The rush fixture was saved while typing: that ticket session starts again, and can be won.
     if (name === 'v1-rush') {
       expect(save.rush).toMatchObject({ stage: 'sit' });
@@ -51,7 +57,7 @@ describe('old saves load and continue one week', () => {
   });
 });
 
-describe('version 1 to 2', () => {
+describe('version 1 to now', () => {
   const v1 = () => JSON.parse(fixture('v1-rush'));
 
   it('keeps everything but the old rush, and backs the old save up first', () => {
@@ -69,14 +75,58 @@ describe('version 1 to 2', () => {
     expect(rush).toEqual({ ...T.startRush('first', true, 5) });
   });
 
+  const finished = (stage: 'won' | 'lost', over: object = {}) => {
+    const old = v1();
+    const flags = stage === 'won' ? { ...old.flags, 'ticket.near': 1 } : { ...old.flags, 'rush.why': 1 };
+    const rush = { ...old.rush, stage, ...over };
+    return load(JSON.stringify({ ...old, flags, ticket: stage, money: 10, rush })).save;
+  };
+
   it('keeps a finished rush finished', () => {
-    for (const [stage, ticket] of [['won', 'won'], ['lost', 'lost']] as const) {
-      const old = v1();
-      const { save } = load(JSON.stringify({ ...old, ticket, rush: { ...old.rush, stage } }));
+    for (const stage of ['won', 'lost'] as const) {
+      const save = finished(stage);
       expect(save.rush).toMatchObject({ stage });
       expect(step(save, { type: 'ticket/sit', at: 1 }, content)).toBe(save);
       expect(playUntil(save, content, (s) => s.at.week === 6).at.week).toBe(6);
     }
+  });
+
+  const UNKNOWN = {
+    number: null,
+    pressedAfterS: null,
+    joinedAfterS: null,
+    phoneSkewS: null,
+    crowd: null,
+    captchaS: null,
+    firstTapS: null,
+    seatsAtEntry: null,
+    night: null,
+    win: null,
+  };
+
+  it('says only what is known about an old win: tier and coins', () => {
+    // The room was shared when the coins were paid, whatever the bond says now.
+    const report = rushReport(finished('won', { close: true }))!;
+    expect(report).toMatchObject({ ...UNKNOWN, reason: null, legacy: { tier: 'near', paid: 210 } });
+    expect(earlierWin(report)).toBe('A floor seat, bought in an earlier version of the game. 210 coins paid, ticket and travel.');
+  });
+
+  it('says only that an old miss was a miss', () => {
+    const save = finished('lost');
+    const report = rushReport(save)!;
+    expect(report).toMatchObject({ ...UNKNOWN, reason: 'earlier-version', legacy: { tier: null, paid: 0 } });
+    expect(rushView(save, 0)!.lost).toBe('earlier-version');
+    const text = happened('earlier-version', report);
+    expect(text).toContain('earlier version');
+    expect(text).not.toMatch(/\d|null/);
+    expect(tryNext('earlier-version', report)).toBeNull();
+  });
+
+  it('cleans up an old miss that version 2 had already carried over', () => {
+    const { rush, ...save } = finished('lost');
+    const { seenAt: _a, shiftMs: _b, tabMisses: _c, tabFirstTapMs: _d, ...v2 } = rush!;
+    const raw = JSON.stringify({ ...save, v: 2, rush: { ...v2, lost: 'seats-gone' } });
+    expect(load(raw).save.rush).toMatchObject({ stage: 'lost', lost: 'earlier-version' });
   });
 
   it('still plays the friend seat for someone who is short of money', () => {
@@ -86,7 +136,7 @@ describe('version 1 to 2', () => {
 
   it('reports a version 2 rush with a missing field as broken, keeping a copy', () => {
     const { save } = load(fixture('v1-rush'));
-    const { seed: _seed, ...rush } = save.rush!;
+    const { seenAt: _seenAt, ...rush } = save.rush!;
     const raw = JSON.stringify({ ...save, rush });
     const { store, data } = memoryStore({ [SAVE_KEY]: raw });
     expect(loadSave(store)).toMatchObject({ status: 'corrupt', preserved: true });
@@ -99,9 +149,9 @@ describe('save layer', () => {
     const raw = fixture('v0-fake');
     const { store, data } = memoryStore({ [SAVE_KEY]: raw });
     const result = loadSave(store, fakeV0);
-    expect(result).toMatchObject({ status: 'ok', migratedFrom: 0, save: { v: 2, money: 130 } });
+    expect(result).toMatchObject({ status: 'ok', migratedFrom: 0, save: { v: 3, money: 130 } });
     expect(data[BACKUP_KEY]).toBe(raw);
-    expect(JSON.parse(data[SAVE_KEY]!).v).toBe(2);
+    expect(JSON.parse(data[SAVE_KEY]!).v).toBe(3);
   });
 
   it('keeps the old version in place when the backup cannot be written', () => {
@@ -131,7 +181,7 @@ describe('save layer', () => {
 
   it.each(['{ not json', '{"v":1}', 'null'])('keeps and reports a broken save: %s', (raw) => {
     const { store, data } = memoryStore({ [SAVE_KEY]: raw, [BACKUP_KEY]: fixture('v1-start') });
-    expect(loadSave(store)).toMatchObject({ status: 'corrupt', preserved: true, backup: { v: 2 } });
+    expect(loadSave(store)).toMatchObject({ status: 'corrupt', preserved: true, backup: { v: 3 } });
     expect(data[CORRUPT_KEY]).toBe(raw);
     const game = gameOn(store);
     expect(game.getState().notice).toBe('corrupt');
@@ -208,7 +258,7 @@ describe('save layer', () => {
     const game = gameOn(store);
     const rush = game.getState().save.rush!;
     game.getState().dispatch({ type: 'ticket/sit', at: 90_000 });
-    expect(game.getState().save.rush).toEqual(rush);
+    expect(still(game.getState().save.rush!)).toEqual(still(rush));
   });
 });
 
@@ -256,7 +306,7 @@ describe('leaving during a ticket session', () => {
     t.send({ type: 'ticket/sit', at: START });
     const before = t.rush();
     t.reload(before.openAt + 9000);
-    expect(t.rush()).toEqual(before);
+    expect(still(t.rush())).toEqual(still(before));
     expect(T.skewMs(t.rush())).toBe(T.skewMs(before));
   });
 
@@ -264,7 +314,7 @@ describe('leaving during a ticket session', () => {
     const t = queued();
     const before = t.rush();
     t.send({ type: 'ticket/tick', at: before.entryAt - 1 });
-    expect(t.rush()).toEqual(before);
+    expect(still(t.rush())).toEqual(still(before));
     t.send({ type: 'ticket/tick', at: before.entryAt + 500 });
     expect(t.rush()).toMatchObject({ stage: 'captcha', number: before.number });
   });
@@ -301,7 +351,7 @@ describe('leaving during a ticket session', () => {
     const t = queued();
     const before = t.rush();
     t.send({ type: 'ticket/tick', at: before.openAt + 2000, page: 'forged' });
-    expect(t.rush()).toEqual(before);
+    expect(still(t.rush())).toEqual(still(before));
   });
 
   it('gives the place to nobody when a second tab opens', () => {
@@ -348,7 +398,9 @@ describe('leaving during a ticket session', () => {
     t.send({ type: 'ticket/jo-tab', at: at + 2000 });
     expect(t.rush()).toMatchObject({ stage: 'map', onTab: true });
     t.reload(at + 3000);
-    expect(t.saved()).toMatchObject({ ticket: 'lost', rush: { stage: 'lost', lost: 'reloaded' } });
+    expect(t.saved()).toMatchObject({ ticket: 'lost', rush: { stage: 'lost', lost: 'tab-reloaded' } });
+    const report = rushReport(t.saved())!;
+    expect(happened('tab-reloaded', report)).toBe("The page reloaded, so Jo's tab was lost.");
   });
 
   it('asks for the characters again after a reload at night, on the same timetable', () => {
@@ -365,5 +417,106 @@ describe('leaving during a ticket session', () => {
     expect(T.nightTickets(back)).toEqual(T.nightTickets(rush));
     gameOn(store, START + 41_000);
     expect(JSON.parse(data[SAVE_KEY]!)).toMatchObject({ rush: { stage: 'lost' } });
+  });
+
+  // Turning the device clock back must neither buy time nor stop it.
+  describe('a device clock turned back', () => {
+    const BACK = 60_000;
+    const view = (t: ReturnType<typeof table>, clock: number) => rushView(t.game().getState().save, clock)!;
+    /** With `again`, the player also reloads after turning the clock back. */
+    const turnBack = (t: ReturnType<typeof table>, clock: number, again: boolean) =>
+      again ? void t.reload(clock) : t.send({ type: 'ticket/tick', at: clock });
+
+    it.each([false, true])('does not give back a missed opening (reload %s)', (again) => {
+      const t = table();
+      t.send({ type: 'ticket/sit', at: START });
+      t.send({ type: 'ticket/login', at: START });
+      const open = t.rush().openAt;
+      t.send({ type: 'ticket/tick', at: open + 5000 });
+      turnBack(t, open - BACK, again);
+      t.send({ type: 'ticket/book', at: open - BACK + 100 });
+      expect(t.rush()).toMatchObject({ notOpen: false, earlyCount: 0, stage: 'queue' });
+      expect(t.rush().joinAt).toBeGreaterThanOrEqual(open + 5000);
+      expect(t.rush().number).toBeGreaterThan(10_000);
+    });
+
+    it.each([false, true])('gives no better place in the queue (reload %s)', (again) => {
+      const t = queued();
+      const before = t.rush();
+      turnBack(t, before.joinAt - BACK, again);
+      expect(t.rush().number).toBeGreaterThanOrEqual(before.number);
+      expect(t.rush().joinAt).toBeGreaterThanOrEqual(before.joinAt);
+      // And the queue still moves: the wait passes on the turned-back clock.
+      t.send({ type: 'ticket/tick', at: before.joinAt - BACK + (t.rush().entryAt - t.rush().joinAt) + 100 });
+      expect(t.rush().stage).toBe('captcha');
+    });
+
+    it('does not leave the map stuck loading, nor give seats back', () => {
+      const t = onMap();
+      const at = t.rush().snapAt + 1000;
+      t.send({ type: 'ticket/refresh', at });
+      const before = t.rush();
+      const free = T.freeCells(before, 'B', before.snapAt).length;
+      turnBack(t, at - BACK, false);
+      expect(view(t, at - BACK + 700)).toMatchObject({ loading: false });
+      expect(view(t, at - BACK + 700).grid).not.toBeNull();
+      t.send({ type: 'ticket/refresh', at: at - BACK + 700 });
+      t.send({ type: 'ticket/tick', at: at - BACK + 1400 });
+      const after = t.rush();
+      expect(after.snapAt).toBeGreaterThan(before.snapAt);
+      expect(T.freeCells(after, 'B', after.snapAt).length).toBeLessThanOrEqual(free);
+    });
+
+    it('loses the place on the map as usual after a reload', () => {
+      const t = onMap();
+      const seen = t.rush().seenAt;
+      t.reload(seen - BACK);
+      expect(t.rush()).toMatchObject({ stage: 'queue', reloaded: true });
+      expect(t.rush().joinAt).toBeGreaterThanOrEqual(seen);
+    });
+
+    it.each([false, true])('does not stretch the payment deadline (reload %s)', (again) => {
+      const t = onMap();
+      t.send({ type: 'ticket/pick', at: t.rush().snapAt, seat: T.freeCells(t.rush(), 'B', t.rush().snapAt)[0]! });
+      const { payUntil } = t.rush();
+      t.send({ type: 'ticket/tick', at: payUntil - 10_000 });
+      const clock = payUntil - 10_000 - 600_000;
+      turnBack(t, clock, again);
+      expect(view(t, clock).pay!.secondsLeft).toBeLessThanOrEqual(10);
+      expect(view(t, clock + 4000).pay!.secondsLeft).toBeCloseTo(6, 0);
+      t.send({ type: 'ticket/tick', at: clock + 10_100 });
+      expect(t.saved()).toMatchObject({ ticket: 'lost', rush: { lost: 'payment-timeout' } });
+    });
+
+    it.each([false, true])('does not replay the night (reload %s)', (again) => {
+      const base = load(fixture('v1-rush')).save;
+      const night = { ...base, at: { ...base.at, week: 6 }, ticket: 'lost' as const, rush: T.startRush('returns', false, 3) };
+      const { store } = memoryStore({ [SAVE_KEY]: JSON.stringify(night) });
+      let game = gameOn(store, START);
+      const rush = () => game.getState().save.rush!;
+      const send = (action: TicketAction) => game.getState().dispatch(action);
+      send({ type: 'ticket/sit', at: START });
+      send({ type: 'ticket/captcha', at: START + 2000, text: T.securityCode(rush()).code });
+      const first = T.nightTickets(rush())[0]!;
+      const watched = Math.ceil(first.to) + 100;
+      send({ type: 'ticket/section', at: watched, section: first.section });
+      const left = rushView(game.getState().save, watched)!.nightSecondsLeft!;
+      const clock = START - BACK;
+      if (again) {
+        game = gameOn(store, clock);
+        send({ type: 'ticket/captcha', at: clock + 500, text: T.securityCode(rush()).code });
+        send({ type: 'ticket/section', at: clock + 2000, section: first.section });
+      } else {
+        send({ type: 'ticket/tick', at: clock });
+      }
+      const now = rushView(game.getState().save, clock + 2000)!;
+      expect(now.nightSecondsLeft).toBeLessThanOrEqual(left);
+      expect(T.freeCells(rush(), first.section, T.rushTime(rush(), clock + 2000))).not.toContain(first.cell);
+      // The refresh is not locked for the rewound minute: it frees up 1.5 s later.
+      send({ type: 'ticket/refresh', at: clock + 4000 });
+      expect(rush().notice).toBeNull();
+      send({ type: 'ticket/tick', at: clock + 50_000 });
+      expect(rush().stage).toBe('lost');
+    });
   });
 });

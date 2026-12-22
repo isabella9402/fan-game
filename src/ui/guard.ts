@@ -1,13 +1,15 @@
-// One shield against carried-over taps: when the screen changes under the thumb, the second half
-// of a double tap must not land on a button that was not there a moment ago.
+// One shield against carried-over taps: when the screen changes under the thumb, a tap meant for
+// the old screen must not land on a button that was not there a moment ago. Story screens ignore
+// taps for a moment (double taps). Rush screens go further, because mashing is normal there: they
+// arm only after the thumb has rested, so no run of taps can reach the next screen's buttons.
 import { useLayoutEffect, useRef, useState, type MouseEvent } from 'react';
 import { currentChat, currentEvent } from '../engine/step';
 import { content } from '../content/load';
 import type { SaveV2 } from '../engine/types';
 
 const GUARD_MS = 500; // longer than a double tap, shorter than reading anything
-const RUSH_MS = 400; // the rush runs on a clock: just past a double tap
-const RESULT_MS = 800; // a result can appear while the player is still hammering keys
+const QUIET_MS = 500; // no pointer down for this long arms a rush screen
+const RESULT_MS = 800; // and a result stays put at least this long
 
 export type ChatMode = 'arriving' | 'choices' | 'reply' | 'end';
 
@@ -20,7 +22,7 @@ export function chatMode(save: SaveV2): ChatMode | null {
 }
 
 /** What is under the thumb right now, and for how long a fresh one ignores taps. */
-export function screenGuard(save: SaveV2): [key: string, ms: number] {
+export function screenGuard(save: SaveV2): [key: string, ms: number, quiet: boolean] {
   const { week, phase, ref, step } = save.at;
   const base = `${week}.${phase}.${ref}`;
   const rush = save.rush;
@@ -29,31 +31,53 @@ export function screenGuard(save: SaveV2): [key: string, ms: number] {
     const onMap = rush.stage === 'map' && rush.section !== null;
     const key = `${base}.${rush.stage}.${rush.notOpen}.${needsLogin}.${rush.onTab}.${onMap}`;
     const late = rush.stage === 'won' || rush.stage === 'lost' || rush.stage === 'jo-offer';
-    return [key, late ? RESULT_MS : RUSH_MS];
+    return [key, late ? RESULT_MS : QUIET_MS, true];
   }
   // Chat bubbles arriving do not move any button, so they are one screen.
   if (phase === 'chat') {
     const mode = chatMode(save);
-    return [`${base}.${mode}.${mode === 'arriving' ? '' : step}`, GUARD_MS];
+    return [`${base}.${mode}.${mode === 'arriving' ? '' : step}`, GUARD_MS, false];
   }
   const live = currentEvent(save, content);
-  return [live ? `${base}.${step}.${live.picked}` : base, GUARD_MS];
+  return [live ? `${base}.${step}.${live.picked}` : base, GUARD_MS, false];
 }
 
-export function useGuard(key: string, ms: number) {
+let shownAt = 0;
+/** How long the current screen has been up. */
+export const screenAge = () => performance.now() - shownAt;
+
+/**
+ * `data-instant="ms"` marks what a quick thumb is meant to hit (예매하기, seats): it waits only that
+ * long after the screen appears, however fast the taps come.
+ */
+export function useGuard(key: string, ms: number, quiet: boolean) {
   const since = useRef(0);
   const [guarding, setGuarding] = useState(false);
   // Layout effect: armed before the next tap can arrive.
   useLayoutEffect(() => {
-    since.current = ms ? performance.now() + ms : 0;
+    shownAt = performance.now();
+    since.current = shownAt + ms;
     setGuarding(ms > 0);
-    const id = setTimeout(() => setGuarding(false), ms);
+    let id = 0;
+    // Taps push `since` back, so look again until it has really passed.
+    const wait = () => {
+      const left = since.current - performance.now();
+      if (left > 0) id = window.setTimeout(wait, left);
+      else setGuarding(false);
+    };
+    wait();
     return () => clearTimeout(id);
-  }, [key, ms]);
+  }, [key, ms, quiet]);
   return {
     'data-guard': guarding ? '' : undefined,
+    onPointerDownCapture: () => {
+      const now = performance.now();
+      if (quiet && now < since.current) since.current = Math.max(since.current, now + QUIET_MS);
+    },
     onClickCapture: (e: MouseEvent) => {
-      if (performance.now() < since.current) {
+      const instant = (e.target as Element).closest<HTMLElement>('[data-instant]');
+      const until = instant ? shownAt + Number(instant.dataset.instant) : since.current;
+      if (performance.now() < until) {
         e.preventDefault();
         e.stopPropagation();
       }

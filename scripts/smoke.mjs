@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import {
-  advance, book, catchNightSeat, fillPlan, holdSeat, inject, loadEngine, openPage, openSection, payNow, pool, prepare,
+  advance, book, catchNightSeat, fakeMiss, fillPlan, holdSeat, inject, loadEngine, mash, middle, openPage, openSection, payNow, pool, prepare,
   readSave, rushSave, SAVE_KEY, screenName, serve, settled, sit, stage, tap, typeCaptcha, URL_BASE, winSale,
 } from './lib.mjs';
 
@@ -373,6 +373,89 @@ async function tess() {
   console.log('rush: the Tess case');
 }
 
+// ---------- impatient thumbs ----------
+
+async function mashBooking() {
+  const page = await open({ bond: 3, seed: (seed) => E.ticket.crowdOf({ seed }) < 0.8 });
+  await stage(page, 'sit');
+  await settled(page);
+  // Sit down and keep hammering: the taps may press 예매하기 early, and nothing else.
+  await mash(page, await middle(page.locator('.actions button.primary')), 2500);
+  let rush = await rushOf(page);
+  assert.ok(['prep'].includes(rush.stage) && rush.lost === null, `after mashing Sit down: ${rush.stage}`);
+  if (rush.notOpen) await tap(page, page.locator('.body button.wide'));
+  await prepare(page);
+  const spot = await middle(page.locator('.actions button.big'));
+  await page.waitForFunction(() => document.querySelector('[data-testid="server-clock"]')?.textContent.startsWith('20:00'), null, { polling: 'raf', timeout: 45_000 });
+  // Hammer 예매하기 from the opening, through the queue and onto the security keys.
+  await mash(page, spot, 9000);
+  await stage(page, 'captcha');
+  rush = await rushOf(page);
+  assert.deepEqual([rush.stage, rush.lost, rush.reloaded, rush.codeTries], ['captcha', null, false, 0], 'mashing touched the next screens');
+  assert.ok(rush.pressAt - rush.openAt < 500, 'the first mashed press counted at once');
+  assert.equal((await page.locator('.typed').innerText()).trim(), '', 'mashing typed a letter');
+  assert.equal(await page.getByRole('button', { name: /fake a miss/ }).count(), 0, 'no fake miss on a rush screen');
+  await page.context().close();
+  console.log('mash: Sit down and 예매하기 lose nothing and touch nothing further on');
+}
+
+async function mashPay() {
+  const page = await open({});
+  await sit(page);
+  await prepare(page);
+  await book(page);
+  await typeCaptcha(page);
+  await holdSeat(page);
+  await stage(page, 'pay');
+  await tap(page, page.locator('button.agree'));
+  await mash(page, await middle(page.locator('.actions button.primary')), 3000);
+  assert.equal(await screenName(page), 'ticket-won', 'mashing 결제하기 skipped the result');
+  const said = await page.locator('.body').innerText();
+  await tap(page, 'Continue');
+  await tap(page, 'Menu');
+  await tap(page, 'Prototype stats');
+  const again = await page.locator('.last-result').innerText();
+  for (const fact of [/예매가 완료되었습니다/, /Section [ABC]/, /Queue number [\d,]+/]) {
+    assert.match(said, fact);
+    assert.match(again, fact, 'the result can be read again');
+  }
+  await page.context().close();
+  console.log('mash: 결제하기 leaves the result on screen; stats repeat it');
+}
+
+async function mashJoTab() {
+  const page = await open({ bond: 8, seed: (seed) => E.ticket.crowdOf({ seed }) < 0.8 });
+  await sit(page);
+  await prepare(page);
+  await book(page, { late: 3200 });
+  await stage(page, 'jo-offer');
+  await settled(page);
+  await mash(page, await middle(page.getByRole('button', { name: "Use Jo's tab" })), 2500);
+  // The tab never opened or opened once; either way nothing on it was touched.
+  const rush = await rushOf(page);
+  assert.ok(['jo-offer', 'map'].includes(rush.stage) && rush.section === null && rush.lost !== 'faked', rush.stage);
+  await page.context().close();
+  console.log("mash: Use Jo's tab touches nothing further on");
+}
+
+async function menuFakeMiss() {
+  const page = await open({});
+  await sit(page);
+  await stage(page, 'prep');
+  await tap(page, 'Menu');
+  assert.equal(await page.getByRole('button', { name: 'Title screen' }).count(), 0);
+  await tap(page, 'Prototype: fake a miss');
+  await tap(page, 'Keep playing');
+  assert.equal((await rushOf(page)).stage, 'prep');
+  await fakeMiss(page);
+  await stage(page, 'lost');
+  assert.match(await text(page), /fake a miss/);
+  await tap(page, 'Menu');
+  assert.equal(await page.getByRole('button', { name: /fake a miss/ }).count(), 0, 'only during a rush');
+  await page.context().close();
+  console.log('menu: fake a miss asks first, only while a rush runs');
+}
+
 // ---------- the rest of the game ----------
 
 async function edges() {
@@ -420,7 +503,7 @@ async function edges() {
 let failed = false;
 try {
   const only = process.argv[2];
-  const all = [cleanWin, twoMisses, earlyThenRefresh, phoneClock, alreadyTaken, unsavedCard, paymentTimeout, reloadInQueue, joTab, nightWin, tess, edges];
+  const all = [cleanWin, twoMisses, earlyThenRefresh, phoneClock, alreadyTaken, unsavedCard, paymentTimeout, reloadInQueue, joTab, nightWin, tess, mashBooking, mashPay, mashJoTab, menuFakeMiss, edges];
   await pool(
     all.filter((task) => !only || task.name === only).map((task) => async () => {
       try {

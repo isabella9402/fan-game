@@ -5,7 +5,7 @@ State: `useGame(s => s.save | s.notice | s.locked | s.dispatch | s.newGame)` fro
 `notice === 'stale'` (with `locked`): another tab saved since this one loaded. Nothing more is
 written, `newGame` included; say "the game is open in another tab, reload".
 
-Save (`types.ts` SaveV2; `SaveV1` is an old alias still imported by screens): `at {week, phase,
+Save (`types.ts` `Save`, version 3; `SaveV1`/`SaveV2` are old aliases still imported by screens): `at {week, phase,
 ref, step}`, `energy`, `money`, `bond.c`, `plan`, `ticket` (pending|won|lost), `rush`, `choices`,
 `seen`, `flags`: `week.energy|money|bond` (start of week, for the recap), `ticket.friend` (won
 Tess's seat), `ticket.near`, `pay.saved` (1 card, 2 bank), `log.<week>.captchaMs` and
@@ -37,7 +37,12 @@ no queue difference, floor greyed, nothing paid, no ticket for yourself. Won onc
 **Time.** Every action takes `at = Date.now()` read in the tap handler (one clock for all of them;
 do not mix in `performance.now()` or `event.timeStamp`). While the rush is not `won`/`lost`, redraw
 often and dispatch `ticket/tick {at}` about every 100 ms, not while `document.hidden`. A tick with
-nothing to do writes nothing.
+nothing to do writes at most 4 times a second (the latest time seen).
+
+Session time only moves forward (`rush.seenAt`, `rush.shiftMs`): a device clock turned back resumes
+from the latest moment seen and keeps running from there; a clock turned forward is time passed.
+So times inside `rush` are session time: get what is left from `rushView`, never by subtracting a
+rush field from `Date.now()`.
 
 ### Stages and actions
 | stage | screen | actions |
@@ -83,13 +88,20 @@ Notices: `not-open` (예매 오픈 전입니다), `captcha-wrong`, `taken` (이�
 ### `rushReport(save)` (null before sitting down)
 `round`, `proxy`, `relaxed`, `practiced`; `reason` (null unless `lost`): `slow-clock`,
 `early-press`, `late-login`, `late-press`, `reloaded`, `captcha-slow`, `seats-gone`,
-`payment-timeout`, `night-elsewhere`, `night-slow`, `faked`; `ownReason` (why your own machine
+`payment-timeout`, `tab-reloaded` (reload on Jo's tab), `night-elsewhere`, `night-stale` (up in a
+section you had open, never on your snapshot), `night-slow`, `faked`, `earlier-version`; `ownReason` (why your own machine
 failed when Jo's tab was offered); `number`, `pressedAfterS`, `joinedAfterS`, `phoneSkewS`,
 `openedServerClock`, `earlyByS`, `earlyCount`, `reloaded`, `captchaS`, `firstTapS`,
-`seatsAtEntry`, `hitTaken`, `crowd` (`busy`|`quiet`|null), `joTabUsed`, `night {tickets,
-unwatched, slowByS}`, `win {section, row, seat, queueNumber, paid}` (`queueNumber` null at night
+`seatsAtEntry`, `hitTaken` (these three: your own machine only), `tab {seatsAtEntry, firstTapS,
+hitTaken}` (null unless Jo's tab was used), `crowd` (`busy`|`quiet`|null), `joTabUsed`, `night
+{tickets, unwatched, slowByS, stale, joWatching}`, `win {section, row, seat, queueNumber, paid}` (`queueNumber` null at night
 and on Jo's tab).
 Add "practice forgives 0.5 s" to `late-press` only when `practiced` is false.
+
+`legacy {tier, paid}` (else null) marks a result carried over from an older save: `win`, numbers,
+times, `crowd` and `night` are null, a miss has reason `earlier-version`. Show `earlierWin(report)`
+from `minigames/ticket/explain.ts` for a legacy win. Label lines through `happened()`, which says
+"On your own screen" or "On Jo's tab" when both are on the page.
 
 ### Leaving (the engine enforces it)
 - Before the booking press: reload keeps the opening time and the phone's error.

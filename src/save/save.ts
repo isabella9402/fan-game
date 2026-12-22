@@ -1,9 +1,9 @@
 // Hand-written save layer (tech.md "Save format"). The one rule: never destroy stored data.
 import { BOND_CLOSE } from '../engine/balance';
 import { startRush, tripCost } from '../engine/ticket';
-import { ACTION_IDS, type SaveV2 } from '../engine/types';
+import { ACTION_IDS, type Save } from '../engine/types';
 
-export const SAVE_VERSION = 2;
+export const SAVE_VERSION = 3;
 export const SAVE_KEY = 'fangame.proto';
 export const BACKUP_KEY = `${SAVE_KEY}.backup`;
 export const CORRUPT_KEY = `${SAVE_KEY}.corrupt`;
@@ -29,6 +29,8 @@ function toV2(old: Obj): Obj {
   const next = over
     ? {
         ...fresh,
+        // What the coins were charged with at the time, not what the bond says today.
+        close: rush.close === true,
         proxy: rush.proxy === true,
         stage: rush.stage,
         lost: rush.stage === 'lost' ? (V1_LOST[flags['rush.why'] ?? -1] ?? null) : null,
@@ -41,16 +43,35 @@ function toV2(old: Obj): Obj {
   return { ...old, v: 2, flags, rush: next };
 }
 
-export const MIGRATIONS: Migrations = { 1: toV2 };
+/**
+ * v2 → v3: session time became one-way and Jo's tab got its own facts. A result that was carried
+ * over from v1 has no session behind it, so its reason says only that.
+ */
+function toV3(old: Obj): Obj {
+  const rush = old.rush as Obj | null | undefined;
+  if (!rush) return { ...old, v: 3 };
+  const unknown = rush.stage === 'lost' && rush.seed === 0 && rush.lost !== 'faked';
+  const next = {
+    seenAt: 0,
+    shiftMs: 0,
+    tabMisses: 0,
+    tabFirstTapMs: 0,
+    ...rush,
+    ...(unknown ? { lost: 'earlier-version', firstLost: null } : {}),
+  };
+  return { ...old, v: 3, rush: next };
+}
+
+export const MIGRATIONS: Migrations = { 1: toV2, 2: toV3 };
 
 export type LoadResult =
   | { status: 'empty' }
-  | { status: 'ok'; save: SaveV2; migratedFrom?: number; writeFailed?: boolean }
+  | { status: 'ok'; save: Save; migratedFrom?: number; writeFailed?: boolean }
   | { status: 'newer'; version: number }
-  | { status: 'corrupt'; preserved: boolean; backup: SaveV2 | null };
+  | { status: 'corrupt'; preserved: boolean; backup: Save | null };
 
 export type WriteResult =
-  | { ok: true; save: SaveV2; raw: string }
+  | { ok: true; save: Save; raw: string }
   | { ok: false; reason: 'write-failed' | 'newer' | 'stale' };
 
 type Obj = Record<string, unknown>;
@@ -64,7 +85,8 @@ const isNumMap = (x: unknown) => isObj(x) && Object.values(x).every(isNum);
 const STAGES = ['sit', 'prep', 'queue', 'captcha', 'map', 'night', 'pay', 'jo-offer', 'won', 'lost'];
 const RUSH_NUMBERS = (
   'seed openAt earlyMs earlyCount refreshUntil pressAt joinAt number entryAt solvedAt codeTries snapAt ' +
-  'misses captchaMs firstTapMs tabAt payUntil verifyUntil cooldownUntil seenTickets slowByMs'
+  'misses captchaMs firstTapMs tabAt payUntil verifyUntil cooldownUntil seenTickets slowByMs ' +
+  'seenAt shiftMs tabMisses tabFirstTapMs'
 ).split(' ');
 const RUSH_BOOLEANS = 'proxy practiced close relaxed loggedIn savedCard clockOpen notOpen reloaded tabUsed onTab agreed'.split(' ');
 const isSection = (x: unknown) => ['A', 'B', 'C'].includes(x as string);
@@ -81,12 +103,12 @@ function isRush(x: unknown): boolean {
     (x.section === null || isSection(x.section)) &&
     (x.seat === null || isNum(x.seat)) &&
     Array.isArray(x.views) &&
-    x.views.every((v) => isObj(v) && isNum(v.at) && isSection(v.section)) &&
+    x.views.every((v) => isObj(v) && isNum(v.at) && (v.section === null || isSection(v.section))) &&
     [x.notice, x.lost, x.firstLost].every((t) => t === null || isStr(t))
   );
 }
 
-export function isSave(x: unknown): x is SaveV2 {
+export function isSave(x: unknown): x is Save {
   if (!isObj(x) || x.v !== SAVE_VERSION || !isObj(x.at) || !isObj(x.player)) return false;
   const at = x.at;
   return (
@@ -134,7 +156,7 @@ function parse(raw: string): Obj | null {
   }
 }
 
-function migrate(data: Obj, migrations: Migrations): SaveV2 | null {
+function migrate(data: Obj, migrations: Migrations): Save | null {
   let current = data;
   try {
     while ((current.v as number) < SAVE_VERSION) {
@@ -176,7 +198,7 @@ export const storedText = (store: Store) => read(store, SAVE_KEY);
  * `seen` is the stored text this tab last read or wrote (null: there was none). Anything else in
  * storage is another tab's progress and is never overwritten.
  */
-export function writeSave(store: Store, save: SaveV2, seen: string | null, now: number): WriteResult {
+export function writeSave(store: Store, save: Save, seen: string | null, now: number): WriteResult {
   const raw = read(store, SAVE_KEY);
   if (raw !== null) {
     const old = parse(raw);

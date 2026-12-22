@@ -10,7 +10,30 @@ const s = (seconds: number | null) => `${Math.abs(seconds ?? 0).toFixed(1)} s`;
 const n = (value: number | null) => (value ?? 0).toLocaleString('en-US');
 const times = (count: number) => (count === 1 ? 'once' : `${count} times`);
 
+/**
+ * With Jo's tab in play, says which machine a line is about. Own facts and the tab's reason come
+ * through here as two calls; a reason that ended both needs no label.
+ */
+function machine(reason: LostReason, r: Report): string {
+  if (!r.joTabUsed || r.ownReason === r.reason) return '';
+  if (reason === r.ownReason) return 'On your own screen: ';
+  // These two name the tab or have nothing to do with it.
+  return reason === 'tab-reloaded' || reason === 'faked' ? '' : "On Jo's tab: ";
+}
+
 export function happened(reason: LostReason, r: Report): string {
+  return machine(reason, r) + line(reason, r);
+}
+
+/** Won, but by an older version of the game: all that can honestly be said. */
+export function earlierWin(r: Report): string | null {
+  if (!r.legacy?.tier) return null;
+  const seat = r.legacy.tier === 'near' ? 'A floor seat' : 'A seat upstairs';
+  const paid = r.legacy.paid ? `${r.legacy.paid} coins paid, ticket and travel.` : 'Your coins stayed with you.';
+  return `${seat}, bought in an earlier version of the game. ${paid}`;
+}
+
+function line(reason: LostReason, r: Report): string {
   switch (reason) {
     case 'slow-clock':
       return `Your phone is ${s(r.phoneSkewS)} slow. You pressed ${s(r.pressedAfterS)} after opening and got number ${n(r.number)}.`;
@@ -33,8 +56,16 @@ export function happened(reason: LostReason, r: Report): string {
       const limit = r.relaxed ? B.PAY_S.relaxed : B.PAY_S.normal;
       return `The payment was not finished within ${limit} seconds.`;
     }
+    case 'tab-reloaded':
+      return "The page reloaded, so Jo's tab was lost.";
+    case 'earlier-version':
+      return 'No ticket. This result is from an earlier version of the game, which kept no details.';
     case 'night-elsewhere':
       return `${r.night?.tickets} seats came back tonight, ${r.night?.unwatched} of them in a section you did not have open.`;
+    case 'night-stale': {
+      const elsewhere = r.night?.unwatched ? ` ${r.night.unwatched} came up in a section you did not have open.` : '';
+      return `${r.night?.tickets} seats came back tonight. ${r.night?.stale} came up in your section while your screen still showed the old picture.${elsewhere}`;
+    }
     case 'night-slow':
       return r.night?.slowByS
         ? `You tapped ${s(r.night.slowByS)} after the seat was gone.`
@@ -57,6 +88,7 @@ export function tryNext(reason: LostReason, r: Report): string | null {
       return r.practiced ? base : `${base} Practicing first forgives ${B.GRACE_S.practiced} s.`;
     }
     case 'reloaded':
+    case 'tab-reloaded':
       return 'Stay on the page until it is done.';
     case 'captcha-slow':
       return 'Read all four letters first, then tap.';
@@ -65,10 +97,16 @@ export function tryNext(reason: LostReason, r: Report): string | null {
     case 'payment-timeout':
       return 'Save your card before the opening.';
     case 'night-elsewhere':
-      return 'Next tour, have someone watch with you.';
+      // Jo was already watching: the tip is to use her, not to find someone.
+      return r.night?.joWatching
+        ? "Change sections now and then, and tap Jo's banner at once."
+        : 'Next tour, have someone watch with you.';
+    case 'night-stale':
+      return 'Keep tapping 새로고침: the picture only changes when you do.';
     case 'night-slow':
       return 'Tap at once and read the price afterwards.';
     case 'faked':
+    case 'earlier-version':
       return null;
   }
 }

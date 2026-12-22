@@ -349,6 +349,10 @@ button.action {
 [data-screen='ticket-night'] .actions {
   background: #0b0b10;
 }
+/* The whole night map must fit a 320 x 568 phone. */
+[data-screen='ticket-night'] .body {
+  padding-block: 2px;
+}
 .ko {
   display: inline-flex;
   flex-direction: column;
@@ -394,16 +398,6 @@ button.action {
 .seconds {
   font-size: 18px;
   color: var(--text);
-}
-.proto-button {
-  align-self: flex-start;
-  margin-top: auto;
-  border-style: dashed;
-  font-size: 13px;
-  min-height: 44px;
-}
-.thumb-zone ~ .proto-button {
-  margin-top: 6px;
 }
 button[aria-pressed='true'] {
   border: 2px solid var(--accent);
@@ -801,6 +795,13 @@ button.agree b {
 }
 .facts p:last-child {
   margin: 0;
+}
+.last-result p {
+  margin: 4px 0 0;
+}
+.card .ko {
+  vertical-align: top;
+  margin-right: 4px;
 }
 
 .fps {

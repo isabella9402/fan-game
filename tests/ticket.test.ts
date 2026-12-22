@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import * as B from '../src/engine/balance';
 import * as T from '../src/engine/ticket';
 import type { RushState, Section, TicketAction } from '../src/engine/types';
+import { still } from './helpers';
 
 const RICH = { money: 500 };
 const SIT = { seed: 7, saved: null };
@@ -49,7 +50,7 @@ describe('sitting down', () => {
   it('fixes the session once: a second tap re-rolls nothing', () => {
     const r = sat();
     expect(r.openAt).toBe(1000 + B.OPEN_WAIT_S.normal * 1000);
-    expect(act(r, { type: 'ticket/sit' }, 5000, 500, { seed: 99, saved: null })).toBe(r);
+    expect(still(act(r, { type: 'ticket/sit' }, 5000, 500, { seed: 99, saved: null }))).toEqual(still(r));
     expect(T.securityCode(r)).toEqual(T.securityCode(sat()));
     expect(T.takeOrder(r, 'A', false)).toEqual(T.takeOrder(sat(), 'A', false));
     expect(sat({}, { seed: 8, saved: null }).seed).not.toBe(r.seed);
@@ -85,10 +86,10 @@ describe('booking button', () => {
     r = act(r, { type: 'ticket/login' }, 2000);
     r = act(r, { type: 'ticket/book' }, r.openAt - 500);
     expect(r).toMatchObject({ stage: 'prep', notOpen: true, earlyCount: 1, earlyMs: 500, notice: 'not-open', pressAt: 0 });
-    expect(act(r, { type: 'ticket/book' }, r.openAt + 10)).toBe(r);
+    expect(still(act(r, { type: 'ticket/book' }, r.openAt + 10))).toEqual(still(r));
     r = act(r, { type: 'ticket/refresh' }, r.openAt);
     // The page is loading for 0.8 s.
-    expect(act(r, { type: 'ticket/book' }, r.openAt + 700)).toBe(r);
+    expect(still(act(r, { type: 'ticket/book' }, r.openAt + 700))).toEqual(still(r));
     expect(act(r, { type: 'ticket/book' }, r.openAt + 800).stage).toBe('queue');
   });
 
@@ -142,7 +143,7 @@ describe('queue number', () => {
     const q = queued();
     expect(q.entryAt - q.joinAt).toBeCloseTo(3000 + q.number / 2, -1);
     expect(T.waitMs(50_000)).toBe(8000);
-    expect(act(q, { type: 'ticket/tick' }, q.entryAt - 1)).toBe(q);
+    expect(still(act(q, { type: 'ticket/tick' }, q.entryAt - 1))).toEqual(still(q));
     expect(act(q, { type: 'ticket/tick' }, q.entryAt).stage).toBe('captcha');
   });
 
@@ -225,14 +226,14 @@ describe('sections and the seat map', () => {
   it('shows a snapshot: the map does not move until asked', () => {
     const r = onMap('A');
     const later = act(r, { type: 'ticket/tick' }, r.snapAt + 1000);
-    expect(later).toBe(r);
+    expect(still(later)).toEqual(still(r));
     // Tapping the open section again is not a free reload.
-    expect(act(r, { type: 'ticket/section', section: 'A' }, r.snapAt + 1000)).toBe(r);
+    expect(still(act(r, { type: 'ticket/section', section: 'A' }, r.snapAt + 1000))).toEqual(still(r));
     const fresh = act(r, { type: 'ticket/refresh' }, r.snapAt + 1000);
     expect(fresh.snapAt).toBe(r.snapAt + 1000 + B.SNAPSHOT_S * 1000);
     // Loading: nothing can be tapped yet.
     const seat = T.freeCells(fresh, 'A', fresh.snapAt)[0]!;
-    expect(act(fresh, { type: 'ticket/pick', seat }, fresh.snapAt - 1)).toBe(fresh);
+    expect(still(act(fresh, { type: 'ticket/pick', seat }, fresh.snapAt - 1))).toEqual(still(fresh));
   });
 
   it('says "already taken" only for a seat that went after the snapshot, with no dice at tap time', () => {
@@ -245,7 +246,7 @@ describe('sections and the seat map', () => {
     expect(act(r, { type: 'ticket/pick', seat: rest.at(-1)! }, r.snapAt).stage).toBe('pay');
     // A dot the snapshot did not show cannot be tapped at all.
     const empty = [...Array(B.SEAT_GRID).keys()].find((c) => !T.freeCells(r, 'A', r.snapAt).includes(c))!;
-    expect(act(r, { type: 'ticket/pick', seat: empty }, r.snapAt)).toBe(r);
+    expect(still(act(r, { type: 'ticket/pick', seat: empty }, r.snapAt))).toEqual(still(r));
   });
 
   it('goes back to the list from an empty section, and ends when all are empty', () => {
@@ -259,7 +260,7 @@ describe('sections and the seat map', () => {
 
   it('greys out the floor for someone who can only pay for a normal seat', () => {
     const r = onList();
-    expect(act(r, { type: 'ticket/section', section: 'A' }, r.solvedAt, 170)).toBe(r);
+    expect(still(act(r, { type: 'ticket/section', section: 'A' }, r.solvedAt, 170))).toEqual(still(r));
     expect(act(r, { type: 'ticket/section', section: 'B' }, r.solvedAt, 170).section).toBe('B');
     expect(T.canBuy(r, 'A', 230)).toBe(true);
     expect(T.canBuy({ ...r, proxy: true }, 'A', 500)).toBe(false);
@@ -274,7 +275,7 @@ describe('payment', () => {
     const r = onPay();
     const at = r.snapAt;
     expect(r.payUntil).toBe(at + B.PAY_S.normal * 1000);
-    expect(act(r, { type: 'ticket/pay' }, at)).toBe(r);
+    expect(still(act(r, { type: 'ticket/pay' }, at))).toEqual(still(r));
     expect(act(agree(r, at), { type: 'ticket/pay' }, at).stage).toBe('won');
   });
 
@@ -312,7 +313,7 @@ describe('payment', () => {
 
   it('holds the seat for 15 seconds, then lets it go', () => {
     const r = onPay();
-    expect(act(r, { type: 'ticket/tick' }, r.payUntil - 1)).toBe(r);
+    expect(still(act(r, { type: 'ticket/tick' }, r.payUntil - 1))).toEqual(still(r));
     expect(act(r, { type: 'ticket/tick' }, r.payUntil)).toMatchObject({ stage: 'lost', lost: 'payment-timeout' });
   });
 });
@@ -440,7 +441,7 @@ describe('the night of cancellations', () => {
 
   it('does not open the floor at night to someone who cannot pay for it', () => {
     const r = watching();
-    expect(act(r, { type: 'ticket/section', section: 'A' }, 5000, 170)).toBe(r);
+    expect(still(act(r, { type: 'ticket/section', section: 'A' }, 5000, 170))).toEqual(still(r));
     expect(act(r, { type: 'ticket/section', section: 'A' }, 5000, 230).section).toBe('A');
   });
 

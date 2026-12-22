@@ -8,6 +8,9 @@ export const t = (en: string) => ({ en, ko: '' });
 export const run = (save: SaveV1, content: Content, ...actions: Action[]) =>
   actions.reduce((s, a) => step(s, a, content), save);
 
+/** A rush without the time it last saw: equal means the tap or tick changed nothing. */
+export const still = <X extends { seenAt: number }>({ seenAt: _seenAt, ...rest }: X) => rest;
+
 export const EMPTY: Content = { events: [], posts: [], chats: [] };
 
 export function memoryStore(initial: Record<string, string> = {}) {

@@ -15,6 +15,8 @@ export interface TicketStat {
   captchaS?: number;
   firstTapS?: number;
   hitTaken?: number;
+  /** What the result screen said, to read again. */
+  text?: string[];
 }
 export interface Run {
   started: number;

@@ -25,6 +25,8 @@ export function startRush(round: RushState['round'], practiced: boolean, bond: n
     seed: 0,
     openAt: 0,
     page: '',
+    seenAt: 0,
+    shiftMs: 0,
     loggedIn: false,
     method: null,
     savedCard: false,
@@ -46,6 +48,8 @@ export function startRush(round: RushState['round'], practiced: boolean, bond: n
     misses: 0,
     captchaMs: 0,
     firstTapMs: 0,
+    tabMisses: 0,
+    tabFirstTapMs: 0,
     views: [],
     tabUsed: false,
     onTab: false,
@@ -232,7 +236,27 @@ function pressCause(rush: RushState): LostReason {
   return 'late-press';
 }
 
-const nightCause = (rush: RushState): LostReason => (rush.seenTickets ? 'night-slow' : 'night-elsewhere');
+/** Night seats by what you could have known about each: on a snapshot, under an old one, elsewhere. */
+export function nightSeats(rush: RushState) {
+  let seen = 0;
+  let stale = 0;
+  let unwatched = 0;
+  nightTickets(rush).forEach((ticket, i) => {
+    const open = rush.views.some((view, v) => {
+      const until = rush.views[v + 1]?.at ?? Infinity;
+      return view.section === ticket.section && view.at < ticket.to && until > ticket.from;
+    });
+    if (rush.seenTickets & (1 << i)) seen++;
+    else if (open) stale++;
+    else unwatched++;
+  });
+  return { seen, stale, unwatched };
+}
+
+function nightCause(rush: RushState): LostReason {
+  const { seen, stale } = nightSeats(rush);
+  return seen ? 'night-slow' : stale ? 'night-stale' : 'night-elsewhere';
+}
 
 /** Applies the time that has passed. Returns the same object when nothing changed. */
 export function advance(rush: RushState, at: number, wallet: Wallet): RushState {
@@ -282,10 +306,11 @@ function arrive(rush: RushState, page: string, at: number): RushState {
   if (!B.RELOAD_LOSES_PLACE) return { ...rush, page };
   if (rush.round === 'returns') {
     // Type the characters again; the night keeps its own timetable.
-    return { ...rush, page, stage: 'captcha', codeTries: rush.codeTries + 1, section: null, solvedAt: 0, notice: null };
+    const views = rush.section ? [...rush.views, { at, section: null }] : rush.views;
+    return { ...rush, page, views, stage: 'captcha', codeTries: rush.codeTries + 1, section: null, solvedAt: 0, notice: null };
   }
   // Jo's tab is one go only.
-  if (rush.onTab) return { ...deadEnd(rush, 'reloaded'), page };
+  if (rush.onTab) return { ...deadEnd(rush, 'tab-reloaded'), page };
   return join({ ...rush, page, reloaded: true, codeTries: rush.codeTries + 1 }, at);
 }
 
@@ -390,15 +415,19 @@ function apply(rush: RushState, action: TicketAction, wallet: Wallet, sit?: SitD
       if ((rush.stage !== 'map' && rush.stage !== 'night') || !section || at < rush.snapAt) return rush;
       // Only a dot on the snapshot can be tapped.
       if (!freeCells(rush, section, rush.snapAt).includes(action.seat)) return rush;
-      const firstTapMs = rush.firstTapMs || Math.round(at - rush.solvedAt);
+      const tapMs = Math.round(at - rush.solvedAt);
+      const tap = rush.onTab
+        ? { tabFirstTapMs: rush.tabFirstTapMs || tapMs }
+        : { firstTapMs: rush.firstTapMs || tapMs };
       if (freeCells(rush, section, at).includes(action.seat)) {
         const limit = (rush.relaxed ? B.PAY_S.relaxed : B.PAY_S.normal) * 1000;
-        const held: RushState = { ...rush, stage: 'pay', seat: action.seat, payUntil: at + limit, firstTapMs, notice: null };
+        const held: RushState = { ...rush, stage: 'pay', seat: action.seat, payUntil: at + limit, ...tap, notice: null };
         // A saved bank transfer only turns out to be refused here.
         return held.method === 'bank' ? { ...held, method: null, notice: 'bank-refused' } : held;
       }
       // Already taken: a fresh snapshot.
-      const hit: RushState = { ...rush, misses: rush.misses + 1, snapAt: at, firstTapMs, notice: 'taken' };
+      const tabMisses = rush.tabMisses + (rush.onTab ? 1 : 0);
+      const hit: RushState = { ...rush, ...tap, tabMisses, misses: rush.misses + 1, snapAt: at, notice: 'taken' };
       if (rush.stage === 'night') {
         const gone = nightTickets(rush).find((t) => t.section === section && t.cell === action.seat && t.to <= at);
         return { ...hit, slowByMs: gone ? Math.round(at - gone.to) : rush.slowByMs };
@@ -439,11 +468,26 @@ function apply(rush: RushState, action: TicketAction, wallet: Wallet, sit?: SitD
   }
 }
 
+/**
+ * Session time for a device clock reading. It never goes back: a clock turned back resumes from
+ * the latest moment seen (nothing gained, nothing frozen), a clock turned forward is time passed.
+ */
+export const rushTime = (rush: RushState, clock: number) => Math.max(clock + rush.shiftMs, rush.seenAt);
+
+/** Keeps the latest time in the save. Written a few times a second at most while nothing happens. */
+function remember(before: RushState, next: RushState, at: number, shiftMs: number): RushState {
+  if (next.stage === 'sit') return next;
+  const due = shiftMs !== before.shiftMs || at - before.seenAt >= B.SEEN_STEP_MS;
+  return next === before && !due ? before : { ...next, seenAt: at, shiftMs };
+}
+
 /** One ticket action: the page check, the time that has passed, the tap, then its consequences. */
 export function act(rush: RushState, action: TicketAction, wallet: Wallet, sit?: SitDown): RushState {
   if (isOver(rush)) return rush;
-  const here = action.page === undefined ? rush : arrive(rush, action.page, action.at);
-  const now = advance(here, action.at, wallet);
-  const next = apply(now, action, wallet, sit);
-  return next === now ? now : advance(next, action.at, wallet);
+  const at = rushTime(rush, action.at);
+  const here = action.page === undefined ? rush : arrive(rush, action.page, at);
+  const now = advance(here, at, wallet);
+  const applied = apply(now, { ...action, at }, wallet, sit);
+  const next = applied === now ? now : advance(applied, at, wallet);
+  return remember(rush, next, at, at - action.at);
 }

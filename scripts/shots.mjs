@@ -334,7 +334,6 @@ const scenes = {
     await stage(page, 'lost', 60_000);
     await settled(page);
     await shot('rush-lost-jo-tab');
-    await tap(page, 'Prototype stats').catch(() => {});
   },
 
   async proxy({ page, shot, open }) {
@@ -401,12 +400,29 @@ const scenes = {
     await shot('rush-won-night');
   },
 
+  // A win carried over from an older version has no numbers to show.
+  async earlierWin({ page, shot }) {
+    const save = rushSave(E, {});
+    await inject(page, { ...save, rush: { ...save.rush, stage: 'won', seed: 0, section: 'B', seat: 20 } });
+    await stage(page, 'won');
+    await settled(page);
+    await shot('rush-won-earlier');
+  },
+
   async faked({ page, shot, open }) {
     await open({});
+    await settled(page);
+    await tap(page, 'Menu');
+    await shot('rush-menu');
     await tap(page, 'Prototype: fake a miss');
+    await shot('rush-confirm-fake');
+    await tap(page, 'Lose this ticket');
     await stage(page, 'lost');
     await settled(page);
     await shot('rush-lost-faked');
+    await tap(page, 'Menu');
+    await tap(page, 'Prototype stats');
+    await shot('stats-last-result');
   },
 };
 

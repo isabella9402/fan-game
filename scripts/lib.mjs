@@ -241,6 +241,27 @@ export async function payNow(page) {
   await page.locator('.actions button.primary').click();
 }
 
+/** Impatient taps on one spot, every 150 to 200 ms, for `ms` milliseconds. */
+export async function mash(page, point, ms) {
+  const end = Date.now() + ms;
+  for (let i = 0; Date.now() < end; i++) {
+    await page.touchscreen.tap(point.x, point.y);
+    await page.waitForTimeout([150, 170, 200][i % 3]);
+  }
+}
+
+export async function middle(locator) {
+  const box = await locator.boundingBox();
+  return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+}
+
+/** The prototype's test miss: menu, button, confirm. */
+export async function fakeMiss(page) {
+  await tap(page, 'Menu');
+  await tap(page, 'Prototype: fake a miss');
+  await tap(page, 'Lose this ticket');
+}
+
 /** A clean win on sale day with everything prepared. */
 export async function winSale(page, options) {
   await sit(page, options);

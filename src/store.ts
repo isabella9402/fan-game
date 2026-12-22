@@ -3,14 +3,14 @@ import { createStore } from 'zustand/vanilla';
 import { useStore } from 'zustand';
 import { content } from './content/load';
 import { newSave, resume, step } from './engine/step';
-import type { Action, Content, SaveV2 } from './engine/types';
+import type { Action, Content, Save } from './engine/types';
 import { loadSave, storedText, writeSave, type Store } from './save/save';
 
 /** `stale`: the game is open in another tab and has moved on there; the player has to reload. */
 export type Notice = 'corrupt' | 'newer' | 'stale' | 'write-failed' | null;
 
 export interface GameState {
-  save: SaveV2;
+  save: Save;
   notice: Notice;
   /** Set when writing could destroy a better save: the player has to reload. */
   locked: boolean;
@@ -42,7 +42,7 @@ export function createGameStore({ storage, content, seed, now, build, page = ran
   let seen = storedText(storage);
 
   const store = createStore<GameState>()((set, get) => {
-    const persist = (next: SaveV2) => {
+    const persist = (next: Save) => {
       const result = writeSave(storage, { ...next, build }, seen, now());
       if (result.ok) {
         seen = result.raw;

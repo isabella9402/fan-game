@@ -83,6 +83,7 @@ export const RELAXED_SALE_FACTOR = 0.5; // vì sao: ghế bán chậm một nử
 export const RELAXED_NIGHT_FACTOR = 2; // vì sao: lịch và tuổi ghế đêm dài gấp đôi
 export const RELAXED_TAB_PRESOLD_FACTOR = 2; // vì sao: giữ đúng số ghế đã bán khi ghế bán chậm một nửa
 
+export const SEEN_STEP_MS = 250; // vì sao: ghi giờ 4 lần mỗi giây, lùi đồng hồ lợi tối đa 0,25 giây
 export const SEAT_GRID = 30; // vì sao: tối đa 30 ghế vẫn chạm được trên màn 320 px
 export const SEAT_COLUMNS = 6; // vì sao: sơ đồ 6 cột x 5 hàng
 export const RING_S = 5; // vì sao: vòng thu lại 5 giây cuối, đọc được khi tắt tiếng

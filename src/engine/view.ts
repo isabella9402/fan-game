@@ -1,7 +1,7 @@
 // What the rush screens draw and what the result screen explains. Pure: no rule is left to the UI.
 import * as B from './balance';
 import * as T from './ticket';
-import type { RushState, SaveV2 } from './types';
+import type { Save, Section } from './types';
 
 /** The sale opens at 20:00:00 server time. */
 const OPEN_CLOCK_MS = 20 * 3600 * 1000;
@@ -20,8 +20,10 @@ const secondsLeft = (until: number, now: number) => Math.max(0, (until - now) / 
 /** A cell of the 6 x 5 map as a person reads it. */
 export const seatLabel = (cell: number) => ({ row: T.rowOf(cell), seat: (cell % B.SEAT_COLUMNS) + 1 });
 
-export function rushView(save: SaveV2, now: number) {
+export function rushView(save: Save, deviceNow: number) {
   if (!save.rush || save.at.phase !== 'milestone') return null;
+  // Session time, which a clock turned back cannot rewind.
+  const now = T.rushTime(save.rush, deviceNow);
   const rush = T.advance(save.rush, now, { money: save.money });
   const { stage } = rush;
   const sale = rush.round === 'first';
@@ -119,24 +121,20 @@ export function rushView(save: SaveV2, now: number) {
 
 export type RushView = NonNullable<ReturnType<typeof rushView>>;
 
-/** Night seats that came back in a section you never had on screen while they were up. */
-function unwatched(rush: RushState): number {
-  return T.nightTickets(rush).filter((ticket) => {
-    const watched = rush.views.some((view, i) => {
-      const until = rush.views[i + 1]?.at ?? Infinity;
-      return view.section === ticket.section && view.at < ticket.to && until > ticket.from;
-    });
-    return !watched;
-  }).length;
-}
-
 /** The facts behind the current rush, to explain the result truthfully. Wording is the UI's. */
-export function rushReport(save: SaveV2) {
+export function rushReport(save: Save) {
   const rush = save.rush;
   if (!rush || rush.stage === 'sit') return null;
   const sale = rush.round === 'first';
-  const crowd = T.crowdOf(rush);
+  // A session that never sat down (an older version's, or faked at once) has nothing to draw from.
+  const sat = rush.seed !== 0;
+  const legacy = rush.lost === 'earlier-version' || (rush.stage === 'won' && !sat);
+  const crowd = sat ? T.crowdOf(rush) : 1;
   const after = (at: number) => (sale && at ? (at - rush.openAt) / 1000 : null);
+  const seconds = (ms: number) => (ms ? ms / 1000 : null);
+  const seatsNow = (seats: (s: Section) => number) =>
+    T.SECTIONS.reduce((sum, s) => sum + (T.canBuy(rush, s, save.money) ? seats(s) : 0), 0);
+  const paid = rush.section && !rush.proxy ? T.tripCost(T.tierOf(rush.section), rush.close) : 0;
   return {
     round: rush.round,
     proxy: rush.proxy,
@@ -151,35 +149,48 @@ export function rushReport(save: SaveV2) {
     pressedAfterS: after(rush.pressAt),
     joinedAfterS: after(rush.joinAt),
     /** Positive: the phone runs fast. */
-    phoneSkewS: sale ? T.skewMs(rush) / 1000 : null,
+    phoneSkewS: sale && sat ? T.skewMs(rush) / 1000 : null,
     openedServerClock: rush.clockOpen,
     earlyByS: rush.earlyCount ? rush.earlyMs / 1000 : null,
     earlyCount: rush.earlyCount,
     reloaded: rush.reloaded,
-    captchaS: rush.captchaMs ? rush.captchaMs / 1000 : null,
-    firstTapS: rush.firstTapMs ? rush.firstTapMs / 1000 : null,
-    /** Seats you could have bought when your own machine got in. */
-    seatsAtEntry:
-      sale && rush.number
-        ? T.SECTIONS.reduce(
-            (sum, s) => sum + (T.canBuy(rush, s, save.money) ? Math.round(B.SEATS[s] * T.shareLeft(rush.number)) : 0),
-            0,
-          )
-        : null,
-    hitTaken: rush.misses,
+    captchaS: seconds(rush.captchaMs),
+    /** firstTapS, seatsAtEntry and hitTaken are your own machine only; Jo's tab is under `tab`. */
+    firstTapS: seconds(rush.firstTapMs),
+    seatsAtEntry: sale && rush.number ? seatsNow((s) => Math.round(B.SEATS[s] * T.shareLeft(rush.number))) : null,
+    hitTaken: rush.misses - rush.tabMisses,
+    tab: rush.onTab
+      ? {
+          seatsAtEntry: seatsNow((s) => B.TAB_SEATS[s]),
+          firstTapS: seconds(rush.tabFirstTapMs),
+          hitTaken: rush.tabMisses,
+        }
+      : null,
     crowd: !sale ? null : crowd > B.CROWD_BUSY ? ('busy' as const) : crowd < B.CROWD_QUIET ? ('quiet' as const) : null,
     joTabUsed: rush.tabUsed,
-    night: sale
-      ? null
-      : { tickets: B.NIGHT_TICKETS, unwatched: unwatched(rush), slowByS: rush.slowByMs ? rush.slowByMs / 1000 : null },
+    night:
+      sale || !sat
+        ? null
+        : {
+            tickets: B.NIGHT_TICKETS,
+            unwatched: T.nightSeats(rush).unwatched,
+            slowByS: seconds(rush.slowByMs),
+            /** Came up in a section you had open, but no snapshot of yours showed it. */
+            stale: T.nightSeats(rush).stale,
+            joWatching: rush.close,
+          },
     win:
-      rush.stage === 'won' && rush.section && rush.seat !== null
+      rush.stage === 'won' && !legacy && rush.section && rush.seat !== null
         ? {
             section: rush.section,
             ...seatLabel(rush.seat),
             queueNumber: sale && !rush.onTab ? rush.number : null,
-            paid: rush.proxy ? 0 : T.tripCost(T.tierOf(rush.section), rush.close),
+            paid,
           }
         : null,
+    /** A result carried over from an older version: the tier and coins are all that is known. */
+    legacy: legacy
+      ? { tier: rush.stage === 'won' && rush.section ? T.tierOf(rush.section) : null, paid: rush.stage === 'won' ? paid : 0 }
+      : null,
   };
 }

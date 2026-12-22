@@ -25,13 +25,24 @@ function attempt(t: TicketStat) {
   return parts.filter(Boolean).join(', ');
 }
 
-export function Settings({ onClose, onTitle, onStats }: { onClose: () => void; onTitle?: () => void; onStats?: () => void }) {
+export function Settings({
+  onClose,
+  onTitle,
+  onStats,
+  onFakeMiss,
+}: {
+  onClose: () => void;
+  onTitle?: () => void;
+  onStats?: () => void;
+  onFakeMiss?: () => void;
+}) {
   const muted = usePrefs((p) => p.muted);
   return (
     <Screen
       name="settings"
       actions={
         <>
+          {onFakeMiss && <button onClick={onFakeMiss}>Prototype: fake a miss</button>}
           {onStats && <button onClick={onStats}>Prototype stats</button>}
           {onTitle && <button onClick={onTitle}>Title screen</button>}
           <button className="primary" onClick={onClose}>
@@ -48,8 +59,29 @@ export function Settings({ onClose, onTitle, onStats }: { onClose: () => void; o
   );
 }
 
+export function ConfirmFakeMiss({ onYes, onNo }: { onYes: () => void; onNo: () => void }) {
+  return (
+    <Screen
+      name="confirm-fake"
+      actions={
+        <>
+          <button onClick={onYes}>Lose this ticket</button>
+          <button className="primary" onClick={onNo}>
+            Keep playing
+          </button>
+        </>
+      }
+    >
+      <h2>Fake a miss?</h2>
+      <p>A test tool: this ticket is lost and cannot be taken back. The clock keeps running while you read.</p>
+    </Screen>
+  );
+}
+
 export function Stats({ onClose }: { onClose: () => void }) {
   const runs = usePrefs((p) => p.runs);
+  // The result screen is gone after one tap; this is the way to read it again.
+  const last = [...runs].reverse().flatMap((run) => [...run.tickets].reverse()).find((t) => t.text);
   return (
     <Screen
       name="stats"
@@ -61,6 +93,14 @@ export function Stats({ onClose }: { onClose: () => void }) {
     >
       <h2>Prototype stats</h2>
       {runs.length === 0 && <p className="muted">No runs yet.</p>}
+      {last?.text && (
+        <div className="card last-result">
+          <b>Last ticket result (week {last.week})</b>
+          {last.text.map((line, i) => (
+            <p key={i}>{line}</p>
+          ))}
+        </div>
+      )}
       {runs
         .map((run, i) => (
           <div key={run.started} className="card">

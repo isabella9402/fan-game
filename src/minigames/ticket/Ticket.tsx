@@ -8,9 +8,10 @@ import type { SaveV2, Section, TicketAction } from '../../engine/types';
 import { Toggle } from '../../apps/Panels';
 import { gameStore, useGame } from '../../store';
 import { scheduleCountdown } from '../../ui/audio';
+import { screenAge } from '../../ui/guard';
 import { noteTicket, prefs, usePrefs } from '../../ui/prefs';
 import { Screen } from '../../ui/Screen';
-import { happened, tryNext } from './explain';
+import { earlierWin, happened, tryNext } from './explain';
 import { Ko, Slot } from './parts';
 import { joBanner, NOTICES, S, seatsLeft, sectionName } from './strings';
 
@@ -64,11 +65,6 @@ function Frame({
         <span className="side">{side}</span>
       </header>
       {children}
-      {!over && (
-        <button className="proto-button" onClick={() => send({ type: 'ticket/fakeLose' })}>
-          Prototype: fake a miss
-        </button>
-      )}
     </Screen>
   );
 }
@@ -133,15 +129,19 @@ function useRingBeep(ring: number | null) {
   useEffect(() => () => cancel.current(), []);
 }
 
+const BOOK_MS = 500;
+const SEAT_MS = 300;
+
 /** The booking press counts the moment the thumb lands. */
 function Book() {
   const book = () => send({ type: 'ticket/book' });
   return (
     <button
       className="primary big"
-      onPointerDown={(e) => {
-        // Only a press carried over from the screen before is ignored.
-        if (!e.currentTarget.closest('[data-guard]')) book();
+      data-instant={BOOK_MS}
+      onPointerDown={() => {
+        // Only a tap carried over from the screen before is ignored; mashing counts after that.
+        if (screenAge() >= BOOK_MS) book();
       }}
       onClick={(e) => e.detail === 0 && book()}
     >
@@ -409,6 +409,7 @@ function Grid({ view, idle }: { view: RushView; idle?: ReactNode }) {
               key={seat}
               className={free ? 'seat free' : 'seat'}
               disabled={!free}
+              data-instant={SEAT_MS}
               style={view.grid ? undefined : { visibility: 'hidden' }}
               aria-label={`Seat ${seat + 1}, ${free ? 'open' : 'taken'}`}
               onClick={() => send({ type: 'ticket/pick', seat })}
@@ -539,7 +540,7 @@ function Pay({ view }: { view: RushView }) {
         <i style={{ transform: `scaleX(${Math.min(1, pay.secondsLeft / limit)})` }} />
       </div>
       <p className="card">
-        <span lang="ko">{sectionName(pay.section).ko}</span> · row {pay.row}, seat {pay.seat}
+        <Ko t={sectionName(pay.section)} /> · row {pay.row}, seat {pay.seat}
         <br />
         <b>{view.proxy ? "Paid with Tess's card" : `${pay.cost} coins with travel`}</b>
       </p>
@@ -600,6 +601,7 @@ function Result({ view, save }: { view: RushView; save: SaveV2 }) {
   const night = report.round === 'returns';
   const { reason, ownReason, win } = report;
   const week = save.at.week;
+  const box = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     noteTicket({
@@ -611,12 +613,16 @@ function Result({ view, save }: { view: RushView; save: SaveV2 }) {
       captchaS: report.captchaS ?? undefined,
       firstTapS: report.firstTapS ?? undefined,
       hitTaken: report.hitTaken,
+      // What is on the screen, line by line, Korean and gloss included.
+      text: (box.current?.innerText ?? '').split('\n').filter((line) => line.trim()),
     });
   }, [week, won]);
 
   const early = !night && report.seatsAtEntry === 0 && !report.joTabUsed && reason !== 'faked';
   const title = won ? S.done : reason === 'payment-timeout' ? S.payTimeout : S.soldOut;
   const tip = reason && tryNext(reason, report);
+  // Jo's tab has its own numbers; a reason that ended both is told once, from your own.
+  const final = report.tab && reason !== ownReason ? { ...report, ...report.tab } : report;
   return (
     <Frame
       name={view.stage}
@@ -627,41 +633,50 @@ function Result({ view, save }: { view: RushView; save: SaveV2 }) {
         </button>
       }
     >
-      <Ko t={title} className="headline" />
-      {win && (
-        <>
-          <h2>{report.proxy ? 'You got Tess her seat!' : 'You got a seat!'}</h2>
-          <p className="card">
-            <span lang="ko">{sectionName(win.section as Section).ko}</span> · row {win.row}, seat {win.seat}
-            <br />
-            {win.queueNumber !== null && (
-              <>
-                Queue number {win.queueNumber.toLocaleString('en-US')}
-                <br />
-              </>
-            )}
-            {report.proxy ? "Paid with Tess's card. Your coins stay with you." : `${win.paid} coins paid, ticket and travel.`}
-          </p>
-          {report.proxy && !night && <p>Yours can still come: the night round is next week.</p>}
-        </>
-      )}
-      {!won && reason && (
-        <>
-          <h2 data-reason={reason}>{early ? 'Sold out before your turn' : night ? 'No seat this tour' : 'Not this round'}</h2>
-          <div className="card facts">
-            {/* Jo's tab: what stopped your own machine comes first. */}
-            {report.joTabUsed && ownReason && ownReason !== reason && <p>{happened(ownReason, report)}</p>}
-            <p>{view.onJoTab && reason === 'seats-gone' ? "The seats on Jo's tab went before you got one." : happened(reason, report)}</p>
-            {report.joTabUsed && <p>Jo's tab was used.</p>}
-            {report.crowd && <p>{report.crowd === 'busy' ? 'It was busier than usual.' : 'It was quieter than usual.'}</p>}
-          </div>
-          {tip && <p className="tip">Next time: {tip}</p>}
-          <p>
-            {night ? 'Concert night will be at home, with Jo on the phone.' : 'The night round is next week: canceled seats come back.'}{' '}
-            Your coins stay with you.
-          </p>
-        </>
-      )}
+      <div ref={box}>
+        <Ko t={title} className="headline" />
+        {won && !win && (
+          <>
+            <h2>You have a seat</h2>
+            <p className="card">{earlierWin(report)}</p>
+          </>
+        )}
+        {win && (
+          <>
+            <h2>{report.proxy ? 'You got Tess her seat!' : 'You got a seat!'}</h2>
+            <p className="card">
+              <Ko t={sectionName(win.section as Section)} /> · row {win.row}, seat {win.seat}
+              <br />
+              {win.queueNumber !== null && (
+                <>
+                  Queue number {win.queueNumber.toLocaleString('en-US')}
+                  <br />
+                </>
+              )}
+              {report.proxy ? "Paid with Tess's card. Your coins stay with you." : `${win.paid} coins paid, ticket and travel.`}
+            </p>
+            {/* Whether you will have the money by then is not known yet, so say what it takes. */}
+            {report.proxy && !night && <p>Next week is the night round. You can join if you can afford a seat by then.</p>}
+          </>
+        )}
+        {!won && reason && (
+          <>
+            <h2 data-reason={reason}>{early ? 'Sold out before your turn' : night ? 'No seat this tour' : 'Not this round'}</h2>
+            <div className="card facts">
+              {/* Jo's tab: what stopped your own machine comes first. */}
+              {report.joTabUsed && ownReason && ownReason !== reason && <p>{happened(ownReason, report)}</p>}
+              <p>{happened(reason, final)}</p>
+              {report.joTabUsed && <p>Jo's tab was used.</p>}
+              {report.crowd && <p>{report.crowd === 'busy' ? 'It was busier than usual.' : 'It was quieter than usual.'}</p>}
+            </div>
+            {tip && <p className="tip">Next time: {tip}</p>}
+            <p>
+              {night ? 'Concert night will be at home, with Jo on the phone.' : 'The night round is next week: canceled seats come back.'}{' '}
+              Your coins stay with you.
+            </p>
+          </>
+        )}
+      </div>
     </Frame>
   );
 }

@@ -1,7 +1,9 @@
 // What the screens are told, and the facts behind each result row of docs/studio/ticketing.md (f).
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { newSave, rushReport, rushView } from '../src/engine/step';
 import * as T from '../src/engine/ticket';
+import { happened, tryNext } from '../src/minigames/ticket/explain';
 import type { RushState, SaveV2, Section, TicketAction } from '../src/engine/types';
 
 type Act = TicketAction extends infer A ? (A extends TicketAction ? Omit<A, 'at'> : never) : never;
@@ -170,8 +172,69 @@ describe('rushReport', () => {
     let r = onMap('B', true);
     r = act(r, { type: 'ticket/tick' }, r.entryAt + 200_000);
     r = act(r, { type: 'ticket/jo-tab' }, r.entryAt + 201_000);
+    r = act(r, { type: 'ticket/section', section: 'C' }, r.entryAt + 201_500);
+    const cell = T.freeCells(r, 'C', r.snapAt)[0]!;
+    r = act(r, { type: 'ticket/pick', seat: cell }, r.entryAt + 202_000);
     r = act(r, { type: 'ticket/tick' }, r.entryAt + 900_000);
-    expect(report(r)).toMatchObject({ reason: 'seats-gone', ownReason: 'seats-gone', joTabUsed: true });
+    const facts = report(r);
+    // Never tapped a seat on their own map: the tap on Jo's tab is not theirs to report there.
+    expect(facts).toMatchObject({
+      reason: 'payment-timeout',
+      ownReason: 'seats-gone',
+      joTabUsed: true,
+      firstTapS: null,
+      hitTaken: 0,
+      seatsAtEntry: 18,
+      tab: { seatsAtEntry: 7, firstTapS: 1, hitTaken: 0 },
+    });
+    expect(happened('seats-gone', facts)).toBe('On your own screen: You got in with 18 seats left. You did not get to a seat in time.');
+    expect(happened('payment-timeout', facts)).toBe("On Jo's tab: The payment was not finished within 15 seconds.");
+  });
+
+  it('labels nothing when Jo\'s tab never came into it', () => {
+    let r = onMap('B');
+    r = act(r, { type: 'ticket/tick' }, r.entryAt + 200_000);
+    expect(report(r).tab).toBeNull();
+    expect(happened('seats-gone', report(r))).toMatch(/^You got in with/);
+  });
+
+  /** A night whose three seats all come up in B, watched from a picture taken before the first. */
+  function stale(close: boolean) {
+    for (let seed = 1; ; seed++) {
+      let r = sat('returns', close, seed);
+      if (!T.nightTickets(r).every((t) => t.section === 'B')) continue;
+      r = act(r, { type: 'ticket/captcha', text: T.securityCode(r).code }, 2000);
+      r = act(r, { type: 'ticket/section', section: 'B' }, 2000);
+      return act(r, { type: 'ticket/tick' }, 100_000);
+    }
+  }
+
+  it('says the picture was old when the seats came up in the section you had open', () => {
+    const facts = report(stale(false));
+    expect(facts).toMatchObject({ reason: 'night-stale', night: { unwatched: 0, stale: 3, joWatching: false } });
+    expect(happened('night-stale', facts)).toBe(
+      '3 seats came back tonight. 3 came up in your section while your screen still showed the old picture.',
+    );
+    expect(tryNext('night-stale', facts)).toContain('새로고침');
+  });
+
+  it('does not tell a player with Jo to find someone to watch with', () => {
+    const withJo = report(stale(true));
+    expect(withJo.night!.joWatching).toBe(true);
+    for (const reason of ['night-stale', 'night-elsewhere'] as const) {
+      expect(tryNext(reason, withJo)).not.toContain('someone');
+    }
+    expect(tryNext('night-elsewhere', report(stale(false)))).toContain('someone');
+  });
+
+  it('does not count a section as open while the characters are asked again', () => {
+    let r = sat('returns');
+    r = act(r, { type: 'ticket/captcha', text: T.securityCode(r).code }, 2000);
+    const first = T.nightTickets(r)[0]!;
+    r = act({ ...r, page: 'a' }, { type: 'ticket/section', section: first.section, page: 'a' }, 2000);
+    r = act(r, { type: 'ticket/tick', page: 'b' }, 2500);
+    r = act(r, { type: 'ticket/tick', page: 'b' }, 100_000);
+    expect(report(r)).toMatchObject({ reason: 'night-elsewhere', night: { unwatched: 3, stale: 0 } });
   });
 
   it('counts the night seats that came up where you were not looking', () => {
@@ -219,5 +282,35 @@ describe('rushReport', () => {
       reason: null,
       win: { section: 'A', row: T.rowOf(cell), seat: (cell % 6) + 1, queueNumber: r.number, paid: 230 },
     });
+  });
+});
+
+describe('session time', () => {
+  it('never goes back, whatever the device clock reads', () => {
+    fc.assert(
+      fc.property(
+        fc.nat(),
+        fc.constantFrom('first', 'returns'),
+        fc.array(fc.tuple(fc.integer({ min: -100_000, max: 100_000 }), fc.constantFrom('tick', 'book', 'refresh', 'login')), {
+          maxLength: 40,
+        }),
+        (seed, round, script) => {
+          let r = sat(round as RushState['round'], false, seed);
+          let clock = 1000;
+          for (const [jump, type] of script) {
+            clock += jump;
+            const before = r;
+            r = act(r, { type: `ticket/${type}` as 'ticket/tick' }, clock, seed);
+            expect(r.seenAt).toBeGreaterThanOrEqual(before.seenAt);
+            expect(r.shiftMs).toBeGreaterThanOrEqual(before.shiftMs);
+            expect(T.rushTime(r, clock)).toBeGreaterThanOrEqual(r.seenAt);
+            const left = view(r, clock).nightSecondsLeft;
+            const had = view(before, clock).nightSecondsLeft;
+            if (left !== null && had !== null) expect(left).toBeLessThanOrEqual(had);
+          }
+        },
+      ),
+      { numRuns: 200 },
+    );
   });
 });

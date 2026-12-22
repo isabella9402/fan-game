@@ -16,6 +16,10 @@ export type LostReason =
   | 'captcha-slow'
   | 'seats-gone'
   | 'payment-timeout'
+  | 'tab-reloaded'
+  | 'night-stale'
+  /** A session finished by an older version: only its result is known. */
+  | 'earlier-version'
   | 'night-elsewhere'
   | 'night-slow'
   | 'faked';
@@ -62,6 +66,10 @@ export interface RushState {
   openAt: number;
   /** Id of the page load that holds the place in the queue or room. */
   page: string;
+  /** The latest session time seen. Session time never goes back, whatever the device clock does. */
+  seenAt: number;
+  /** Added to the device clock to get session time; grows when the clock is turned back. */
+  shiftMs: number;
 
   loggedIn: boolean;
   /** Payment saved before the sale, or picked at payment. */
@@ -89,9 +97,13 @@ export interface RushState {
   misses: number;
   /** For the report and the stats panel: time on the security characters and to the first seat tap. */
   captchaMs: number;
+  /** On your own machine. */
   firstTapMs: number;
-  /** Night: which section was on screen from when. */
-  views: { at: number; section: Section }[];
+  /** The part of `misses` that happened on Jo's tab, and the first tap there. */
+  tabMisses: number;
+  tabFirstTapMs: number;
+  /** Night: which section was on screen from when; null while none was. */
+  views: { at: number; section: Section | null }[];
 
   tabUsed: boolean;
   onTab: boolean;
@@ -112,8 +124,8 @@ export interface RushState {
   firstLost: LostReason | null;
 }
 
-export interface SaveV2 {
-  v: 2;
+export interface Save {
+  v: 3;
   route: 'kpop' | 'bl';
   savedAt: number;
   build: string;
@@ -147,8 +159,10 @@ export interface SaveV2 {
   rng: number;
 }
 
-/** @deprecated The screens still import the old name. */
-export type SaveV1 = SaveV2;
+/** @deprecated The screens still import the old names. */
+export type SaveV2 = Save;
+/** @deprecated */
+export type SaveV1 = Save;
 
 export interface Text {
   en: string;

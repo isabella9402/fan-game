@@ -1,7 +1,7 @@
 import * as B from '../engine/balance';
 import type { SaveV1 } from '../engine/types';
 
-export function StatusBar({ save, onMenu }: { save: SaveV1; onMenu?: () => void }) {
+export function StatusBar({ save, onMenu }: { save: SaveV1; onMenu: () => void }) {
   const items = [
     ['Week', `${save.at.week} of ${B.WEEKS}`],
     ['Energy', `${save.energy}/${B.ENERGY_MAX}`],
@@ -16,14 +16,9 @@ export function StatusBar({ save, onMenu }: { save: SaveV1; onMenu?: () => void 
           <b>{value}</b>
         </span>
       ))}
-      {/* Kept as an empty box during the rush so the strip does not jump. */}
-      {onMenu ? (
-        <button className="menu" aria-label="Menu" onClick={onMenu}>
-          ≡
-        </button>
-      ) : (
-        <i className="menu" />
-      )}
+      <button className="menu" aria-label="Menu" onClick={onMenu}>
+        ≡
+      </button>
     </header>
   );
 }
