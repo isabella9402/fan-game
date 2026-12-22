@@ -3,7 +3,7 @@
 import { mkdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
-import { advance, fillPlan, openPage, pressAtZero, screenName, serve, takeSeat } from './lib.mjs';
+import { advance, fillPlan, openPage, pressCountdown, SAVE_KEY, screenName, serve, settled, takeSeat } from './lib.mjs';
 
 const SIZES = [
   { width: 320, height: 568 },
@@ -61,7 +61,8 @@ const problems = [];
 const scrolls = [];
 
 try {
-  for (const size of SIZES) {
+  // Each size has its own context and save, so they can run side by side.
+  await Promise.all(SIZES.map(async (size) => {
     const tag = `${size.width}x${size.height}`;
     const errors = [];
     const page = await openPage(browser, size, errors);
@@ -72,10 +73,22 @@ try {
       const { bad, below } = await page.evaluate(measure);
       bad.forEach((b) => problems.push(`${tag} ${name}: ${b}`));
       // A feed, a story or a chat may scroll; the screens you decide on should not.
-      if (below > 1 && !/^(news|live|chat|recap|stats)/.test(name)) scrolls.push(`${tag} ${name}: ${below}px below the fold`);
+      if (below > 1 && !/(news|live|chat|recap|stats)/.test(name)) scrolls.push(`${tag} ${name}: ${below}px below the fold`);
+      else if (below > 1) scrolls.push(`${tag} ${name} (reading screen): ${below}px`);
       await page.screenshot({ path: `${out}${tag}-${name}.png` });
     };
-    const tap = (name) => page.getByRole('button', { name, exact: true }).click();
+    const tap = async (name) => {
+      await settled(page);
+      await page.getByRole('button', { name, exact: true }).click();
+    };
+    const newGame = async () => {
+      await tap('New game');
+      await tap('Erase and start over');
+    };
+    const tier = async () => {
+      await settled(page);
+      await page.locator('[data-tier="normal"]').click();
+    };
     const plans = [
       ['work', 'msg', 'rest'],
       ['work', 'msg', 'browse'],
@@ -83,22 +96,25 @@ try {
       ['msg', 'work', 'rest'],
     ];
 
+    const week = async () => parseInt(await page.locator('.status b').first().textContent());
+
     /** Plays story screens until one starting with `stop`, shooting each kind once. */
-    const playTo = async (stop, prefix = '', plan) => {
-      for (let i = 0; i < 300; i++) {
+    const playTo = async (stop, prefix = '', plan, answer) => {
+      for (let i = 0; i < 400; i++) {
+        await settled(page);
         const name = await screenName(page);
         if (name.startsWith(stop)) return name;
-        const week = await page.locator('.status b').first().textContent();
-        const mine = plan ?? plans[(parseInt(week) - 1) % plans.length];
+        const mine = plan ?? plans[((await week()) - 1) % plans.length];
         if (name === 'plan') {
           await shot(`${prefix}plan-empty`);
           await fillPlan(page, mine);
           await shot(`${prefix}plan`);
         } else if (name === 'live' || name === 'chat') {
           if ((await page.locator('.actions button.choice').count()) > 1) await shot(`${prefix}${name}-choices`);
+          else if (await page.getByRole('button', { name: 'Show all messages' }).count()) await shot(`${prefix}chat-arriving`);
           else if (await page.locator('.story .mine, .bubble.mine').count()) await shot(`${prefix}${name}-reply`);
         } else await shot(`${prefix}${name}`);
-        await advance(page, name, mine);
+        await advance(page, name, mine, answer);
       }
       throw new Error(`never reached ${stop}`);
     };
@@ -110,15 +126,16 @@ try {
     await tap('Close');
     await tap('Start');
     await playTo('ticket-');
-    await page.waitForTimeout(700); // past the double-tap guard
+    await settled(page);
     await shot('ticket-choose');
-    await page.locator('[data-tier="normal"]').click();
+    await tier();
     await page.locator('.actions button.big:not(:disabled)').waitFor();
     await shot('ticket-countdown');
-    await pressAtZero(page);
+    await pressCountdown(page);
     await shot('ticket-queue');
     await page.locator('.seats').waitFor();
     await shot('ticket-map');
+    await settled(page);
     await page.evaluate(() => [...document.querySelectorAll('.seat.free')].at(-1).click());
     await page.getByTestId('code').waitFor();
     await page.keyboard.type('12');
@@ -126,7 +143,6 @@ try {
     await page.keyboard.press('Backspace');
     await page.keyboard.press('Backspace');
     await takeSeat(page);
-    await page.waitForTimeout(900);
     await shot('ticket-won');
     await tap('Continue');
     await playTo('end-', 'won-');
@@ -134,44 +150,101 @@ try {
     await tap('Prototype stats');
     await shot('stats');
     await tap('Close');
-    await tap('New game');
-    // New game from the end screen starts straight away.
+    await newGame();
 
-    // Run 2: close friend, seats left to run out so the second tab shows, then a miss.
+    // Run 2: close friend, middle of the queue, seats run out so the second tab shows, then a miss.
     await playTo('ticket-', 'lost-', ['msg', 'work', 'rest']);
-    await page.locator('[data-tier="normal"]').click();
-    await page.locator('.actions button.big:not(:disabled)').click();
+    await tier();
+    await pressCountdown(page, 800);
+    await shot('ticket-queue-middle');
     await page.getByRole('heading', { name: "Jo's tab is in!" }).waitFor({ timeout: 30_000 });
     await shot('ticket-second-tab');
     await page.getByRole('heading', { name: 'Sold out this round' }).waitFor({ timeout: 30_000 });
-    await page.waitForTimeout(900);
     await shot('ticket-lost');
     await tap('Continue');
     await playTo('ticket-', 'lost-', ['rest', 'content', 'browse']);
-    await page.waitForTimeout(700);
+    await settled(page);
     await shot('ticket-returns');
     await tap('Prototype: fake a miss');
-    await page.waitForTimeout(900);
     await shot('ticket-lost-returns');
     await tap('Continue');
     await playTo('end-', 'lost-', ['rest', 'content', 'browse']);
     await shot('end-home');
+    await newGame();
 
-    // Run 3: never work, so the sale offers to play for Jo.
-    await tap('New game');
-    await playTo('ticket-', 'poor-', ['rest', 'content', 'rest']);
-    await page.waitForTimeout(700);
+    // Run 3: never work, so the sale offers to hunt a seat for Tess; week 6 has nothing to buy.
+    await playTo('ticket-', 'poor-', ['rest', 'content', 'rest'], 'last');
+    await settled(page);
     await shot('ticket-proxy');
+    await tap('Tap for Tess (costs you nothing)');
+    await pressCountdown(page);
+    await page.locator('.seats').waitFor();
+    await takeSeat(page);
+    await shot('ticket-won-tess');
+    await tap('Continue');
+    // Recaps were shot once already; this one is the week with nothing to buy.
+    for (let i = 0; i < 60; i++) {
+      await settled(page);
+      const name = await screenName(page);
+      if (name === 'recap' && (await week()) === 6) break;
+      await advance(page, name, ['rest', 'content', 'rest'], 'last');
+    }
+    if (!(await page.getByText('none for you this time').count())) problems.push(`${tag}: nothing-to-buy recap not reached`);
+    await shot('recap-nothing-to-buy');
+    await playTo('end-', 'poor-', ['rest', 'content', 'rest'], 'last');
+    await shot('end-home-tess');
+    await newGame();
+
+    // Run 4: overwork, practice, then tap far too early.
+    await playTo('plan', 'tired-');
+    await fillPlan(page, ['work', 'work', 'work']);
+    await tap('Live this week');
+    for (let i = 0; i < 60 && !((await screenName(page)) === 'plan' && (await week()) === 2); i++) {
+      await settled(page);
+      await advance(page, await screenName(page));
+    }
+    await fillPlan(page, ['rest', 'work', 'practice']);
+    await page.locator('.slot.filled').first().click();
+    await shot('plan-removed-rest');
+    await page.locator('[data-action="content"]').click();
+    await shot('plan-too-tiring');
+    for (let i = 0; i < 3; i++) await page.locator('.slot.filled').first().click();
+    await fillPlan(page, ['rest', 'rest', 'practice']);
+    await tap('Live this week');
+    for (let i = 0; i < 60 && (await screenName(page)) !== 'recap'; i++) {
+      await settled(page);
+      await advance(page, await screenName(page));
+    }
+    await shot('recap-practice');
+    await playTo('plan', 'tired-', ['rest', 'rest', 'rest']);
+    await shot('plan-practiced');
+    await playTo('ticket-', 'tired-', ['work', 'rest', 'rest']);
+    await settled(page);
+    if (await page.locator('[data-tier="normal"]').isEnabled()) await tier();
+    else await tap('Tap for Tess (costs you nothing)');
+    await pressCountdown(page, 'early');
+    await page.getByRole('heading', { name: 'Sold out before your turn' }).waitFor({ timeout: 30_000 });
+    await shot('ticket-sold-out');
 
     await page.reload();
     await shot('title-continue');
     await tap('New game');
     await shot('confirm');
 
+    // A save from a newer version: a notice and nothing to start.
+    await page.evaluate((key) => localStorage.setItem(key, '{"v":99}'), SAVE_KEY);
+    await page.reload();
+    await shot('blocked-newer');
+    if (size.width < 600) {
+      await page.setViewportSize({ width: size.height, height: size.width });
+      if (size.width < 500) await page.screenshot({ path: `${out}${tag}-sideways.png` });
+      await page.setViewportSize(size);
+    }
+
     errors.forEach((e) => problems.push(`${tag}: ${e}`));
     console.log(`${tag}: ${taken.size} screenshots`);
     await page.context().close();
-  }
+  }));
 } finally {
   await browser.close();
   server.close();

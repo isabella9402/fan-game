@@ -1,17 +1,30 @@
 import * as B from '../engine/balance';
-import { canPlan, preview } from '../engine/step';
-import { tripCost } from '../engine/ticket';
-import { ACTION_IDS, type ActionId, type SaveV1 } from '../engine/types';
+import { confirmReason, lockReason, preview } from '../engine/step';
+import { startRush, tripCost } from '../engine/ticket';
+import { ACTION_IDS, type ActionId, type ConfirmReason, type LockReason, type SaveV1 } from '../engine/types';
 import { Screen } from '../ui/Screen';
 import { useGame } from '../store';
 
-export const ACTIONS: Record<ActionId, { name: string; gain: string; locked?: string }> = {
-  browse: { name: 'Browse', gain: 'More posts, maybe a story' },
-  msg: { name: 'Message Jo', gain: 'A private chat', locked: 'Once a week' },
+export const ACTIONS: Record<ActionId, { name: string; gain: string }> = {
+  browse: { name: 'Browse', gain: 'Sometimes posts or a story' },
+  msg: { name: 'Message Jo', gain: 'A private chat with Jo' },
   content: { name: 'Watch clips', gain: 'Your group cheers you up' },
   rest: { name: 'Rest', gain: 'Sleep early' },
-  work: { name: 'Work a shift', gain: 'Earn coins', locked: 'Too tired: rest first' },
-  practice: { name: 'Practice click', gain: 'Wider timing on ticket day' },
+  work: { name: 'Work a shift', gain: 'Earn coins' },
+  practice: { name: 'Practice tap', gain: 'Wider ticket timing. Once only' },
+};
+
+const LOCKED: Record<LockReason, string> = {
+  'not-planning': 'Not now',
+  'already-practiced': 'Once per game',
+  'week-full': 'Week is full',
+  'once-a-week': 'Once a week',
+  'too-tired': 'Too tired: rest first',
+};
+
+const REFUSED: Record<Exclude<ConfirmReason, 'week-not-full'>, string> = {
+  'not-planning': 'Not now',
+  'plan-too-tiring': 'Too tired for that shift',
 };
 
 const signed = (n: number) => (n > 0 ? `+${n}` : `${n}`);
@@ -29,24 +42,30 @@ function delta(save: SaveV1, id: ActionId) {
   return before.energy === B.ENERGY_MAX ? 'Energy already full' : 'No change';
 }
 
+/** The real price for this player: the engine decides whether Jo shares the room. */
 function goal(save: SaveV1) {
   const { week } = save.at;
-  if (week <= B.SALE_WEEK)
-    return `Tickets open ${week === B.SALE_WEEK ? 'this week' : `in week ${B.SALE_WEEK}`}. Trip: about ${tripCost('normal', false)} coins.`;
   if (save.ticket === 'won') return 'You have your ticket.';
-  return `Returned tickets this week. Trip: about ${tripCost('normal', false)} coins.`;
+  const { close } = startRush('first', false, save.bond.c ?? 0);
+  const need = `You need ${tripCost('normal', close)} coins; you have ${save.money}.`;
+  if (week > B.SALE_WEEK) return `Returned tickets this week. ${need}`;
+  return `Tickets open ${week === B.SALE_WEEK ? 'this week' : `in week ${B.SALE_WEEK}`}. ${need}`;
 }
 
 export function Plan({ save }: { save: SaveV1 }) {
   const dispatch = useGame((s) => s.dispatch);
   const after = preview(save);
-  const full = save.plan.length === B.SLOTS;
+  const refused = confirmReason(save);
   return (
     <Screen
       name="plan"
       actions={
-        <button className="primary" disabled={!full} onClick={() => dispatch({ type: 'confirmPlan' })}>
-          {full ? 'Live this week' : `Pick ${B.SLOTS - save.plan.length} more`}
+        <button className="primary" disabled={refused !== null} onClick={() => dispatch({ type: 'confirmPlan' })}>
+          {refused === null
+            ? 'Live this week'
+            : refused === 'week-not-full'
+              ? `Pick ${B.SLOTS - save.plan.length} more`
+              : REFUSED[refused]}
         </button>
       }
     >
@@ -68,18 +87,20 @@ export function Plan({ save }: { save: SaveV1 }) {
         })}
       </div>
       <p className="muted after">
-        After: energy {after.energy}, coins {after.money}, Jo {after.bond}
+        {refused === 'plan-too-tiring'
+          ? 'Slots run in order: remove the shift, rest, add it again.'
+          : `After: energy ${after.energy}, coins ${after.money}, Jo ${after.bond}`}
       </p>
       <div className="cards thumb-zone">
         {ACTION_IDS.map((id) => {
-          const open = canPlan(save, id);
-          // The engine says whether; each card has only one reason besides a full week.
-          const why = full ? 'Week is full' : ACTIONS[id].locked;
+          const why = lockReason(save, id);
+          // The countdown is only in the first sale; say so rather than sell a dead card.
+          const gain = id === 'practice' && save.at.week > B.SALE_WEEK ? 'No countdown left to use it' : ACTIONS[id].gain;
           return (
-            <button key={id} className="action" disabled={!open} data-action={id} onClick={() => dispatch({ type: 'plan', id })}>
+            <button key={id} className="action" disabled={why !== null} data-action={id} onClick={() => dispatch({ type: 'plan', id })}>
               <b>{ACTIONS[id].name}</b>
-              <span className="delta">{delta(save, id)}</span>
-              <small>{open ? ACTIONS[id].gain : why}</small>
+              {why !== 'already-practiced' && <span className="delta">{delta(save, id)}</span>}
+              <small>{why === null ? gain : LOCKED[why]}</small>
             </button>
           );
         })}

@@ -12,8 +12,10 @@ import { Ticket } from './minigames/ticket/Ticket';
 import { gameStore, useGame, type Notice } from './store';
 import type { SaveV1 } from './engine/types';
 import { unlockAudio } from './ui/audio';
+import { screenGuard, useGuard } from './ui/guard';
 import { Fps } from './ui/Fps';
 import { addWeekTime, startRun } from './ui/prefs';
+import { Screen } from './ui/Screen';
 import { StatusBar } from './ui/StatusBar';
 
 const NOTICES: Record<Exclude<Notice, null>, string> = {
@@ -52,12 +54,14 @@ function useWeekTimer(running: boolean) {
   }, [running]);
 }
 
-function Game({ save, onNew, onStats }: { save: SaveV1; onNew: () => void; onStats: () => void }) {
+function Game({ save, paused, onNew, onStats }: { save: SaveV1; paused: boolean; onNew: () => void; onStats: () => void }) {
   const { phase, ref, week } = save.at;
   if (phase === 'milestone') return ref === 'end' ? <End save={save} onNew={onNew} onStats={onStats} /> : <Ticket save={save} />;
-  const View = { news: News, plan: Plan, live: Live, chat: Chat, recap: Recap }[phase];
   // A new key per story, so each one starts scrolled to the top.
-  return <View key={`${week}.${phase}.${ref}`} save={save} />;
+  const key = `${week}.${phase}.${ref}`;
+  if (phase === 'chat') return <Chat key={key} save={save} paused={paused} />;
+  const View = { news: News, plan: Plan, live: Live, recap: Recap }[phase];
+  return <View key={key} save={save} />;
 }
 
 export function App() {
@@ -68,7 +72,11 @@ export function App() {
   const [panel, setPanel] = useState<'settings' | 'stats' | 'confirm' | null>(null);
   const ended = save.at.ref === 'end';
   const inRush = save.at.phase === 'milestone' && !ended;
-  useWeekTimer(playing && !ended && !panel);
+  // Nothing done here would be kept, so nothing is offered.
+  const blocked = notice === 'stale' || notice === 'newer';
+  useWeekTimer(playing && !ended && !panel && !blocked);
+  const [key, ms] = screenGuard(save);
+  const guard = useGuard(`${playing}.${panel}.${playing ? key : ''}`, ms);
 
   const resume = () => {
     unlockAudio();
@@ -84,49 +92,69 @@ export function App() {
 
   return (
     <div className="shell">
-      <main className="phone">
-        {notice && (
-          <p className="alert notice" role="alert">
-            {NOTICES[notice]}
-          </p>
-        )}
-        {playing && <StatusBar save={save} onMenu={inRush ? undefined : () => setPanel('settings')} />}
-        {playing ? (
-          <Game save={save} onNew={fresh} onStats={() => setPanel('stats')} />
+      <main className="phone" {...guard}>
+        {blocked ? (
+          <Screen
+            name="blocked"
+            actions={
+              <button className="primary" onClick={() => location.reload()}>
+                Reload
+              </button>
+            }
+          >
+            <p className="alert" role="alert">
+              {NOTICES[notice]}
+            </p>
+          </Screen>
         ) : (
-          <Title
-            hasSave={save.savedAt > 0}
-            onContinue={resume}
-            onStart={() => {
-              startRun();
-              resume();
-            }}
-            onNew={() => setPanel('confirm')}
-            onSettings={() => setPanel('settings')}
-            onStats={() => setPanel('stats')}
-          />
-        )}
-        {panel && (
-          <div className="overlay">
-            {panel === 'settings' && (
-              <Settings
-                onClose={close}
-                onStats={playing ? () => setPanel('stats') : undefined}
-                onTitle={
-                  playing
-                    ? () => {
-                        close();
-                        setPlaying(false);
-                      }
-                    : undefined
-                }
+          <>
+            {notice && (
+              <p className="alert notice" role="alert">
+                {NOTICES[notice]}
+              </p>
+            )}
+            {playing && <StatusBar save={save} onMenu={inRush ? undefined : () => setPanel('settings')} />}
+            {playing ? (
+              <Game save={save} paused={!!panel} onNew={() => setPanel('confirm')} onStats={() => setPanel('stats')} />
+            ) : (
+              <Title
+                hasSave={save.savedAt > 0}
+                onContinue={resume}
+                onStart={() => {
+                  startRun();
+                  resume();
+                }}
+                onNew={() => setPanel('confirm')}
+                onSettings={() => setPanel('settings')}
+                onStats={() => setPanel('stats')}
               />
             )}
-            {panel === 'stats' && <Stats onClose={close} />}
-            {panel === 'confirm' && <Confirm onYes={fresh} onNo={close} />}
-          </div>
+            {panel && (
+              <div className="overlay">
+                {panel === 'settings' && (
+                  <Settings
+                    onClose={close}
+                    onStats={playing ? () => setPanel('stats') : undefined}
+                    onTitle={
+                      playing
+                        ? () => {
+                            close();
+                            setPlaying(false);
+                          }
+                        : undefined
+                    }
+                  />
+                )}
+                {panel === 'stats' && <Stats onClose={close} />}
+                {panel === 'confirm' && <Confirm onYes={fresh} onNo={close} />}
+              </div>
+            )}
+          </>
         )}
       </main>
+      <div className="rotate">
+        <p>Please turn your phone upright</p>
+      </div>
       {showFps && <Fps />}
     </div>
   );

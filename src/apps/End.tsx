@@ -8,12 +8,9 @@ export function End({ save, onNew, onStats }: { save: SaveV1; onNew: () => void;
     <Screen
       name={concert ? 'end-concert' : 'end-home'}
       actions={
-        <>
-          <button className="primary" onClick={onStats}>
-            Prototype stats
-          </button>
-          <button onClick={onNew}>New game</button>
-        </>
+        <button className="primary" onClick={onStats}>
+          Prototype stats
+        </button>
       }
     >
       {concert ? (
@@ -25,11 +22,14 @@ export function End({ save, onNew, onStats }: { save: SaveV1; onNew: () => void;
         <>
           <h2>Your night at home</h2>
           <p>No seat this year. You still had your light on, and Jo still called.</p>
-          {save.flags['ticket.friend'] === 1 && <p>Jo got in because of your click.</p>}
-          <p>Your {save.money} coins are still yours. There is a next tour.</p>
+          <p>The jar by the window says NEXT YEAR.</p>
+          <p>Your {save.money} coins are a start.</p>
+          {save.flags['ticket.friend'] === 1 && <p>And Tess got in because of your tap.</p>}
         </>
       )}
       <p className="card">End of the 7-week prototype. Thank you for playing.</p>
+      {/* Up here, away from where the last "Finish" tap landed; it asks before erasing. */}
+      <button onClick={onNew}>New game</button>
     </Screen>
   );
 }

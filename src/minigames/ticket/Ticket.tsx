@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { content } from '../../content/load';
 import * as B from '../../engine/balance';
-import { legalActions } from '../../engine/step';
+import { legalActions, rushReport } from '../../engine/step';
 import { freeSeats, travelCost, tripCost } from '../../engine/ticket';
 import type { Action, RushState, SaveV1, Tier } from '../../engine/types';
 import { RelaxedToggle, Toggle } from '../../apps/Panels';
@@ -25,27 +25,28 @@ function Frame({ save, rush, children, actions }: { save: SaveV1; rush: RushStat
   const over = rush.stage === 'won' || rush.stage === 'lost';
   return (
     <Screen name={`ticket-${rush.stage}`} actions={actions}>
-      {!over && (
+      {rush.stage === 'countdown' && (
         <div className="rush-tools">
-          <button
-            className="proto-button"
-            onClick={() => {
-              noteTicket({ week: save.at.week, result: 'faked' });
-              send({ type: 'ticket/fakeLose' });
-            }}
-          >
-            Prototype: fake a miss
-          </button>
-          {rush.stage === 'countdown' && <Toggle label="Sound" on={!muted} onChange={(v) => prefs.setState({ muted: !v })} />}
+          <Toggle label="Sound" on={!muted} onChange={(v) => prefs.setState({ muted: !v })} />
         </div>
       )}
       {children}
+      {!over && (
+        <button
+          className="proto-button"
+          onClick={() => {
+            noteTicket({ week: save.at.week, result: 'faked' });
+            send({ type: 'ticket/fakeLose' });
+          }}
+        >
+          Prototype: fake a miss
+        </button>
+      )}
     </Screen>
   );
 }
 
 function Choose({ save, rush }: { save: SaveV1; rush: RushState }) {
-  const ready = useReady(600);
   const legal = legalActions(save, content);
   const proxy = legal.some((a) => a.type === 'ticket/proxy');
   return (
@@ -55,20 +56,20 @@ function Choose({ save, rush }: { save: SaveV1; rush: RushState }) {
       actions={
         <>
           {proxy && (
-            <button className={ready ? 'primary' : 'primary guard'} disabled={!ready} onClick={() => send({ type: 'ticket/proxy' })}>
-              Click for Jo (costs you nothing)
+            <button className="primary" onClick={() => send({ type: 'ticket/proxy' })}>
+              Tap for Tess (costs you nothing)
             </button>
           )}
           {TIERS.map(([tier, name]) => {
             const open = legal.some((a) => a.type === 'ticket/choose' && a.tier === tier);
             return (
-              <button key={tier} className={open && !ready ? 'choice guard' : 'choice'} data-tier={tier} disabled={!ready || !open} onClick={() => send({ type: 'ticket/choose', tier })}>
+              <button key={tier} className="choice" data-tier={tier} disabled={!open} onClick={() => send({ type: 'ticket/choose', tier })}>
                 <span>
                   {name}: {tripCost(tier, rush.close)} coins
                 </span>
                 <small>
                   ticket {B.TICKET_PRICE[tier]} + travel {travelCost(rush.close)}
-                  {ready && !open && ', not enough coins'}
+                  {!open && ', not enough coins'}
                 </small>
               </button>
             );
@@ -79,7 +80,7 @@ function Choose({ save, rush }: { save: SaveV1; rush: RushState }) {
       <h2>{rush.round === 'first' ? 'Tickets go on sale' : 'Returned tickets'}</h2>
       <p>
         {proxy
-          ? 'You cannot afford the trip this time. Jo can, so you can hunt her seat.'
+          ? 'You cannot afford the trip this time. Tess can, so you can hunt her seat.'
           : 'Pick a seat type. You only pay if you get one.'}
       </p>
       {rush.round === 'returns' && <p>Fewer seats, fewer rivals. No countdown this time.</p>}
@@ -127,11 +128,11 @@ function Countdown({ save, rush }: { save: SaveV1; rush: RushState }) {
           onPointerDown={(e) => press(e.timeStamp)}
           onClick={(e) => e.detail === 0 && press(e.timeStamp)}
         >
-          {ready ? 'CLICK' : 'Get ready…'}
+          {ready ? 'TAP' : 'Get ready…'}
         </button>
       }
     >
-      <p className="center">Click once, when the ring meets the circle. Only one press counts.</p>
+      <p className="center">Tap once, when the ring meets the circle. Only one tap counts.</p>
       <div className="dial">
         <div className="ring" ref={ring} />
         <div className="target" />
@@ -142,7 +143,7 @@ function Countdown({ save, rush }: { save: SaveV1; rush: RushState }) {
 }
 
 function Queue({ save, rush }: { save: SaveV1; rush: RushState }) {
-  const offset = usePrefs((p) => p.runs.at(-1)?.tickets.find((t) => t.week === save.at.week)?.offsetMs);
+  const { group, offsetMs } = rushReport(save)!;
   useEffect(() => {
     const id = setTimeout(
       () => send({ type: 'ticket/openMap', at: Date.now(), relaxed: prefs.getState().relaxed }),
@@ -163,14 +164,14 @@ function Queue({ save, rush }: { save: SaveV1; rush: RushState }) {
       ) : (
         <>
           <h2>{rush.round === 'first' ? 'In the queue' : 'Opening the returns'}</h2>
-          {rush.group && <p className="big-text">{GROUP[rush.group]}</p>}
-          {offset !== undefined && rush.round === 'first' && <p className="muted">You pressed {sayOffset(offset)}.</p>}
+          {group && <p className="big-text">{GROUP[group]}</p>}
+          {offsetMs !== null && <p className="muted">You tapped {sayOffset(offsetMs)}.</p>}
         </>
       )}
       <div className="progress">
         <i style={{ animationDuration: `${QUEUE_WAIT_MS}ms` }} />
       </div>
-      <p className="center muted">The seat map opens by itself. Do not leave.</p>
+      <p className="center muted">Your turn comes up by itself. Do not leave.</p>
     </Frame>
   );
 }
@@ -299,35 +300,59 @@ function Code({ save, rush }: { save: SaveV1; rush: RushState }) {
   );
 }
 
+type Report = NonNullable<ReturnType<typeof rushReport>>;
+
+const pace = (perSec: number) => (perSec >= 1 ? `about ${perSec} every second` : `about 1 every ${1 / perSec} s`);
+
+/** What happened, from the engine's own numbers. */
+function facts(rush: RushState, r: Report) {
+  if (r.reason === 'faked') return ['You used the prototype "fake a miss" button.'];
+  return [
+    r.offsetMs !== null && `You tapped ${sayOffset(r.offsetMs)}.`,
+    r.group && `That put you at the ${GROUP[r.group].toLowerCase()}.`,
+    r.reason === 'sold-out-before-turn' && 'Every seat was gone before the back of the queue got in.',
+    r.reason !== 'sold-out-before-turn' &&
+      r.seatsAtStart !== null &&
+      `Seats on the map: ${r.seatsAtStart} at the start, ${pace(r.lossPerSec)} taken.`,
+    rush.misses > 0 && `Seats taken while you typed: ${rush.misses}.`,
+    rush.tabUsed && "Jo's second tab was used.",
+  ].filter((f): f is string => !!f);
+}
+
+/** One thing to do differently next time. */
+function advice(rush: RushState, r: Report) {
+  if (r.reason === null || r.reason === 'faked') return null;
+  if (rush.round === 'first' && r.group !== 'front') {
+    const front = `Within ${r.windows.front / 1000} s of zero puts you at the front`;
+    const { practiced } = B.PRESS_WINDOWS;
+    return r.windows.front < practiced.front ? `${front} (${practiced.front / 1000} s with practice).` : `${front}.`;
+  }
+  return `Seats go ${pace(r.lossPerSec)}: tap, then type right away.`;
+}
+
 function Result({ save, rush }: { save: SaveV1; rush: RushState }) {
-  const ready = useReady(800);
   const won = rush.stage === 'won';
   const first = rush.round === 'first';
-  const stat = usePrefs((p) => p.runs.at(-1)?.tickets.find((t) => t.week === save.at.week));
+  const report = rushReport(save)!;
+  const tip = advice(rush, report);
   useEffect(() => {
     noteTicket({ week: save.at.week, result: won ? (rush.proxy ? 'friend' : 'won') : 'lost' });
   }, [save.at.week, won, rush.proxy]);
-  // What happened, so a miss can be understood.
-  const facts = [
-    stat?.result === 'faked' && 'You used the prototype "fake a miss" button.',
-    rush.group && first && `${GROUP[rush.group]}${stat?.offsetMs === undefined ? '' : `: you pressed ${sayOffset(stat.offsetMs)}`}.`,
-    rush.misses > 0 && `Seats taken while you typed: ${rush.misses}.`,
-    rush.tabUsed && "Jo's second tab was used.",
-  ].filter(Boolean);
+  const soldOut = report.reason === 'sold-out-before-turn';
   return (
     <Frame
       save={save}
       rush={rush}
       actions={
-        <button className={ready ? 'primary' : 'primary guard'} disabled={!ready} onClick={() => send({ type: 'continue' })}>
+        <button className="primary" onClick={() => send({ type: 'continue' })}>
           Continue
         </button>
       }
     >
       {won && rush.proxy && (
         <>
-          <h2>You got Jo her seat!</h2>
-          <p>{first ? 'Yours can still come: returned tickets open next week.' : 'You will be with her on the phone on concert night.'}</p>
+          <h2>You got Tess her seat!</h2>
+          <p>{first ? 'Yours can still come: returned tickets open next week.' : 'Concert night will be at home, with Jo on the phone.'}</p>
         </>
       )}
       {won && !rush.proxy && (
@@ -340,7 +365,9 @@ function Result({ save, rush }: { save: SaveV1; rush: RushState }) {
       )}
       {!won && (
         <>
-          <h2>{first ? 'Sold out this round' : 'No seat this year'}</h2>
+          <h2 data-reason={report.reason}>
+            {soldOut ? 'Sold out before your turn' : first ? 'Sold out this round' : 'No seat this year'}
+          </h2>
           <p>
             {first
               ? 'Returned tickets open next week. Fewer seats, fewer rivals.'
@@ -349,13 +376,12 @@ function Result({ save, rush }: { save: SaveV1; rush: RushState }) {
           <p>Your coins stay with you.</p>
         </>
       )}
-      {facts.length > 0 && (
-        <ul className="card facts">
-          {facts.map((f) => (
-            <li key={String(f)}>{f}</li>
-          ))}
-        </ul>
-      )}
+      <ul className="card facts">
+        {facts(rush, report).map((f) => (
+          <li key={f}>{f}</li>
+        ))}
+      </ul>
+      {tip && <p className="tip">Next time: {tip}</p>}
     </Frame>
   );
 }

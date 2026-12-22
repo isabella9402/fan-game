@@ -51,10 +51,20 @@ export const readSave = (page) => page.evaluate((key) => JSON.parse(localStorage
 
 const button = (page, name) => page.getByRole('button', { name, exact: true });
 
+/** Every new screen ignores taps for a moment; a script has to wait like a thumb does. */
+export const settled = (page) => page.locator('.phone:not([data-guard])').waitFor();
+
+export async function tap(page, target) {
+  await settled(page);
+  await (typeof target === 'string' ? page.getByRole('button', { name: target, exact: true }) : target).click();
+}
+
 /** Fill the three slots; a slot the engine refuses is replaced by rest or clips. */
 export async function fillPlan(page, plan) {
+  await settled(page);
+  const full = async () => (await page.locator('.slot.filled').count()) === 3;
   for (const id of plan) {
-    if (await page.getByRole('button', { name: 'Live this week' }).count()) break;
+    if (await full()) break;
     const card = page.locator(`[data-action="${id}"]`);
     if (await card.isEnabled()) await card.click();
     else await page.locator('[data-action="content"]').click();
@@ -62,28 +72,32 @@ export async function fillPlan(page, plan) {
 }
 
 /** One tap on a story screen (news, plan, live, chat, recap). */
-export async function advance(page, name, plan) {
-  if (name === 'news') await page.locator('.actions button.primary').click();
-  else if (name === 'plan') {
+export async function advance(page, name, plan, answer = 'first') {
+  if (name === 'plan') {
     await fillPlan(page, plan);
-    await button(page, 'Live this week').click();
-  } else if (name === 'live' || name === 'chat') {
-    await page.locator('.actions button:not(:disabled)').first().click();
-  } else if (name === 'recap') await page.locator('.actions button.primary').click();
+    await tap(page, 'Live this week');
+  } else if (name === 'news' || name === 'recap') await tap(page, page.locator('.actions button.primary'));
+  else if (name === 'live' || name === 'chat') await tap(page, page.locator('.actions button:not(:disabled)')[answer]());
   else throw new Error(`advance: unexpected screen ${name}`);
 }
 
-export async function pressAtZero(page) {
-  await page.waitForFunction(() => {
-    const text = document.querySelector('[data-testid="digit"]')?.textContent;
-    return text === 'NOW';
-  }, undefined, { polling: 'raf' });
-  await page.locator('.actions button.big').click();
+/** Press the countdown `late` ms after zero; "early" presses as soon as the button wakes. */
+export async function pressCountdown(page, late = 0) {
+  const button = page.locator('.actions button.big:not(:disabled)');
+  await button.waitFor();
+  if (late !== 'early') {
+    await page.waitForFunction(() => document.querySelector('[data-testid="digit"]')?.textContent === 'NOW', undefined, {
+      polling: 'raf',
+    });
+    if (late) await page.waitForTimeout(late);
+  }
+  await button.click();
 }
 
 /** Pick any free seat and type the code; retries when the seat goes while typing. */
 export async function takeSeat(page) {
-  for (let tries = 0; tries < 8; tries++) {
+  for (let tries = 0; tries < 12; tries++) {
+    await settled(page);
     const name = await screenName(page);
     if (name === 'ticket-won' || name === 'ticket-lost') return name;
     if (name === 'ticket-map') {

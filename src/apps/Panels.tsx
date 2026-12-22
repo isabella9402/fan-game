@@ -66,8 +66,8 @@ export function Stats({ onClose }: { onClose: () => void }) {
               ))}
               {run.tickets.map((t) => (
                 <li key={`t${t.week}`}>
-                  Week {t.week} ticket: {t.result ?? 'not finished'}
-                  {t.offsetMs !== undefined && `, pressed ${formatOffset(t.offsetMs)}`}
+                  Week {t.week} ticket: {t.result === 'friend' ? 'won for Tess' : (t.result ?? 'not finished')}
+                  {t.offsetMs !== undefined && `, tapped ${formatOffset(t.offsetMs)}`}
                 </li>
               ))}
             </ul>
@@ -84,15 +84,15 @@ export function Confirm({ onYes, onNo }: { onYes: () => void; onNo: () => void }
       name="confirm"
       actions={
         <>
+          <button onClick={onYes}>Erase and start over</button>
           <button className="primary" onClick={onNo}>
             Keep my game
           </button>
-          <button onClick={onYes}>Erase and start over</button>
         </>
       }
     >
       <h2>Start a new game?</h2>
-      <p>Your current week will be erased.</p>
+      <p>Your saved game will be erased.</p>
     </Screen>
   );
 }

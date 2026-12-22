@@ -30,5 +30,20 @@
 **Cần chủ game chọn ngay:**
 - **Chơi bản thử trên iPhone bằng cách nào?** A (đề xuất): chạy trên máy Windows rồi mở bằng iPhone cùng Wi-Fi, repo vẫn riêng tư. B: chuyển repo sang công khai và bật GitHub Pages ngay, có link chơi ở mọi nơi nhưng code công khai từ bây giờ.
 
+## Mở rộng ngày 22/12/2026: mô phỏng ticketing thật (chủ game yêu cầu và duyệt)
+
+Chủ game muốn trò săn vé mô phỏng đúng quy trình fan thật trải qua, làm ngay trong đợt này rồi mới chơi thử. Mức đã chọn: **đủ quy trình**: chuẩn bị trước giờ mở bán (đăng nhập, cách thanh toán, đồng hồ giờ server và độ lệch của đồng hồ máy) → bấm 예매하기 đúng giây theo giờ server (bấm sớm thì nút chưa mở) → hàng chờ có số thứ tự, tải lại là mất chỗ → ký tự bảo mật → chọn khu, chọn ghế, dính "이미 선택된 좌석입니다" thì chọn lại → thanh toán trong giới hạn thời gian. Đợt vé nhả thành 취켓팅 lúc nửa đêm. Thông báo của app vé bằng tiếng Hàn như fan thật thấy, bản tiếng Anh kèm dòng dịch nhỏ; app và giao diện vẫn hư cấu.
+
+| Thứ tự | Agent | Việc | File |
+|---|---|---|---|
+| 5 | game-designer | Luật chi tiết của trò săn vé mới, giữ các tỷ lệ đỗ đã chốt và luật "lỡ là lỡ thật" | `docs/studio/ticketing.md`, mục Săn vé và bảng cân bằng của `gdd.md` |
+| 6 | dev | Viết lại luật săn vé trong engine, test, mô phỏng tỷ lệ | `src/engine`, `tests` |
+| 7 | ui-ux | Các màn của app vé mới | `src/minigames/ticket`, `scripts` |
+| 8 | qa | Soát lại trò săn vé mới và các lỗi đã sửa | Chỉ báo cáo |
+
+**Số lượt agent:** 5 đã dùng (dev, writer, ui-ux, qa, playtester; director tự chạy kiểm tra thay test-runner) cộng 4 lượt mở rộng = 9, vượt mức 6. Lý do: chủ game đổi phạm vi giữa đợt và đã duyệt số lượt thêm.
+
+**Clip giọng phải tạo:** vẫn 0.
+
 ## Kết quả
 (điền khi bàn giao)
