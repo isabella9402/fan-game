@@ -1,45 +1,21 @@
 # Thiết kế game: game đu idol (chưa có tên)
 
-Bản đề xuất mới, **chờ chủ game duyệt trước khi viết code**. Thay bản "game trong chiếc điện thoại". Dựa trên [brief](brief.md), [ngưỡng chất lượng](quality-bar.md), [săn vé](ticketing.md), [giọng kể](writing.md).
+**Chủ game duyệt ngày 22/12/2026**; phần viết lại sau đó (stage 7, tiền chuyến đi, chuẩn bị săn vé, cỡ phóng) chưa được xem lại. Thay bản "game trong chiếc điện thoại". Dựa trên [brief](brief.md), [ngưỡng chất lượng](quality-bar.md), [săn vé](ticketing.md), [giọng kể](writing.md), [hình](art.md).
 Tên người và app ([BIAS], Jo, Tess, Leti, SeatPop) là tên tạm. Mọi con số là điểm xuất phát, chỉnh sau bản ô xám.
 
 **Trò chơi trong một câu:** bạn điều khiển cô fan đi trong một thế giới pixel, sống từng mốc đời fan như qua từng màn, clear màn này thì màn sau và nơi mới mở ra; thử thách cuối màn mà lỡ thì lỡ thật.
 
-## Cần bạn chọn (4 câu)
+## Đã chốt ngày 22/12/2026
 
-Trả lời một dòng, ví dụ "1A 2A 3A 4A". Tài liệu đang viết theo các phương án A.
-
-**1. Thế giới ghép thế nào?**
-
-| Phương án | Được | Giá phải trả |
+| Việc | Chốt | Ai quyết |
 |---|---|---|
-| **A (đề xuất)** Một khu phố liền nhau quanh nhà; nơi xa thì đi xe buýt | Vẽ một lần dùng cả năm; phố đổi theo mốc nên thấy đời fan đang trôi | Phải vẽ khu phố tử tế ngay từ đầu |
-| B Mỗi stage một bản đồ nhỏ riêng | Mỗi màn một cảnh mới, làm từng màn độc lập | Tốn tranh hơn nhiều; không có cảm giác một thế giới |
-| C Không có phố, chọn nơi đến trên một tấm bản đồ | Rẻ nhất, không phải đi xa | Giống chọn menu, dễ lại thành thứ bạn đã bác |
-
-**2. Đi tự do hay chia theo ngày?**
-
-| Phương án | Được | Giá phải trả |
-|---|---|---|
-| **A (đề xuất)** Đi tự do trong stage; trời chỉ tối, ngày chỉ trôi khi xong việc chính | Không phải tính lượt; dừng lúc nào cũng được | Ít phải đắn đo (chỉ còn tiền và việc phụ sắp hết hạn) |
-| B Mỗi ngày một số hành động, hết thì đi ngủ | Có đánh đổi | Lại thành xếp lịch và đếm lượt |
-| C Đường thẳng, làm đúng thứ tự | Dễ làm, kể chuyện chặt | Ít khám phá, chơi như đọc truyện |
-
-**3. Mỗi cuộc nói chuyện dài bao nhiêu (trên màn điện thoại)?** Mọi phương án: một hộp tối đa 3 dòng.
-
-| Phương án | Được | Giá phải trả |
-|---|---|---|
-| **A (đề xuất)** Thường 2–6 hộp; cảnh cảm động tối đa 12 | Đủ tính cách, vẫn là game đi lại | Writer phải cắt gắt |
-| B Luôn 1–3 hộp | Rất nhanh | Bạn bè nhạt, khó rưng rưng |
-| C 10–20 hộp như truyện tranh tương tác | Kể được sâu | Đọc nhiều hơn chơi; gấp đôi chữ Anh, Hàn |
-
-**4. Fansign ở năm đầu làm kiểu gì?**
-
-| Phương án | Được | Giá phải trả |
-|---|---|---|
-| **A (đề xuất)** Fansign gọi video (영통), ngay trong phòng | Đúng nhất với fan quốc tế; rẻ tranh | Không có sảnh fansign để đi lại |
-| B Bay sang Hàn, sảnh fansign thật, ngồi trước bàn | Cảnh đáng mơ nhất | Thêm khu mới và tranh bàn ký; hơi quá sớm cho năm đầu |
-| C Để fansign sang năm hai | Năm đầu gọn còn 7 stage | Thiếu một mốc bạn đã kể tên |
+| Thiết kế: thế giới pixel đi lại được, 8 stage theo mốc đời fan | Duyệt | Chủ game |
+| Thế giới | Một khu phố liền quanh nhà; nơi xa thì đi xe hoặc bay | Chủ game |
+| Fansign năm đầu | **Sang Hàn, sảnh fansign thật** | Chủ game |
+| Phong cách hình | **Pastel ấm** (phương án 1 trong [art.md](art.md), ảnh ở `art/concept/`) | Chủ game |
+| Đi tự do hay theo ngày | Đi tự do; trời tối, ngày trôi khi xong việc chính | Director mặc định, chủ game đổi được |
+| Độ dài hội thoại | Thường 2–6 hộp, cảnh cảm động tối đa 12, mỗi hộp 3 dòng | Director mặc định, chủ game đổi được |
+| Cỡ phóng, cách đi | 3 lần như ảnh đã xem; chạm chỗ muốn tới | Director mặc định, chủ game đổi được |
 
 ## 1. Vòng chơi chính (một phiên 5–10 phút trong một stage)
 
@@ -72,26 +48,27 @@ Trong điện thoại của cô ấy: timeline fandom, chat nhóm, app vé, app 
 
 ## 3. Thế giới năm đầu
 
-Ô 16 px, nhìn chếch 3/4. Một "màn" là khoảng 12 × 20 ô (điện thoại 390 px, phóng 2 lần); máy quay đi theo nhân vật.
+Ô 16 px, nhìn chếch 3/4. Một "màn" là khoảng 8 × 17 ô (điện thoại 390 px, phóng 3 lần); máy quay đi theo nhân vật.
 **Người trong thế giới luôn cử động:** bạn và người qua đường đi theo lối riêng, nhân viên xếp kệ, hàng người nhích lên.
 
 | Khu | Cỡ (ô; số màn) | Gặp ai | Làm gì ở đó | Mở ở |
 |---|---|---|---|---|
-| Phòng của fan | 12 × 16; dưới 1 | Người nhà (gõ cửa), mèo | Lướt điện thoại, mở album, cài playlist, săn vé, xem từ xa; **đồ sưu tầm bày ra ở đây** | Stage 1 |
-| Khu phố và trạm xe | 36 × 40; 6 | Người qua đường, Jo, fan có móc khóa | Đi giữa các nơi, nhận ra đồng fan, xin vote, phát quà | Stage 2 |
-| Tiệm album | 12 × 16; dưới 1 | Chủ tiệm, Tess, người đổi card | Mua và nhận album, mua sleeve, chụp cùng standee, đổi card | Stage 3 |
-| Quán cupsleeve | 14 × 20; hơn 1 | Leti, chủ quán, hàng fan | Gọi nước lấy sleeve, chụp góc trang trí, bày sinh nhật | Stage 4 |
-| Quán net | 12 × 16; dưới 1 | Chủ quán, người cũng săn vé | Tập săn vé, săn thật (hoặc ở phòng mình, luật như nhau) | Stage 5 |
-| Sân trước nhà thi đấu (thành phố khác) | 36 × 40; 6 | Đám đông, quầy merch, fan phát quà | Xếp hàng, đổi quà tay, nhận slogan | Stage 6 |
-| Trong nhà thi đấu | 24 × 40; 4 | Khán đài đầy lightstick; idol trên sân khấu | Tìm ghế, fanchant, giơ slogan | Stage 6 |
-| Sảnh fansign (chỉ khi chọn 4B) | 14 × 20; hơn 1 | Staff, idol sau bàn | Xếp số, nói chuyện ở bàn | Stage 7 |
+| Phòng của fan | 8 × 14; 1 | Người nhà (gõ cửa), mèo | Lướt điện thoại, mở album, cài playlist, săn vé, xem từ xa; **đồ sưu tầm bày ra ở đây** | Stage 1 |
+| Khu phố và trạm xe | 32 × 36; 8 | Người qua đường, Jo, fan có móc khóa | Đi giữa các nơi, nhận ra đồng fan, xin vote, phát quà | Stage 2 |
+| Tiệm album | 10 × 14; 1 | Chủ tiệm, Tess, người đổi card | Mua và nhận album, mua sleeve, chụp cùng standee, đổi card | Stage 3 |
+| Quán cupsleeve | 12 × 18; hơn 1 | Leti, chủ quán, hàng fan | Gọi nước lấy sleeve, chụp góc trang trí, bày sinh nhật | Stage 4 |
+| Quán net | 10 × 14; 1 | Chủ quán, người cũng săn vé | Tập săn vé, săn thật (hoặc ở phòng mình, luật như nhau) | Stage 5 |
+| Sân trước nhà thi đấu (thành phố khác) | 32 × 36; 8 | Đám đông, quầy merch, fan phát quà | Xếp hàng, đổi quà tay, nhận slogan | Stage 6 |
+| Trong nhà thi đấu | 20 × 36; 5 | Khán đài đầy lightstick; idol trên sân khấu | Tìm ghế, fanchant, giơ slogan | Stage 6 |
+| Một góc phố ở Seoul | 20 × 24; 4 | Tess, fan nhiều nước | Chụp quảng cáo ở ga, ghé tiệm album và quán fan (dùng lại ô gạch khu phố, đổi biển) | Stage 7 |
+| Sảnh fansign | 12 × 24; 2 | Staff, fan cầm album, năm thành viên sau bàn dài | Kiểm tên, bốc số, ngồi chờ, lên bàn ký | Stage 7 |
 
-**Idol xuất hiện đúng như đời:** trên màn hình (điện thoại, TV tiệm album, màn lớn ngoài phố), trên poster và standee, trên sân khấu, và ở bàn fansign hoặc cuộc gọi fansign. **Không bao giờ đi ngoài đường**, không ghé quán, không là nhân vật để đuổi theo.
+**Idol xuất hiện đúng như đời:** trên màn hình (điện thoại, TV tiệm album, màn lớn ngoài phố), trên poster và standee, trên sân khấu, và ở bàn fansign. **Không bao giờ đi ngoài đường**, không ghé quán, không là nhân vật để đuổi theo.
 Cảnh gần (mắt nhìn, ment, fansign) có một khung chân dung pixel lớn kèm giọng.
 
-## 4. Các stage của năm đầu (nhánh K-pop): 8 stage, khoảng 2,5 giờ
+## 4. Các stage của năm đầu (nhánh K-pop): 8 stage, khoảng 2,5 giờ (153 phút)
 
-Tám vì mỗi stage là một mốc fan nào cũng nhớ, thêm đúng một nơi hoặc một kiểu chơi mới, và 8 × khoảng 20 phút nằm trong 2–3 giờ của brief. Ít hơn thì phải nhét hai mốc lớn vào một màn; nhiều hơn thì không đủ sức vẽ.
+Tám vì mỗi stage là một mốc fan nào cũng nhớ, thêm đúng một nơi hoặc một kiểu chơi mới, và 8 × khoảng 19 phút nằm trong 2–3 giờ của brief. Ít hơn thì phải nhét hai mốc lớn vào một màn; nhiều hơn thì không đủ sức vẽ.
 
 Luật chung mỗi stage:
 - Việc **chính** (3–5) phải xong mới vào được thử thách cuối. Việc **phụ** (1–3) tùy chọn, cho tiền, độ thân, đồ sưu tầm; qua stage là hết, như sự kiện ngoài đời. Trước thử thách, game báo còn mấy việc phụ.
@@ -129,7 +106,7 @@ Luật chung mỗi stage:
 - **Phụ:** bê hàng giúp Leti; săn đủ góc chụp; đổi quà với Jo.
 - **Thử thách:** *Mở cửa đúng giờ*: 60 giây bê 8 món (standee, đèn, khung ảnh...) vào đúng chỗ theo sơ đồ của Leti. **Clear:** đủ 8 món trước khi cửa mở.
 - **Lỡ:** khách vào khi một góc còn trống; fan tự dán giấy nhớ lấp góc đó. Ảnh đẹp nhất trong ngày lại không phải ảnh bạn định bày.
-- **Hài:** phát hiện banner thiếu một chữ sát giờ. **Cảm động:** [BIAS] đăng ảnh đứng nhìn dự án của fan. Cuối màn: **công bố tour và giá vé**.
+- **Hài:** phát hiện banner thiếu một chữ sát giờ. **Cảm động:** [BIAS] đăng ảnh đứng nhìn dự án của fan. Cuối màn: **công bố tour và giá vé**; Tess rủ comeback sau sang Hàn đi fansign, báo luôn giá chuyến đi.
 - **Mở:** quán net, app vé.
 
 ### Stage 5 · Săn vé (18 phút)
@@ -155,13 +132,16 @@ Luật chung mỗi stage:
 
 **Clear:** hát hết bài (fanchant không thua, 1–3 sao). **Mở:** stage 7.
 
-### Stage 7 · Fansign (18 phút)
-- **Nơi, người:** phòng, tiệm album, phố; chủ tiệm, Tess, staff trên màn hình.
-- **Việc chính:** (1) mua album để có suất bốc thăm (1–5 suất, tự quyết); (2) làm bảng chữ và băng đô; (3) chuẩn bị **một câu quan trọng nhất**; (4) chỉnh đèn, mạng, góc máy trong phòng.
-- **Phụ:** giúp Tess đếm "cut" trúng; làm thêm; hỏi Leti phát âm câu tiếng Hàn.
-- **Thử thách:** *Lượt của bạn*: cuộc gọi 60 giây, tự chọn thứ tự (nói, hỏi, giơ bảng, xin làm tim); cậu ấy hỏi lại, staff đếm giờ. **Clear:** nói trọn câu quan trọng trước khi hết giờ.
-- **Lỡ:** (a) không trúng thăm: đêm đó Tess trúng và đọc tên bạn hộ; (b) trúng nhưng đứng hình: cuộc gọi tắt giữa câu, cậu ấy kịp vẫy tay.
-- **Hài:** tập cả tuần rồi nói được mỗi "ờ... ăn cơm chưa". **Cảm động:** cậu ấy nhắc đúng tên tài khoản hoặc dự án sinh nhật.
+### Stage 7 · Fansign ở Hàn (comeback thứ hai, 24 phút)
+Chuyến đầu tiên sang Hàn. Đúng đời: suất fansign có được nhờ mua album trong đợt đăng ký (mỗi album một suất bốc thăm), mà máy bay phải đặt **trước khi biết trúng hay không**.
+- **Nơi, người:** phòng, khu phố, tiệm album; góc phố Seoul, sảnh fansign; Tess (đi cùng), chủ tiệm, staff, năm thành viên.
+- **Việc chính:** (1) đặt chuyến đi (150 xu, ở chung phòng với Tess thì 120); (2) mua 1–5 album lấy suất bốc thăm, album thừa vẫn cho card; (3) viết **post-it câu hỏi** dán vào album, làm băng đô, tập **một câu quan trọng nhất**; (4) sang Seoul, xem danh sách trúng; trúng thì mang hộ chiếu khớp tên tới sảnh, bốc số thứ tự.
+- **Phụ:** ca phụ kiếm thêm cho chuyến đi; giúp Tess đếm "cut"; hỏi Leti phát âm; chụp quảng cáo của nhóm ở ga tàu.
+- **Thử thách:** *Lượt của bạn*. Ngồi chờ, tới số thì đi dọc bàn, mỗi thành viên ký một trang. Tới [BIAS] có 30 giây: cậu ấy đọc post-it và hỏi lại, bạn chọn có khoe băng đô, xin làm tim hay không, rồi nói câu đã tập (chạm 3 mảnh câu đúng thứ tự) trước khi staff bảo "넘어갈게요". **Clear:** nói trọn câu.
+- **Lỡ (a), không trúng thăm:** bạn vẫn đang ở Seoul. Đi phố, chụp quảng cáo, đợi ở quán; Tess trúng, mang post-it của bạn vào, mang ra câu cậu ấy viết.
+- **Lỡ (b), trúng mà đứng hình:** câu nói đứt giữa chừng, staff mời đi tiếp; cậu ấy ký xong, kịp vẫy tay.
+- **Không đủ tiền đi** (chuyến cộng 1 album; game mời làm thêm trước): đường ở nhà, khoảng 15 phút. Tess đi một mình mang theo post-it của bạn; bạn hóng ảnh và hậu kiện của fan trên timeline; ít ngày sau gói hàng về, trong có trang post-it cậu ấy đã trả lời.
+- **Hài:** tập cả tuần rồi buột ra "ăn cơm chưa" (đường lỡ: Tess kể ở bàn cũng chỉ nói được đúng câu đó). **Cảm động:** cậu ấy nhận ra banner sinh nhật: "Đó là dự án của các bạn à?" (đường lỡ: nét chữ của cậu ấy trên post-it).
 - **Mở:** stage 8.
 
 ### Stage 8 · Một năm (15 phút)
@@ -178,20 +158,12 @@ Luật chung mỗi stage:
 
 | Thứ | Được từ | Dùng vào | Cách hiện |
 |---|---|---|---|
-| Ví (xu) | 60 xu đầu mỗi stage từ stage 2 ("để dành giữa hai mốc"), ca làm thêm ở việc phụ, nhặt tiền lẻ | Album, merch, dự án, vé, đi lại | Số ở góc, chỉ hiện ở nơi tiêu tiền và trong sổ |
-| Thân (Jo, Tess, Leti) | Việc phụ của bạn đó +2; trả lời hợp ý +1 (tối đa một lần mỗi stage) | Cảnh riêng, tab phụ khi săn vé, lời đổi card | 5 trái tim (thang 0–10); không bao giờ giảm |
+| Ví (xu) | 60 xu đầu mỗi stage từ stage 2 ("để dành giữa hai mốc"), ca làm thêm ở việc phụ, nhặt tiền lẻ | Album, merch, dự án, vé, đi lại, chuyến sang Hàn | Số ở góc, chỉ hiện ở nơi tiêu tiền và trong sổ |
+| Thân (Jo, Tess, Leti) | Việc phụ của bạn đó +2; trả lời hợp ý +1 (tối đa một lần mỗi stage) | Cảnh riêng, tab phụ khi săn vé, lời đổi card, ở chung phòng ở Seoul | 5 trái tim (thang 0–10); không bao giờ giảm |
 
-**Thay cho lịch 3 ô:** việc chính dẫn đường, việc phụ là chỗ để chọn, thử thách là đích. Đánh đổi còn lại là tiền: thêm album bây giờ hay vé sau này.
-**Không bị kẹt:** giá vé báo ở cuối stage 4; khi một món mua làm ví tụt dưới mức vé rẻ nhất, Jo nhắc "nhớ còn vé" (vẫn mua được); luôn có việc làm thêm ở stage 5.
-
-**Khớp với ticketing.md** (giữ nguyên mọi luật, số và tỷ lệ đỗ; chỉ đổi cách tới đó):
-
-| Trong ticketing.md | Trong thế giới mới |
-|---|---|
-| Tập săn vé `practice` (1 ô, -1 sức) | Việc phụ ở quán net, không tốn gì |
-| Thân Jo mức 6 | Đạt bằng 2 việc phụ của Jo (stage 2–5) và 2 lần trả lời hợp ý |
-| Tuần 5 / tuần 6 | Tối mở bán / nửa đêm hôm sau |
-| Vòng tuần, sổ từ | Việc trong stage, sổ kỷ niệm |
+**Thay cho lịch 3 ô:** việc chính dẫn đường, việc phụ là chỗ để chọn, thử thách là đích. Đánh đổi còn lại là tiền: thêm album bây giờ hay vé sau này, ghế sàn hay chuyến sang Hàn.
+**Không bị kẹt:** giá vé và giá chuyến đi báo ở cuối stage 4; khi một món mua làm ví tụt dưới mức vé rẻ nhất, Jo nhắc "nhớ còn vé" (vẫn mua được); có việc làm thêm ở stage 5 và 7; không đủ tiền sang Hàn vẫn có đường ở nhà.
+**Dòng tiền tới stage 7** (ví đầu 30 cộng 6 lần 60, trừ 50 khoản bắt buộc, chưa kể làm thêm): ở nhà hôm concert còn 340, vé tầng còn 170, vé sàn còn 110. Muốn đi cần 180. Người tiêu cẩn thận, ngồi tầng, làm một ca là đi được; ngồi sàn phải làm nhiều ca hơn.
 
 ## 6. Mini-game và thử thách
 
@@ -204,22 +176,39 @@ Luật chung mỗi stage:
 | Gọi tên năm người | Cuối đêm 입덕, ở bàn | Mới: năm clip, gán đúng năm tên, một lượt |
 | Đêm chốt vote | Ra phố khi điện thoại báo còn ít giờ | Mới: 90 giây, 6 người, mỗi người 10–15 vote sau một thao tác 3 chạm |
 | Mở cửa đúng giờ | Nói "bắt đầu bày" với Leti | Mới: mỗi lần cầm một món, chạm chỗ đặt đúng |
-| Lượt fansign | Bấm nhận cuộc gọi ở bàn | Mới: 60 giây, mỗi hành động tốn một quãng, chọn thứ tự |
+| Lượt fansign | Gọi tới số của bạn, đi lên bàn dài trong sảnh | Mới: 30 giây trước mặt [BIAS], mỗi hành động tốn một quãng, câu chính ghép 3 mảnh |
 | Slogan event | Tự hiện ở bài cuối | Mới: chạm giữ để giơ khi đèn đổi màu, một lần |
 
 Trò mới đều dùng lại đi, chạm, hội thoại và đồng hồ, không cần bộ máy riêng.
 **Chế độ thong thả:** mọi đồng hồ gấp đôi (săn vé theo ticketing.md). Mọi tín hiệu đều thấy được khi tắt tiếng.
 **Thoát giữa thử thách:** vào lại đúng bước, đồng hồ đứng lúc vắng; bốc thăm và card ngẫu nhiên được định và lưu ngay lúc bắt đầu. Săn vé theo luật riêng. Fanchant chơi lại từ đầu nếu bị ngắt.
 
+### Chuẩn bị săn vé trong thế giới
+
+| Trong ticketing.md | Trong thế giới mới | Số |
+|---|---|---|
+| `practice` (1 ô, -1 sức) | Việc phụ *tập săn vé* ở quán net, stage 5, một lần, không tốn gì | Tác dụng giữ nguyên: trừ 0,5 giây, 80% thời gian gõ mã, chờ đêm 1,0 giây |
+| Thân Jo mức 6 (nhắn bạn) | 2 việc phụ của Jo (stage 2, 4, 5) cộng 2 lần trả lời hợp ý | Thang 0–10, mốc 6, tác dụng giữ nguyên |
+| Tuần 5, tuần 6 | Tối mở bán, nửa đêm hôm sau (cùng trong stage 5) | Không đổi |
+| Giá vé, đi lại 50 (30), bấm hộ Tess | Trả từ ví | Không đổi |
+
+Mọi luật ở mục a–f, toàn bộ bảng mục h và tỷ lệ đỗ giữ nguyên. Việc phụ tập săn luôn làm được trước thử thách nên không ai mất cơ hội chuẩn bị. **Director sửa chữ trong `ticketing.md`** (số dòng hiện tại):
+- Dòng 5: "(tuần 5)" thành "(tối mở bán)". Dòng 81: "(tuần 6)" thành "(nửa đêm hôm sau)".
+- Dòng 27: "Chuẩn bị từ vòng tuần (không thêm việc mới)" thành "Chuẩn bị từ việc phụ". Dòng 29: "trên thẻ việc và tổng kết" thành "trên lời nhắc việc phụ".
+- Dòng 31: "Một lần, 1 ô, -1 sức, ở tuần trước hoặc ngay tuần mở bán" thành "Việc phụ ở quán net, một lần, không tốn gì".
+- Dòng 32: "Nhắn bạn" thành "2 việc phụ của Jo và 2 lần trả lời hợp ý". Dòng 34: "không tốn ô" thành "không phải việc riêng".
+- Dòng 85: "ở tuần 5" thành "ở tối mở bán". Dòng 95: "Tuần 6 vẫn săn cho mình" thành "Đêm canh vé hủy vẫn săn cho mình".
+- Dòng 184: "đáng một ô" thành "đáng một việc phụ".
+
 ## 7. Tiến trình và sưu tầm
 
 **Màn STAGE CLEAR:** tên mốc và ngày; kết quả thử thách (đỗ hay lỡ đều có một tấm ảnh kỷ niệm riêng, không có chữ "FAIL"); số việc phụ đã làm; món mới; nơi mới mở.
 
-**Căn phòng là tủ khoe:** mỗi stage để lại đồ nhìn thấy được và chạm vào được: poster, lightstick, binder, sleeve cupsleeve, cuống vé hoặc ảnh "đêm mình ở nhà", bảng chữ fansign. Người lớn lên trong fandom nhìn phòng là biết đã trải qua gì.
+**Căn phòng là tủ khoe:** mỗi stage để lại đồ nhìn thấy được và chạm vào được: poster, lightstick, binder, sleeve cupsleeve, cuống vé hoặc ảnh "đêm mình ở nhà", album có chữ ký và post-it. Người lớn lên trong fandom nhìn phòng là biết đã trải qua gì.
 
 **Sổ kỷ niệm:** mỗi stage một trang (khoảnh khắc, lời bạn gửi, bài đăng của mình); binder card 5 thành viên; sổ từ; chơi lại fanchant (không đổi kết quả cũ).
 
-Fan lâu năm muốn khoe: **card bias đúng bản đã đổi được**, cuống vé đầu tiên, ảnh banner sinh nhật có tên mình, câu cậu ấy trả lời ở fansign, và cả những trang "lỡ". Nút chụp ảnh phòng để đăng: để sau bản đầu.
+Fan lâu năm muốn khoe: **card bias đúng bản đã đổi được**, cuống vé đầu tiên, ảnh banner sinh nhật có tên mình, post-it cậu ấy viết trả lời, và cả những trang "lỡ". Nút chụp ảnh phòng để đăng: để sau bản đầu.
 
 | Lúc | Người chơi có |
 |---|---|
@@ -252,18 +241,20 @@ Số ngoài săn vé nằm trong một file `balance`; số săn vé ở [ticket
 
 | Hằng số | Giá trị | Vì sao | Đổi thì hỏng gì |
 |---|---|---|---|
-| Ô gạch / độ phóng | 16 px / 2 lần (×3 trên iPhone là 6 điểm ảnh máy) | Nét, không nhòe; thấy 10–13 ô bề ngang | Phóng 3: chỉ thấy 8 ô, lạc; không nguyên: pixel méo |
-| Tốc độ đi | 5 ô/giây | Ngang khu phố 36 ô mất khoảng 7 giây | Chậm: đi là cực hình; nhanh: phố bé tí, chạm khó dừng |
+| Ô gạch / độ phóng | 16 px / 3 lần | Như ảnh ý tưởng đã duyệt: nhân vật to, rõ; thấy 8 ô ngang | Phóng 4: 6 ô, phố chật; phóng 2: người bé; không nguyên: pixel méo |
+| Tốc độ đi | 5 ô/giây | Ngang khu phố 32 ô mất hơn 6 giây | Chậm: đi là cực hình; nhanh: phố bé tí, chạm khó dừng |
 | Đi bộ tối đa giữa hai việc chính | 10 giây | Đi để thấy, không phải để chờ | Dài: chán; 0: thế giới thành thừa |
 | Vùng chạm / khoảng cách hai đồ chạm được | ≥ 44 px / ≥ 2 ô | Chuẩn iPhone, không chạm nhầm | Nhỏ hơn: chạm người này ra đồ kia |
 | Số stage năm đầu | 8 | Mỗi stage một mốc, tổng khoảng 2,5 giờ | Ít: nhét mốc; nhiều: không đủ sức vẽ và viết |
 | Việc chính / phụ mỗi stage | 3–5 / 1–3 | Một phiên xong được 1–3 việc | Nhiều: quên đích; ít: màn mỏng |
-| Một việc / một stage | ≤ 5 phút / 12–22 phút | Một stage gói trong 2–3 phiên | Dài: bỏ ngang quên chuyện |
+| Một việc / một stage | ≤ 5 phút / 12–24 phút | Một stage gói trong 2–3 phiên | Dài: bỏ ngang quên chuyện |
 | Chữ mỗi hộp | ≤ 90 ký tự Anh hoặc 45 ký tự Hàn (3 dòng) | Vừa màn 320 px mà không che nhân vật | Dài: tràn, hoặc thu nhỏ chữ |
 | Hộp mỗi cuộc (thường / cảm động) | ≤ 6 / ≤ 12 | Đang chơi game, không đọc truyện | Dài: người chơi tua hết |
 | Ví ban đầu | 30 | Đúng một album | 0: stage 3 kẹt; cao: hết cảm giác dành dụm |
 | Tiền đầu mỗi stage (từ 2) | 60 | Cẩn thận thì tới stage 5 còn khoảng 220: đủ vé tầng và đi lại (170); vé sàn (230) cần thêm một việc làm thêm | Cao: tiền vô nghĩa; thấp: trượt vì nghèo |
 | Ca làm thêm | +40 (stage 3, 5, 7 mỗi stage một ca) | Cứu được người lỡ tiêu nhiều | Vô hạn: cày tiền |
+| Chuyến sang Hàn (chung phòng với Tess) | 150 (120) | Khoản lớn gần bằng vé cộng đi lại, ba lần tiền đi concert | Rẻ: hết đắn đo; đắt: đa số ở nhà, sảnh fansign vẽ ra ít ai thấy |
+| Điều kiện đi | Chuyến cộng ít nhất 1 album (180 hoặc 150) | Không để ai bay sang mà không có suất bốc thăm nào | Chỉ cần tiền chuyến: trượt chắc, ấm ức |
 | Album / lightstick | 30 / 60 | Album thứ hai phải nghĩ; lightstick là món muốn có | Rẻ: card mất giá; đắt: stage 3 đứng hình |
 | Sleeve và toploader | 5 | Món nhỏ fan nào cũng mua, gần như không ảnh hưởng tiền vé | Đắt: thành thuế bắt buộc |
 | Vé sàn / vé tầng / đi lại (chung phòng) | 180 / 120 / 50 (30) | Theo ticketing.md | Đổi là phải tính lại dòng tiền đầu stage |
@@ -277,7 +268,8 @@ Số ngoài săn vé nằm trong một file `balance`; số săn vé ở [ticket
 | Đổi card: số lần / số người | 3 / 6 | Câu đố giải được bằng cách đi một vòng nhìn bảng | Nhiều: rối; 1 lần: hết đố |
 | Card bias mỗi album | 1/5, không bảo hiểm | Hồi hộp như thật | Tăng: khỏi cần đổi |
 | Fansign: trúng theo 1 / 2 / 3 / 4 / 5 suất | 20 / 35 / 50 / 65 / 80% | "Đếm cut" như thật, không ai chắc 100% | 100%: mất hồi hộp; thấp: thấy phí tiền |
-| Fansign: độ dài cuộc gọi | 60 giây | Ngắn đúng kiểu thật, đủ cho 3–4 hành động | 90: làm được hết, hết phải chọn |
+| Fansign: lượt trước [BIAS] / mỗi hành động thêm | 30 giây / khoảng 8 giây | Ngắn đúng kiểu thật: kịp câu chính và một, hai việc nữa | 45: làm được hết; 20: hay đứng hình oan |
+| Fansign: số mảnh câu chính | 3 | Ghép được trong khoảng 5 giây khi đang run | 5: thành bài kiểm tra tiếng; 1: không thể lỡ |
 | Fanchant: dài / nhịp | 70 giây / 40 | Một cao trào, khoảng 1,75 giây một nhịp | Dài: mỏi; dày: khó một ngón |
 | Fanchant: sai số chuẩn / chấp nhận | ±150 / ±300 mili giây | Rộng tay vì độ trễ tai nghe | Hẹp: thua vì máy |
 | Fanchant: sao | dưới 50% / 50–79% / từ 80% | Lần đầu thường 2 sao | Khó: không ai chơi lại |
@@ -308,7 +300,7 @@ Số ở các thử thách mới chưa qua người thật; bản ô xám và c�
 | 2 | ≤ 15 giây thấy idol; ≤ 45 giây tự đi được trong thế giới | Thứ phải vui sớm nay là điều khiển nhân vật |
 | 4 | "Mỗi chương" thành "mỗi stage", bản đồ và tranh tải theo stage; mức MB giữ nguyên | Đơn vị mới |
 | 5 | Đi lại và fanchant p5 ≥ 50 fps; màn khác ≥ 30 fps | Bản đồ trượt mà giật là thấy ngay |
-| 6 | Thêm: người và đồ trong thế giới có vùng chạm ≥ 44 px; pixel phóng số nguyên | Ô gạch chỉ 32 px |
+| 6 | Thêm: người và đồ trong thế giới có vùng chạm ≥ 44 px; pixel phóng số nguyên | Thế giới cũng là chỗ để chạm, không chỉ nút |
 | 9 | "Tự lưu sau mỗi hành động" gồm cả chỗ đứng và bước việc | Dừng giữa chừng |
 | 11 | "Mỗi chương" thành "mỗi stage" | Đơn vị mới |
 | 14 | "Giải nghĩa ở lần đầu" thành "chạm vào từ thì mở sổ từ" | Người chơi là fan lâu năm |
@@ -333,5 +325,5 @@ Bản thử dài khoảng 15 phút. **Câu phải trả lời:**
 5. Lỡ card có tiếc mà công bằng không?
 6. Đây đã đúng là "một thế giới có nhân vật đi lại, clear từng stage" bạn muốn chưa?
 
-**Đạt khi** cả sáu câu là "có", iPhone giữ p5 ≥ 50 fps lúc đi, và một người chơi mới xong stage mà không cần ai chỉ. Nên cho bạn xem ảnh mẫu khu phố và phòng trước khi dựng.
+**Đạt khi** cả sáu câu là "có", iPhone giữ p5 ≥ 50 fps lúc đi, và một người chơi mới xong stage mà không cần ai chỉ. Tranh tạm theo phong cách pastel ấm đã chốt.
 Ghi chú cho dev: save đổi hẳn, theo luật repo phải tăng phiên bản, có migration và test nạp save cũ của bản ô xám trước.
