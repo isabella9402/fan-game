@@ -14,7 +14,10 @@
     "typecheck": "tsc -b",
     "preview:lan": "vite preview --host",
     "shots": "node scripts/shots.mjs",
-    "smoke": "node scripts/smoke.mjs"
+    "smoke": "node scripts/smoke.mjs",
+    "shots:walk": "node scripts/shots-walk.mjs",
+    "smoke:walk": "node scripts/smoke-walk.mjs",
+    "measure:walk": "node scripts/measure_walk.mjs"
   },
   "dependencies": {
     "react": "^19.3.1",

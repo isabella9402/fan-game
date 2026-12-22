@@ -1,0 +1,348 @@
+// The walk loop: feeds taps and keys to the world, steps it in fixed steps, draws between the
+// last two, and moves the bubble. Everything per frame stays out of React.
+import { collisionGrid, walkable } from '../world/grid';
+import { BUBBLES, CAST, createWorld, feet, frame, hit, STREET, tap, tick, TILE, type Dir, type Tap, type Tile, type World } from '../world';
+import { cameraFor, fitScreen, type Screen } from '../render/camera';
+import { draw, loadArt, type Actor, type Art } from '../render/renderer';
+import { SIDEWAYS } from '../ui/rotate';
+import type { Lang } from './strings';
+
+const STEP_MS = 1000 / 60;
+const DESKTOP = '(min-width: 600px) and (min-height: 500px)';
+const KEYS: Record<string, Dir> = {
+  ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right',
+  KeyW: 'up', KeyS: 'down', KeyA: 'left', KeyD: 'right',
+};
+const DELTA: Record<Dir, Tile> = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+
+export interface Parts {
+  stage: HTMLElement;
+  frame: HTMLElement;
+  canvas: HTMLCanvasElement;
+  top: HTMLElement;
+  bottom: HTMLElement;
+  bubble: HTMLElement;
+  fps: HTMLElement | null;
+}
+
+export interface Options {
+  lang: Lang;
+  /** Art pixels that stay visible across, at least. */
+  view: number;
+  /** People besides the player; undefined: the cast's own count. */
+  crowd: number | undefined;
+  test: boolean;
+}
+
+export function startWalk(parts: Parts, options: Options) {
+  const { stage, frame: box, canvas, top, bottom, bubble } = parts;
+  const ctx = canvas.getContext('2d', { alpha: false })!;
+  const grid = collisionGrid(STREET);
+  const mapSize: [number, number] = [grid.width * TILE, grid.height * TILE];
+  const lines = new Map(BUBBLES.map((line) => [line.id, line]));
+  const seed = () => (options.test ? 7 : Date.now() >>> 0);
+  const fresh = () => createWorld(STREET, CAST, BUBBLES, seed(), options.crowd);
+
+  let world: World = fresh();
+  let lang = options.lang;
+  let art: Art | null = null;
+  let screen: Screen | null = null;
+  let camera: [number, number] = [0, 0];
+  let marker: Tile | null = null;
+  /** Where everyone was one step ago. */
+  let before = new Map<string, [number, number]>();
+  let raf = 0;
+  let last = 0;
+  let acc = 0;
+  let frames = 0;
+  let disposed = false;
+  const held: Dir[] = [];
+  const walkTimes: number[] = [];
+  let fpsShown = 0;
+  let said = '';
+  let bubbleSize: [number, number] = [0, 0];
+
+  // ---------- sizes ----------
+
+  function layout() {
+    const dpr = window.devicePixelRatio || 1;
+    const desktop = window.matchMedia(DESKTOP).matches;
+    const w = desktop ? 390 : stage.clientWidth;
+    const h = desktop ? Math.min(844, stage.clientHeight - 16) : stage.clientHeight;
+    if (!w || !h) return;
+    // The frame starts on a whole device pixel, or the browser would resample the canvas.
+    const snap = (v: number) => Math.round(v * dpr) / dpr;
+    Object.assign(box.style, {
+      left: `${snap((stage.clientWidth - w) / 2)}px`,
+      top: `${snap((stage.clientHeight - h) / 2)}px`,
+      width: `${w}px`,
+      height: `${h}px`,
+    });
+    box.classList.toggle('desktop', desktop);
+    screen = fitScreen(w, h, dpr, options.view, {
+      top: top.offsetTop + top.offsetHeight,
+      bottom: h - bottom.offsetTop,
+    });
+    canvas.width = screen.width;
+    canvas.height = screen.height;
+    canvas.style.width = `${screen.width / dpr}px`;
+    canvas.style.height = `${screen.height / dpr}px`;
+    said = '';
+    render(1);
+  }
+
+  // ---------- drawing ----------
+
+  function position(id: string, now: [number, number], alpha: number): [number, number] {
+    const was = before.get(id);
+    // A jump (a restart) is not something to slide across.
+    if (!was || Math.abs(was[0] - now[0]) + Math.abs(was[1] - now[1]) > TILE) return now;
+    return [was[0] + (now[0] - was[0]) * alpha, was[1] + (now[1] - was[1]) * alpha];
+  }
+
+  let drawn = new Map<string, [number, number]>();
+
+  function render(alpha: number) {
+    if (!screen || !art) return;
+    drawn = new Map();
+    const actors: Actor[] = [world.player, ...world.people].map((walker) => {
+      const [x, y] = position(walker.id, feet(walker), alpha);
+      drawn.set(walker.id, [x, y]);
+      return { sprite: walker.sprite, x, y, ...frame(walker) };
+    });
+    const [px, py] = drawn.get(world.player.id)!;
+    camera = cameraFor(screen, [px, py - 16], mapSize);
+    const followed = world.target ? drawn.get(world.target) : undefined;
+    draw(ctx, screen, art, {
+      area: STREET,
+      actors,
+      camera,
+      marker: followed ?? (marker && [marker[0] * TILE + TILE / 2, marker[1] * TILE + 13]),
+    });
+    placeBubble();
+  }
+
+  /** Art pixels to CSS pixels inside the frame. */
+  const toFrame = (x: number, y: number): [number, number] => [
+    (x * screen!.zoom - camera[0]) / screen!.dpr,
+    (y * screen!.zoom - camera[1]) / screen!.dpr,
+  ];
+
+  function placeBubble() {
+    const now = world.bubble;
+    const at = now && drawn.get(now.who);
+    if (!now || !at) {
+      bubble.hidden = true;
+      said = '';
+      return;
+    }
+    const key = `${now.line}.${lang}`;
+    if (key !== said) {
+      said = key;
+      bubble.firstElementChild!.textContent = lines.get(now.line)?.[lang] ?? '';
+      bubble.lang = lang;
+      bubble.dataset.who = now.who;
+      bubble.hidden = false;
+      bubbleSize = [bubble.offsetWidth, bubble.offsetHeight];
+    }
+    const [w, h] = bubbleSize;
+    const width = box.clientWidth;
+    const [x, head] = toFrame(at[0], at[1] - 36);
+    const [, soles] = toFrame(at[0], at[1] + 4);
+    // Above the head; below the feet when the top bar is in the way.
+    const below = head - h - 8 < top.offsetTop + top.offsetHeight + 4;
+    const left = Math.round(Math.min(width - w - 8, Math.max(8, x - w / 2)));
+    const topAt = Math.round(below ? soles + 10 : head - h - 10);
+    bubble.classList.toggle('below', below);
+    bubble.style.transform = `translate(${left}px, ${topAt}px)`;
+    bubble.style.setProperty('--tail', `${Math.min(w - 14, Math.max(14, x - left))}px`);
+  }
+
+  // ---------- orders ----------
+
+  /** One order, by tap, key or test: the marker and the first step are in the very next frame. */
+  function order(what: Tap) {
+    tap(world, what);
+    const { player } = world;
+    marker = player.path.at(-1) ?? player.next;
+    acc = Math.max(acc, STEP_MS * 1.999);
+  }
+
+  function talkNearby() {
+    const [x, y] = world.player.tile;
+    let best: string | null = null;
+    let distance = 2.5;
+    for (const other of world.people) {
+      const [ox, oy] = other.next ?? other.tile;
+      const d = Math.hypot(ox - x, oy - y);
+      if (d < distance) [best, distance] = [other.id, d];
+    }
+    if (best) order({ kind: 'person', id: best });
+  }
+
+  function steer() {
+    const dir = held.at(-1);
+    const { player } = world;
+    if (!dir || player.path.length || (player.next && player.progress < 0.5)) return;
+    const [x, y] = player.next ?? player.tile;
+    const to: Tile = [x + DELTA[dir][0], y + DELTA[dir][1]];
+    if (walkable(grid, to)) {
+      tap(world, { kind: 'walk', tile: to });
+      marker = null;
+    } else if (!player.next) player.dir = dir;
+  }
+
+  // ---------- the loop ----------
+
+  function loop(now: number) {
+    raf = requestAnimationFrame(loop);
+    const ms = Math.max(0, now - last);
+    last = now;
+    frames++;
+    if (window.devicePixelRatio !== screen?.dpr) layout();
+    acc += Math.min(250, ms);
+    while (acc >= STEP_MS) {
+      acc -= STEP_MS;
+      steer();
+      if (acc < STEP_MS) before = new Map([world.player, ...world.people].map((w) => [w.id, feet(w)]));
+      for (const event of tick(world, STEP_MS)) if (event.type === 'arrived') marker = null;
+    }
+    render(Math.min(1, acc / STEP_MS));
+    measure(now, ms);
+  }
+
+  function measure(now: number, ms: number) {
+    if (!parts.fps) return;
+    if (world.player.next && ms > 0) walkTimes.push(ms);
+    if (walkTimes.length > 600) walkTimes.splice(0, walkTimes.length - 600);
+    if (now - fpsShown < 500) return;
+    fpsShown = now;
+    const sorted = [...walkTimes].sort((a, b) => a - b);
+    const recent = walkTimes.slice(-30);
+    const fps = recent.length ? Math.round((recent.length * 1000) / recent.reduce((a, b) => a + b, 0)) : '-';
+    const p95 = sorted[Math.floor(sorted.length * 0.95)];
+    parts.fps.textContent = `walking: fps ${fps} · p5 ${p95 ? Math.round(1000 / p95) : '-'}`;
+  }
+
+  const sideways = window.matchMedia(SIDEWAYS);
+  function setRunning() {
+    const run = !document.hidden && !sideways.matches && !!art && !disposed;
+    if (run && !raf) {
+      // Time away is not time walked.
+      last = performance.now();
+      acc = 0;
+      layout();
+      raf = requestAnimationFrame(loop);
+    } else if (!run && raf) {
+      cancelAnimationFrame(raf);
+      raf = 0;
+      held.length = 0;
+    }
+  }
+
+  // ---------- input ----------
+
+  function pointer(e: PointerEvent) {
+    e.preventDefault();
+    if (!e.isPrimary || e.button > 0 || !screen || !raf) return;
+    const rect = canvas.getBoundingClientRect();
+    const x = ((e.clientX - rect.left) * screen.dpr + camera[0]) / screen.zoom;
+    const y = ((e.clientY - rect.top) * screen.dpr + camera[1]) / screen.zoom;
+    order(hit(world, x, y, screen.zoom / screen.dpr));
+  }
+
+  function keydown(e: KeyboardEvent) {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const dir = KEYS[e.code];
+    if (dir) {
+      e.preventDefault();
+      if (!held.includes(dir)) held.push(dir);
+    } else if ((e.code === 'KeyE' || e.code === 'Space') && !(e.target instanceof HTMLButtonElement)) {
+      e.preventDefault();
+      if (!e.repeat) talkNearby();
+    }
+  }
+  function keyup(e: KeyboardEvent) {
+    const at = held.indexOf(KEYS[e.code]!);
+    if (at >= 0) held.splice(at, 1);
+  }
+  const letGo = () => (held.length = 0);
+  // iOS still pinches and drags the page without these.
+  const still = (e: Event) => e.preventDefault();
+
+  canvas.addEventListener('pointerdown', pointer);
+  window.addEventListener('keydown', keydown);
+  window.addEventListener('keyup', keyup);
+  window.addEventListener('blur', letGo);
+  document.addEventListener('gesturestart', still);
+  stage.addEventListener('touchmove', still, { passive: false });
+  document.addEventListener('visibilitychange', setRunning);
+  sideways.addEventListener('change', setRunning);
+  const observer = new ResizeObserver(layout);
+  for (const el of [stage, top, bottom]) observer.observe(el);
+
+  void loadArt(STREET.id).then((loaded) => {
+    art = loaded;
+    setRunning();
+  });
+
+  if (options.test) {
+    const client = (x: number, y: number) => {
+      const rect = box.getBoundingClientRect();
+      const [fx, fy] = toFrame(x, y);
+      return { x: rect.left + fx, y: rect.top + fy };
+    };
+    Object.assign(window, {
+      __walk: {
+        state: () => ({
+          running: !!raf,
+          frames,
+          lang,
+          zoom: screen?.zoom,
+          dpr: screen?.dpr,
+          ms: world.ms,
+          people: world.people.length,
+          tile: world.player.tile,
+          moving: !!world.player.next || world.player.path.length > 0,
+          bubble: world.bubble && { who: world.bubble.who, line: world.bubble.line },
+          art: art && { ground: !!art.ground, over: !!art.over, people: !!art.people },
+        }),
+        spot: (name: string) => STREET.spots[name],
+        tileOf: (id: string) => world.people.find((w) => w.id === id)?.tile,
+        /** Where on the page to tap for a person's body, or for a tile. */
+        personPoint: (id: string) => {
+          const [x, y] = feet(world.people.find((w) => w.id === id)!);
+          return client(x, y - 14);
+        },
+        tilePoint: (x: number, y: number) => client(x * TILE + 8, y * TILE + 8),
+        go: (x: number, y: number) => order({ kind: 'walk', tile: [x, y] }),
+        talk: (id: string) => order({ kind: 'person', id }),
+      },
+    });
+  }
+
+  return {
+    setLang(next: Lang) {
+      lang = next;
+      said = '';
+    },
+    restart() {
+      world = fresh();
+      before = new Map();
+      marker = null;
+    },
+    dispose() {
+      disposed = true;
+      setRunning();
+      observer.disconnect();
+      canvas.removeEventListener('pointerdown', pointer);
+      window.removeEventListener('keydown', keydown);
+      window.removeEventListener('keyup', keyup);
+      window.removeEventListener('blur', letGo);
+      document.removeEventListener('gesturestart', still);
+      stage.removeEventListener('touchmove', still);
+      document.removeEventListener('visibilitychange', setRunning);
+      sideways.removeEventListener('change', setRunning);
+    },
+  };
+}

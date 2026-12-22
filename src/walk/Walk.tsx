@@ -1,0 +1,83 @@
+// The walk test page: a canvas with the street and a thin HUD over it.
+import { useEffect, useRef, useState } from 'react';
+import { startWalk } from './game';
+import { loadLang, saveLang, UI } from './strings';
+
+const query = new URLSearchParams(location.search);
+const number = (name: string) => {
+  const value = Number(query.get(name));
+  return query.has(name) && Number.isFinite(value) && value > 0 ? value : undefined;
+};
+
+export function Walk() {
+  const [lang, setLang] = useState(loadLang);
+  const stage = useRef<HTMLDivElement>(null);
+  const frame = useRef<HTMLElement>(null);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const top = useRef<HTMLElement>(null);
+  const bottom = useRef<HTMLElement>(null);
+  const bubble = useRef<HTMLDivElement>(null);
+  const fps = useRef<HTMLDivElement>(null);
+  const walk = useRef<ReturnType<typeof startWalk>>(null);
+  const text = UI[lang];
+  const keys = window.matchMedia('(pointer: fine)').matches;
+
+  useEffect(() => {
+    walk.current = startWalk(
+      {
+        stage: stage.current!,
+        frame: frame.current!,
+        canvas: canvas.current!,
+        top: top.current!,
+        bottom: bottom.current!,
+        bubble: bubble.current!,
+        fps: fps.current,
+      },
+      { lang: loadLang(), view: number('view') ?? 128, crowd: number('crowd'), test: query.get('test') === '1' },
+    );
+    return () => walk.current?.dispose();
+  }, []);
+
+  useEffect(() => {
+    document.documentElement.lang = lang;
+    walk.current?.setLang(lang);
+  }, [lang]);
+
+  const other = () => {
+    const next = lang === 'en' ? 'ko' : 'en';
+    saveLang(next);
+    setLang(next);
+  };
+
+  return (
+    <>
+      <div className="stage" ref={stage}>
+        <main className="frame" ref={frame}>
+          <canvas ref={canvas} aria-label={text.title} />
+          <header className="top" ref={top}>
+            <div className="panel title">
+              <span className="tag">{text.tag}</span>
+              <h1>{text.title}</h1>
+            </div>
+            <p className="panel hint">
+              <span aria-hidden="true">★</span> {keys ? text.hintKeys : text.hint}
+            </p>
+            {query.get('fps') === '1' && <div className="fps" ref={fps} />}
+          </header>
+          <div className="bubble" ref={bubble} role="status" hidden>
+            <span />
+          </div>
+          <footer className="bottom" ref={bottom}>
+            <button onClick={() => walk.current?.restart()}>{text.back}</button>
+            <button onClick={other} lang={lang === 'en' ? 'ko' : 'en'}>
+              {text.other}
+            </button>
+          </footer>
+        </main>
+      </div>
+      <div className="rotate">
+        <p>{text.rotate}</p>
+      </div>
+    </>
+  );
+}
