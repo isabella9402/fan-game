@@ -1,111 +1,133 @@
-// Plain debug view so the loop can be clicked through. The real screens replace this file.
-import { useState } from 'react';
-import { content } from './content/load';
-import { COUNTDOWN_MS } from './engine/balance';
-import { currentChat, currentEvent, legalActions, unreadPosts } from './engine/step';
-import { freeSeats } from './engine/ticket';
-import type { Action, RushState, SaveV1 } from './engine/types';
-import { useGame } from './store';
+// The fan's phone: picks the screen from the save and holds the few bits of UI-only state.
+import { useEffect, useState } from 'react';
+import { Chat } from './apps/Chat';
+import { End } from './apps/End';
+import { Live } from './apps/Live';
+import { News } from './apps/News';
+import { Confirm, Settings, Stats } from './apps/Panels';
+import { Plan } from './apps/Plan';
+import { Recap } from './apps/Recap';
+import { Title } from './apps/Title';
+import { Ticket } from './minigames/ticket/Ticket';
+import { gameStore, useGame, type Notice } from './store';
+import type { SaveV1 } from './engine/types';
+import { unlockAudio } from './ui/audio';
+import { Fps } from './ui/Fps';
+import { addWeekTime, startRun } from './ui/prefs';
+import { StatusBar } from './ui/StatusBar';
 
-const button = { minHeight: 44, margin: 4, padding: '8px 12px' };
+const NOTICES: Record<Exclude<Notice, null>, string> = {
+  corrupt: 'Your old save could not be read. A copy was kept and this is a new game.',
+  newer: 'This save is from a newer version. Reload to get it; nothing will be overwritten.',
+  stale: 'The game is open in another tab. Reload to continue.',
+  'write-failed': 'Progress cannot be saved on this browser. Keep this page open.',
+};
 
-const label = (a: Action) =>
-  a.type === 'plan' ? `plan ${a.id}`
-  : a.type === 'unplan' ? `remove slot ${a.slot + 1}`
-  : a.type === 'choose' ? `choose ${a.choice}`
-  : a.type === 'ticket/choose' ? `ticket ${a.tier}`
-  : a.type;
+const showFps = new URLSearchParams(location.search).get('fps') === '1';
 
-function Rush({ rush, dispatch }: { rush: RushState; dispatch: (a: Action) => void }) {
-  const [zeroAt, setZeroAt] = useState(0);
-  // Seat list as of the last click; the real screen redraws it every frame.
-  const [now, setNow] = useState(() => Date.now());
-  // The press is timed by the event itself; seat map times are wall-clock.
-  const clock = () => {
-    const t = Date.now();
-    setNow(t);
-    return t;
-  };
-  return (
-    <div>
-      {rush.stage === 'countdown' && (
-        <>
-          <button style={button} onClick={(e) => setZeroAt(e.timeStamp + COUNTDOWN_MS)}>start countdown</button>
-          {zeroAt > 0 && (
-            <button style={button} onClick={(e) => dispatch({ type: 'ticket/press', at: e.timeStamp, zeroAt })}>
-              press ({COUNTDOWN_MS / 1000}s after start)
-            </button>
-          )}
-        </>
-      )}
-      {rush.stage === 'queue' && (
-        <button style={button} onClick={() => dispatch({ type: 'ticket/openMap', at: clock() })}>open seat map</button>
-      )}
-      {rush.stage === 'map' &&
-        freeSeats(rush, now).map((seat) => (
-          <button key={seat} style={button} onClick={() => dispatch({ type: 'ticket/pick', at: clock(), seat })}>
-            seat {seat + 1}
-          </button>
-        ))}
-      {rush.stage === 'code' && (
-        <button style={button} onClick={() => dispatch({ type: 'ticket/enter', at: clock(), code: rush.code! })}>
-          type {rush.code}
-        </button>
-      )}
-      {rush.stage !== 'won' && rush.stage !== 'lost' && (
-        <button style={button} onClick={() => dispatch({ type: 'ticket/fakeLose' })}>fake a miss (prototype)</button>
-      )}
-    </div>
-  );
+/** Seats keep going while the page is shut, so a live sale skips the title screen. */
+const saleIsLive = () => {
+  const { at, rush } = gameStore().getState().save;
+  return at.phase === 'milestone' && !!rush && ['queue', 'map', 'code'].includes(rush.stage);
+};
+
+/** Visible seconds on game screens, filed under the current week. */
+function useWeekTimer(running: boolean) {
+  useEffect(() => {
+    if (!running) return;
+    let last = performance.now();
+    const flush = () => {
+      const now = performance.now();
+      if (!document.hidden) addWeekTime(gameStore().getState().save.at.week, (now - last) / 1000);
+      last = now;
+    };
+    const id = setInterval(flush, 500);
+    // Time away is not play time.
+    const back = () => (last = performance.now());
+    document.addEventListener('visibilitychange', back);
+    return () => {
+      clearInterval(id);
+      document.removeEventListener('visibilitychange', back);
+    };
+  }, [running]);
 }
 
-function Story({ save }: { save: SaveV1 }) {
-  const event = currentEvent(save, content);
-  const chat = currentChat(save, content);
-  if (event) {
-    const { step, picked } = event;
-    return (
-      <p>
-        {step.text?.en}
-        {step.choices?.map((c) => <span key={c.id} style={{ display: 'block' }}>{c.id}: {c.text.en}</span>)}
-        {step.choices?.find((c) => c.id === picked)?.reply?.en}
-      </p>
-    );
-  }
-  if (chat) {
-    const { message, picked } = chat;
-    return (
-      <p>
-        {message.text && `${message.from}: ${message.text.en}`}
-        {message.choices?.map((c) => <span key={c.id} style={{ display: 'block' }}>{c.id}: {c.text.en}</span>)}
-        {message.choices?.find((c) => c.id === picked)?.reply?.en}
-      </p>
-    );
-  }
-  return <ul>{unreadPosts(save, content).map((p) => <li key={p.id}>{p.account}: {p.text.en}</li>)}</ul>;
+function Game({ save, onNew, onStats }: { save: SaveV1; onNew: () => void; onStats: () => void }) {
+  const { phase, ref, week } = save.at;
+  if (phase === 'milestone') return ref === 'end' ? <End save={save} onNew={onNew} onStats={onStats} /> : <Ticket save={save} />;
+  const View = { news: News, plan: Plan, live: Live, chat: Chat, recap: Recap }[phase];
+  // A new key per story, so each one starts scrolled to the top.
+  return <View key={`${week}.${phase}.${ref}`} save={save} />;
 }
 
 export function App() {
   const save = useGame((s) => s.save);
   const notice = useGame((s) => s.notice);
-  const dispatch = useGame((s) => s.dispatch);
   const newGame = useGame((s) => s.newGame);
-  const { week, phase, ref } = save.at;
+  const [playing, setPlaying] = useState(saleIsLive);
+  const [panel, setPanel] = useState<'settings' | 'stats' | 'confirm' | null>(null);
+  const ended = save.at.ref === 'end';
+  const inRush = save.at.phase === 'milestone' && !ended;
+  useWeekTimer(playing && !ended && !panel);
+
+  const resume = () => {
+    unlockAudio();
+    setPlaying(true);
+  };
+  const fresh = () => {
+    newGame();
+    startRun();
+    setPanel(null);
+    resume();
+  };
+  const close = () => setPanel(null);
+
   return (
-    <main style={{ padding: 12 }}>
-      <p>Prototype save: it will not carry over to the real game.</p>
-      {notice && <p role="alert">Save problem: {notice}</p>}
-      <p>
-        week {week} · {phase} {ref} · energy {save.energy} · coins {save.money} · bond {save.bond.c} · ticket{' '}
-        {save.ticket}
-      </p>
-      <p>plan: {save.plan.join(', ') || '-'} {save.rush && `· rush ${save.rush.stage} ${save.rush.group ?? ''}`}</p>
-      {phase === 'milestone' ? ref === 'end' && <p>The end of the prototype.</p> : <Story save={save} />}
-      {legalActions(save, content).map((a) => (
-        <button key={label(a)} style={button} onClick={() => dispatch(a)}>{label(a)}</button>
-      ))}
-      {phase === 'milestone' && save.rush && <Rush key={week} rush={save.rush} dispatch={dispatch} />}
-      <p><button style={button} onClick={newGame}>new game</button></p>
-    </main>
+    <div className="shell">
+      <main className="phone">
+        {notice && (
+          <p className="alert notice" role="alert">
+            {NOTICES[notice]}
+          </p>
+        )}
+        {playing && <StatusBar save={save} onMenu={inRush ? undefined : () => setPanel('settings')} />}
+        {playing ? (
+          <Game save={save} onNew={fresh} onStats={() => setPanel('stats')} />
+        ) : (
+          <Title
+            hasSave={save.savedAt > 0}
+            onContinue={resume}
+            onStart={() => {
+              startRun();
+              resume();
+            }}
+            onNew={() => setPanel('confirm')}
+            onSettings={() => setPanel('settings')}
+            onStats={() => setPanel('stats')}
+          />
+        )}
+        {panel && (
+          <div className="overlay">
+            {panel === 'settings' && (
+              <Settings
+                onClose={close}
+                onStats={playing ? () => setPanel('stats') : undefined}
+                onTitle={
+                  playing
+                    ? () => {
+                        close();
+                        setPlaying(false);
+                      }
+                    : undefined
+                }
+              />
+            )}
+            {panel === 'stats' && <Stats onClose={close} />}
+            {panel === 'confirm' && <Confirm onYes={fresh} onNo={close} />}
+          </div>
+        )}
+      </main>
+      {showFps && <Fps />}
+    </div>
   );
 }

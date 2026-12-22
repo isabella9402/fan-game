@@ -1,0 +1,98 @@
+// Overlays: settings, prototype stats, new-game confirm.
+import { Screen } from '../ui/Screen';
+import { formatOffset, prefs, usePrefs } from '../ui/prefs';
+
+export function Toggle({ label, on, onChange }: { label: string; on: boolean; onChange: (on: boolean) => void }) {
+  return (
+    <button className="toggle" aria-pressed={on} onClick={() => onChange(!on)}>
+      <span>{label}</span>
+      <b>{on ? 'On' : 'Off'}</b>
+    </button>
+  );
+}
+
+export const RelaxedToggle = () => {
+  const relaxed = usePrefs((p) => p.relaxed);
+  return <Toggle label="Relaxed mode: slower seats" on={relaxed} onChange={(v) => prefs.setState({ relaxed: v })} />;
+};
+
+export function Settings({ onClose, onTitle, onStats }: { onClose: () => void; onTitle?: () => void; onStats?: () => void }) {
+  const muted = usePrefs((p) => p.muted);
+  return (
+    <Screen
+      name="settings"
+      actions={
+        <>
+          {onStats && <button onClick={onStats}>Prototype stats</button>}
+          {onTitle && <button onClick={onTitle}>Title screen</button>}
+          <button className="primary" onClick={onClose}>
+            Close
+          </button>
+        </>
+      }
+    >
+      <h2>Settings</h2>
+      <Toggle label="Sound" on={!muted} onChange={(v) => prefs.setState({ muted: !v })} />
+      <RelaxedToggle />
+      <p className="muted">No sound on iPhone? Check the silent switch.</p>
+    </Screen>
+  );
+}
+
+export function Stats({ onClose }: { onClose: () => void }) {
+  const runs = usePrefs((p) => p.runs);
+  return (
+    <Screen
+      name="stats"
+      actions={
+        <button className="primary" onClick={onClose}>
+          Close
+        </button>
+      }
+    >
+      <h2>Prototype stats</h2>
+      {runs.length === 0 && <p className="muted">No runs yet.</p>}
+      {runs
+        .map((run, i) => (
+          <div key={run.started} className="card">
+            <b>
+              Run {i + 1} · {new Date(run.started).toLocaleString('en-US', { dateStyle: 'short', timeStyle: 'short' })}
+            </b>
+            <ul className="stats">
+              {Object.entries(run.weeks).map(([week, seconds]) => (
+                <li key={week}>
+                  Week {week}: {Math.round(seconds)} s
+                </li>
+              ))}
+              {run.tickets.map((t) => (
+                <li key={`t${t.week}`}>
+                  Week {t.week} ticket: {t.result ?? 'not finished'}
+                  {t.offsetMs !== undefined && `, pressed ${formatOffset(t.offsetMs)}`}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))
+        .reverse()}
+    </Screen>
+  );
+}
+
+export function Confirm({ onYes, onNo }: { onYes: () => void; onNo: () => void }) {
+  return (
+    <Screen
+      name="confirm"
+      actions={
+        <>
+          <button className="primary" onClick={onNo}>
+            Keep my game
+          </button>
+          <button onClick={onYes}>Erase and start over</button>
+        </>
+      }
+    >
+      <h2>Start a new game?</h2>
+      <p>Your current week will be erased.</p>
+    </Screen>
+  );
+}
