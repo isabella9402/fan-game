@@ -34,17 +34,62 @@ export const TICKET_PRICE = { normal: 120, near: 180 } as const; // vì sao: m�
 export const TRAVEL = 50; // vì sao: nỗi đau của fan quốc tế, phải tính trước
 export const TRAVEL_SHARED = 30; // vì sao: chung phòng là phần thưởng của tình bạn
 
-export const PRESS_WINDOWS = {
-  normal: { front: 400, middle: 1200 }, // vì sao: người chú ý thường vào nhóm giữa hoặc đầu
-  practiced: { front: 600, middle: 1500 }, // vì sao: tập trước thì cửa sổ bấm rộng hơn
-} as const; // ms from zero
+// ---------- ticket rush (docs/studio/ticketing.md, table h). Seconds unless the name says ms. ----------
 
-// 0 ghế = hết vé trước lượt: không mở sơ đồ, vì vài ghế còn lại sẽ mất nhanh hơn người kịp bấm.
-export const QUEUE_SEATS = { front: 11, middle: 7, back: 0 } as const; // vì sao: chỉnh bằng bot cho đỗ đợt đầu gần 40% / 60% mà giữa hàng vẫn còn cơ hội
-export const FIRST_LOSS_PER_SEC = 2; // vì sao: ghế bị người khác lấy, tạo hồi hộp
-export const RETURN_SEATS = 4; // vì sao: chỉnh bằng bot cho sau vé nhả gần 60% và 80%, cơ hội có thật nhưng mỏng
-export const RETURN_LOSS_PER_SEC = 1; // vì sao: ít người canh hơn đợt đầu
-export const RELAXED_LOSS_FACTOR = 0.5; // vì sao: chế độ thong thả cho người thao tác chậm
+export const OPEN_WAIT_S = { normal: 20, relaxed: 30 } as const; // vì sao: đủ đọc 3 dòng tiếng Hàn lần đầu
+export const SKEW_S = { min: 1, max: 3 } as const; // vì sao: đủ lớn để thấy hậu quả, chưa chắc mất vé
+export const EARLY_REFRESH_S = { normal: 0.8, relaxed: 0.5 } as const; // vì sao: bấm sớm có giá thấy được
+export const LOGIN_S = 1; // vì sao: quên đăng nhập bị số xa hơn, còn cơ hội
+export const GRACE_S = { normal: 0.2, practiced: 0.5, relaxedBonus: 0.2 } as const; // vì sao: tay người trễ tự nhiên, tập thì đỡ hơn
+
+export const QUEUE_BASE = 300; // vì sao: số hàng nghìn như thật
+export const QUEUE_PER_S = 4000; // vì sao: mỗi giây muộn là vài nghìn chỗ
+export const QUEUE_JITTER = 0.2; // vì sao: mạng có hên xui
+export const NUMBER_ALL_SEATS = 800; // vì sao: bấm trong 0,4 giây còn đủ ghế
+export const NUMBER_SOLD_OUT = 10_000; // vì sao: trễ quá 2,6 giây là hết
+export const WAIT_BASE_S = 3; // vì sao: đủ hồi hộp
+export const WAIT_PER_NUMBER = 2000; // vì sao: số lớn chờ lâu hơn một chút
+export const WAIT_MAX_S = 8; // vì sao: không lê thê
+
+export const CODE_LENGTH = 4; // vì sao: khoảng 4 giây một ngón
+export const KEYPAD_SIZE = 9; // vì sao: 4 chữ đúng và 5 chữ nhiễu, ô đủ to
+export const CODE_ALPHABET = 'ABCDEFGHJKLMNPRSTUVXY'; // vì sao: bỏ các chữ dễ nhầm
+export const PRACTICE_CAPTCHA_SHARE = 0.8; // vì sao: tập trước đáng một ô mà gõ mã vẫn hồi hộp
+
+export const SEATS = { A: 8, B: 6, C: 4 } as const; // vì sao: đủ thấy sơ đồ thưa dần
+export const SELL_PER_S = { A: 1.3, B: 0.9, C: 0.55 } as const; // vì sao: A khó nhất, C chậm nhất
+export const CROWD = { min: 0.3, max: 1.7 } as const; // vì sao: đêm vắng đêm đông, giảm chênh giữa tay nhanh và chậm
+export const CROWD_BUSY = 1.25; // vì sao: trên mức này nói "đông hơn thường lệ"
+export const CROWD_QUIET = 0.75; // vì sao: dưới mức này nói "vắng hơn"
+export const ROW_NOISE = 2; // vì sao: chọn hàng sau có lợi mà không chắc
+export const SNAPSHOT_S = 0.6; // vì sao: 새로고침 có giá
+export const PAY_S = { normal: 15, relaxed: 30 } as const; // vì sao: thoải mái nếu đã lưu thẻ, gấp nếu chưa
+export const VERIFY_S = 4; // vì sao: lưu thẻ trước có ích thật
+
+export const TAB_SEATS = { A: 3, B: 2, C: 2 } as const; // vì sao: thân bạn đáng khoảng +15 điểm
+export const TAB_PRESOLD_S = 0.6; // vì sao: tab của Jo vào muộn một chút
+
+export const NIGHT_S = 40; // vì sao: một lượt canh đủ căng
+export const NIGHT_TICKETS = 3; // vì sao: cơ hội thật nhưng mỏng
+export const NIGHT_LIFE_S = { min: 1, max: 2 } as const; // vì sao: thấy là phải chạm ngay
+export const NIGHT_FIRST_S = 3; // vì sao: vài giây đầu để hiểu màn hình
+export const NIGHT_SPACING_S = 34 / 3; // vì sao: ba ghế rải đều trong đêm
+export const NIGHT_SPREAD = 0.7; // vì sao: giờ ghế hiện không đoán trước được
+export const NIGHT_ODDS = { A: 0.2, B: 0.4, C: 0.4 } as const; // vì sao: vé sàn hiếm khi nhả
+export const NIGHT_COOLDOWN_S = { normal: 1.5, practiced: 1 } as const; // vì sao: phải chọn lúc bấm
+export const JO_ALERT_S = 0.6; // vì sao: đủ kịp nếu phản ứng ngay
+
+export const RELAXED_SALE_FACTOR = 0.5; // vì sao: ghế bán chậm một nửa cho người thao tác chậm
+export const RELAXED_NIGHT_FACTOR = 2; // vì sao: lịch và tuổi ghế đêm dài gấp đôi
+export const RELAXED_TAB_PRESOLD_FACTOR = 2; // vì sao: giữ đúng số ghế đã bán khi ghế bán chậm một nửa
+
 export const SEAT_GRID = 30; // vì sao: tối đa 30 ghế vẫn chạm được trên màn 320 px
-export const CODE_LENGTH = 4; // vì sao: đủ căng mà vẫn gõ kịp
-export const COUNTDOWN_MS = 5000; // vì sao: đủ để đặt ngón tay, chưa kịp sốt ruột
+export const SEAT_COLUMNS = 6; // vì sao: sơ đồ 6 cột x 5 hàng
+export const RING_S = 5; // vì sao: vòng thu lại 5 giây cuối, đọc được khi tắt tiếng
+export const RELOAD_LOSES_PLACE = true; // vì sao: chủ game chưa đổi mặc định: trình duyệt tự tải lại cũng mất chỗ
+
+/** @deprecated The old press windows. Only the stale practice text in Recap.tsx reads them. */
+export const PRESS_WINDOWS = {
+  normal: { front: 400, middle: 1200 }, // vì sao: chữ cũ, xóa cùng đoạn chữ đó
+  practiced: { front: 600, middle: 1500 }, // vì sao: chữ cũ, xóa cùng đoạn chữ đó
+} as const;

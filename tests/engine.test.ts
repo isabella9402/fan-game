@@ -12,11 +12,12 @@ import {
   nothingToBuy,
   pathOf,
   rushReport,
+  rushView,
   step,
   unreadPosts,
 } from '../src/engine/step';
 import { ACTION_IDS, type Action, type Chat, type Content, type GameEvent, type When } from '../src/engine/types';
-import { atWeek, EMPTY, playUntil, run, t, winRush } from './helpers';
+import { atWeek, EMPTY, playUntil, run, t, toRoom, winRush } from './helpers';
 
 const next: Action = { type: 'continue' };
 const planning = () => step(newSave(1), next, EMPTY);
@@ -319,10 +320,8 @@ describe('ticket tier', () => {
   };
 
   it.each(['near', 'normal'] as const)('plays only the %s concert variant', (tier) => {
-    let s = playUntil(newSave(1), content, (x) => x.rush !== null, { plan: ['work', 'work', 'rest'] });
-    s = run({ ...s, money: 500 }, content, { type: 'ticket/choose', tier }, { type: 'ticket/press', at: 0, zeroAt: 0 }, { type: 'ticket/openMap', at: 0 });
-    s = step(s, { type: 'ticket/pick', at: 0, seat: s.rush!.seats.at(-1)! }, content);
-    s = step(s, { type: 'ticket/enter', at: 0, code: s.rush!.code! }, content);
+    const rushing = playUntil(newSave(1), content, (x) => x.rush !== null, { plan: ['work', 'work', 'rest'] });
+    const s = winRush({ ...rushing, money: 500 }, content, tier === 'near' ? 'A' : 'B');
     const end = playUntil(s, content, (x) => x.at.ref === 'end');
     expect(end.seen).toEqual([tier]);
   });
@@ -339,58 +338,60 @@ describe('ticket money and ending', () => {
   it('charges ticket and travel only on a win', () => {
     const s = toRush(['work', 'work', 'rest']);
     const won = winRush(s, EMPTY);
-    expect(won).toMatchObject({ ticket: 'won', money: s.money - 170 });
-    expect(step(s, { type: 'ticket/fakeLose' }, EMPTY)).toMatchObject({ ticket: 'lost', money: s.money });
+    expect(won).toMatchObject({ ticket: 'won', money: s.money - 170, flags: { 'ticket.near': 0 } });
+    expect(won.flags['log.5.captchaMs']).toBeGreaterThan(0);
+    expect(winRush({ ...s, money: 300 }, EMPTY, 'A')).toMatchObject({ money: 70, flags: { 'ticket.near': 1 } });
+    expect(step(s, { type: 'ticket/fakeLose', at: 0 }, EMPTY)).toMatchObject({ ticket: 'lost', money: s.money });
+  });
+
+  it('draws the session from the save seed, once, at sit down', () => {
+    const s = toRush(['rest', 'rest', 'rest']);
+    const sat = step(s, { type: 'ticket/sit', at: 1 }, EMPTY);
+    expect(sat.rng).not.toBe(s.rng);
+    expect(sat.rush!.seed).toBe(step(s, { type: 'ticket/sit', at: 999 }, EMPTY).rush!.seed);
+    expect(step(sat, { type: 'ticket/sit', at: 2 }, EMPTY)).toBe(sat);
+  });
+
+  it('remembers a card saved at the sale for the night', () => {
+    const lost = step(toRoom(toRush(['work', 'work', 'rest']), EMPTY), { type: 'ticket/fakeLose', at: 0 }, EMPTY);
+    expect(lost.flags['pay.saved']).toBe(1);
+    const night = playUntil(step(lost, next, EMPTY), EMPTY, (x) => x.at.week === 6 && x.rush !== null);
+    expect(night.rush).toMatchObject({ round: 'returns', stage: 'sit' });
+    expect(step(night, { type: 'ticket/sit', at: 1 }, EMPTY).rush).toMatchObject({ method: 'card', savedCard: true });
   });
 
   it('gives a friend-seat win nothing to pay and still no ticket', () => {
     const s = { ...toRush(['rest', 'rest', 'rest']), money: 100 };
-    let x = run(s, EMPTY, { type: 'ticket/proxy' }, { type: 'ticket/press', at: 0, zeroAt: 0 }, { type: 'ticket/openMap', at: 0 });
-    x = step(x, { type: 'ticket/pick', at: 0, seat: x.rush!.seats.at(-1)! }, EMPTY);
-    x = step(x, { type: 'ticket/enter', at: 0, code: x.rush!.code! }, EMPTY);
+    const short = { ...s, rush: { ...s.rush!, proxy: true } };
+    const x = winRush(short, EMPTY);
     expect(x).toMatchObject({ ticket: 'lost', money: 100, rush: { stage: 'won', proxy: true } });
+    expect(x.flags['ticket.friend']).toBe(1);
   });
 
   it('wins the friend seat once: no second hunt, and no rush while still short', () => {
-    let s = { ...toRush(['rest', 'rest', 'rest']), money: 100 };
-    s = run(s, EMPTY, { type: 'ticket/proxy' }, { type: 'ticket/press', at: 0, zeroAt: 0 }, { type: 'ticket/openMap', at: 0 });
-    s = step(s, { type: 'ticket/pick', at: 0, seat: s.rush!.seats.at(-1)! }, EMPTY);
-    s = step(s, { type: 'ticket/enter', at: 0, code: s.rush!.code! }, EMPTY);
-    const short = playUntil(s, EMPTY, (x) => x.at.week === 6 && x.at.phase === 'recap');
-    expect(short).toMatchObject({ rush: null, ticket: 'lost', money: 110 });
+    // Too poor when the sale opens: the rush is for the friend from the start.
+    const poor = toRush(['rest', 'rest', 'rest']);
+    expect(poor.rush).toMatchObject({ proxy: true, stage: 'sit' });
+    const s = winRush(poor, EMPTY);
+    const short = playUntil({ ...s, money: 90 }, EMPTY, (x) => x.at.week === 6 && x.at.phase === 'recap');
+    expect(short).toMatchObject({ rush: null, ticket: 'lost', money: 100 });
     expect(nothingToBuy(short)).toBe(true);
     expect(pathOf(short)).toBe('home');
     expect(nothingToBuy(step(short, next, EMPTY))).toBe(false);
 
-    // With enough money by then the round is for your own seat, never the friend's again.
+    // With enough money by then the night is for your own seat, never the friend's again.
     const rich = playUntil({ ...s, money: 500 }, EMPTY, (x) => x.at.week === 6 && x.rush !== null);
-    expect(rich.rush).toMatchObject({ round: 'returns', stage: 'choose' });
-    const broke = { ...rich, money: 0 };
-    expect(step(broke, { type: 'ticket/proxy' }, EMPTY)).toBe(broke);
+    expect(rich.rush).toMatchObject({ round: 'returns', stage: 'sit', proxy: false });
   });
 
-  it('keeps what is needed to explain a result', () => {
+  it('keeps what is needed to explain a result, and starts the night clean', () => {
     const s = toRush(['work', 'work', 'rest']);
-    const queued = run(s, EMPTY, { type: 'ticket/choose', tier: 'normal' }, { type: 'ticket/press', at: 3000, zeroAt: 5000 });
-    expect(rushReport(queued)).toEqual({
-      group: 'back',
-      offsetMs: -2000,
-      windows: { front: 400, middle: 1200 },
-      seatsAtStart: 0,
-      lossPerSec: 2,
-      reason: null,
-    });
-    const soldOut = step(queued, { type: 'ticket/openMap', at: 0 }, EMPTY);
-    expect(soldOut.ticket).toBe('lost');
-    expect(rushReport(soldOut)?.reason).toBe('sold-out-before-turn');
-    expect(rushReport(step(queued, { type: 'ticket/fakeLose' }, EMPTY))?.reason).toBe('faked');
-
-    const map = run(s, EMPTY, { type: 'ticket/choose', tier: 'normal' }, { type: 'ticket/press', at: 0, zeroAt: 0 }, { type: 'ticket/openMap', at: 0, relaxed: true });
-    const gone = step(map, { type: 'ticket/tick', at: 60_000 }, EMPTY);
-    expect(rushReport(gone)).toMatchObject({ reason: 'seats-gone', seatsAtStart: 11, lossPerSec: 1 });
-    // The next round starts clean.
+    const room = toRoom(s, EMPTY);
+    const gone = step(room, { type: 'ticket/tick', at: room.rush!.solvedAt + 600_000 }, EMPTY);
+    expect(rushReport(gone)).toMatchObject({ reason: 'seats-gone', seatsAtEntry: 18 });
     const again = playUntil(step(gone, next, EMPTY), EMPTY, (x) => x.at.week === 6 && x.rush !== null);
-    expect(rushReport(again)).toMatchObject({ offsetMs: null, reason: null, group: null, seatsAtStart: 4 });
+    expect(rushReport(again)).toBeNull();
+    expect(rushView(again, 0)).toMatchObject({ stage: 'sit', round: 'returns' });
   });
 
   it('ends after week 7 with nothing left to do', () => {

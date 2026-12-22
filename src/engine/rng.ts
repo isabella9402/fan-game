@@ -7,6 +7,17 @@ export function nextRandom(state: number): [value: number, state: number] {
   return [((t ^ (t >>> 14)) >>> 0) / 4294967296, s];
 }
 
+/** A separate, repeatable random source for each thing a session fixes (seats, codes, ...). */
+export function stream(seed: number, tag: string): () => number {
+  let state = seed >>> 0;
+  for (let i = 0; i < tag.length; i++) state = Math.imul(state ^ tag.charCodeAt(i), 16777619) >>> 0;
+  return () => {
+    const [value, next] = nextRandom(state);
+    state = next;
+    return value;
+  };
+}
+
 /** Picks `count` different items in random order. */
 export function sample<T>(items: readonly T[], count: number, state: number): [T[], number] {
   const pool = [...items];

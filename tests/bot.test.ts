@@ -13,8 +13,8 @@ import {
   unreadPosts,
 } from '../src/engine/step';
 import { nextRandom } from '../src/engine/rng';
-import { freeSeats } from '../src/engine/ticket';
-import type { Action, SaveV1 } from '../src/engine/types';
+import * as T from '../src/engine/ticket';
+import type { Action, SaveV2, Section, TicketAction } from '../src/engine/types';
 import { loadSave, writeSave } from '../src/save/save';
 import { memoryStore } from './helpers';
 
@@ -24,7 +24,7 @@ const MONEY_MAX = B.MONEY_START + B.WEEKS * B.ALLOWANCE + (B.WEEKS - 1) * B.SLOT
 const words = (text?: string) => (text ? text.split(/\s+/).filter(Boolean).length : 0);
 
 /** Words the GDD counts for a week: posts, chat messages, story text and choice buttons. */
-function newWords(before: SaveV1, after: SaveV1): number {
+function newWords(before: SaveV2, after: SaveV2): number {
   if (before.at.ref === after.at.ref && before.at.step === after.at.step) {
     return after.at.phase === 'news' && before.at.week !== after.at.week ? postWords(after) : 0;
   }
@@ -36,7 +36,54 @@ function newWords(before: SaveV1, after: SaveV1): number {
   if (after.at.phase === 'recap') n += postWords(after);
   return n;
 }
-const postWords = (s: SaveV1) => unreadPosts(s, content).reduce((n, p) => n + words(p.text.en), 0);
+const postWords = (s: SaveV2) => unreadPosts(s, content).reduce((n, p) => n + words(p.text.en), 0);
+
+/** One random tap somewhere on the rush screens, mostly the one that makes progress. */
+function rushTap(save: SaveV2, at: number, rand: () => number, pick: <T>(list: T[]) => T): TicketAction {
+  const rush = save.rush!;
+  if (rand() < 0.02) return { type: 'ticket/fakeLose', at };
+  const stray: TicketAction[] = [
+    { type: 'ticket/tick', at },
+    { type: 'ticket/refresh', at },
+    { type: 'ticket/book', at },
+    { type: 'ticket/agree', at },
+    { type: 'ticket/pay', at },
+    { type: 'ticket/jo-alert', at },
+    { type: 'ticket/method', at, method: 'bank' },
+  ];
+  if (rand() < 0.15) return pick(stray);
+  switch (rush.stage) {
+    case 'sit':
+      return { type: 'ticket/sit', at, relaxed: rand() < 0.2 };
+    case 'prep':
+      return pick<TicketAction>([
+        { type: 'ticket/login', at },
+        { type: 'ticket/method', at, method: 'card' },
+        { type: 'ticket/clock', at },
+        { type: 'ticket/book', at: Math.max(at, rush.openAt - 500 + rand() * 2000) },
+        { type: 'ticket/refresh', at },
+      ]);
+    case 'captcha':
+      return { type: 'ticket/captcha', at, text: rand() < 0.1 ? 'no' : T.securityCode(rush).code };
+    case 'map':
+    case 'night': {
+      const free = rush.section ? T.freeCells(rush, rush.section, rush.snapAt) : [];
+      if (free.length && rand() < 0.7) return { type: 'ticket/pick', at, seat: pick(free) };
+      return { type: 'ticket/section', at, section: pick<Section | null>(['A', 'B', 'C', 'B', 'C', null]) };
+    }
+    case 'pay':
+      return pick<TicketAction>([
+        { type: 'ticket/method', at, method: 'card' },
+        { type: 'ticket/agree', at },
+        { type: 'ticket/pay', at },
+        { type: 'ticket/tick', at },
+      ]);
+    case 'jo-offer':
+      return { type: 'ticket/jo-tab', at };
+    default:
+      return { type: 'ticket/tick', at };
+  }
+}
 
 function playRandom(seed: number) {
   let rng = seed;
@@ -47,30 +94,23 @@ function playRandom(seed: number) {
   };
   const pick = <T>(list: T[]) => list[Math.floor(rand() * list.length)]!;
   let save = newSave(seed);
-  let now = 0;
+  let now = 1;
+  let page = 0;
   const weekWords: number[] = Array(B.WEEKS + 1).fill(0);
   weekWords[1] = postWords(save);
   let tired = false; // a shift was locked for lack of energy at some point
 
-  for (let taps = 0; taps < 3000; taps++) {
+  for (let taps = 0; taps < 5000; taps++) {
     if (save.at.ref === 'end') return { save, weekWords, tired };
     tired ||= lockReason(save, 'work') === 'too-tired';
     let action: Action;
     const rush = save.rush;
-    if (save.at.phase === 'milestone' && rush && rush.stage !== 'won' && rush.stage !== 'lost') {
-      now += rand() * 2500;
-      const roll = rand();
-      if (rush.stage === 'choose') action = pick(legalActions(save, content));
-      else if (roll < 0.03) {
-        now += 10_000; // a phone call
-        action = { type: 'ticket/tick', at: now };
-      }
-      else if (roll < 0.04) action = { type: 'ticket/fakeLose' };
-      else if (rush.stage === 'countdown') action = { type: 'ticket/press', at: now, zeroAt: now + (rand() - 0.5) * 4000 };
-      else if (rush.stage === 'queue') action = { type: 'ticket/openMap', at: now, relaxed: rand() < 0.2 };
-      else if (roll < 0.15 || freeSeats(rush, now).length === 0) action = { type: 'ticket/tick', at: now };
-      else if (rush.stage === 'map') action = { type: 'ticket/pick', at: now, seat: pick(freeSeats(rush, now)) };
-      else action = { type: 'ticket/enter', at: now, code: rand() < 0.1 ? 'no' : rush.code! };
+    if (save.at.phase === 'milestone' && rush && !T.isOver(rush)) {
+      now += rand() * 1200;
+      if (rand() < 0.01) now += 10_000; // a phone call
+      // The store stamps the page; a new number now and then is a reload.
+      if (rand() < 0.005) page++;
+      action = { ...rushTap(save, now, rand, pick), page: String(page) };
     } else {
       const all = legalActions(save, content);
       // Slots are removed now and then, or when nothing else is possible.

@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { content } from '../src/content/load';
 import { contentSchema } from '../src/content/schema';
 import { WEEKS } from '../src/engine/balance';
-import { newSave, step } from '../src/engine/step';
+import { newSave } from '../src/engine/step';
 import type { Choice } from '../src/engine/types';
-import { playUntil } from './helpers';
+import { playUntil, winRush } from './helpers';
 
 const unique = (ids: string[]) => expect(ids.filter((id, i) => ids.indexOf(id) !== i)).toEqual([]);
 const choiceSets: Choice[][] = [
@@ -60,12 +60,11 @@ describe('content/proto', () => {
     ['near', 'proto.e17', 'proto.e18'],
     ['normal', 'proto.e18', 'proto.e17'],
   ] as const)('plays the %s concert variant and not the other', (tier, shown, hidden) => {
-    let s = playUntil(newSave(1), content, (x) => x.rush !== null, { plan: ['work', 'work', 'rest'] });
-    s = step({ ...s, money: 500 }, { type: 'ticket/choose', tier }, content);
-    s = step(s, { type: 'ticket/press', at: 0, zeroAt: 0 }, content);
-    s = step(s, { type: 'ticket/openMap', at: 0 }, content);
-    s = step(s, { type: 'ticket/pick', at: 0, seat: s.rush!.seats.at(-1)! }, content);
-    s = step(s, { type: 'ticket/enter', at: 0, code: s.rush!.code! }, content);
+    const s = winRush(
+      { ...playUntil(newSave(1), content, (x) => x.rush !== null, { plan: ['work', 'work', 'rest'] }), money: 500 },
+      content,
+      tier === 'near' ? 'A' : 'B',
+    );
     const end = playUntil(s, content, (x) => x.at.ref === 'end');
     expect(end.seen).toEqual(expect.arrayContaining(['proto.e09', shown]));
     expect(end.seen).not.toContain(hidden);

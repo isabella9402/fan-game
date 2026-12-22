@@ -1,5 +1,6 @@
 import { canPlan, legalActions, newSave, step } from '../src/engine/step';
-import type { Action, ActionId, Content, SaveV1 } from '../src/engine/types';
+import * as T from '../src/engine/ticket';
+import type { Action, ActionId, Content, SaveV1, Section } from '../src/engine/types';
 import type { Store } from '../src/save/save';
 
 export const t = (en: string) => ({ en, ko: '' });
@@ -34,7 +35,7 @@ export function playUntil(
       for (const id of plan) s = step(s, { type: 'plan', id: canPlan(s, id) ? id : 'rest' }, content);
       s = step(s, { type: 'confirmPlan' }, content);
     } else if (s.at.phase === 'milestone' && s.rush && s.rush.stage !== 'won' && s.rush.stage !== 'lost') {
-      s = win ? winRush(s, content) : step(s, { type: 'ticket/fakeLose' }, content);
+      s = win ? winRush(s, content) : step(s, { type: 'ticket/fakeLose', at: 0 }, content);
     } else {
       const next = legalActions(s, content).find((a) => a.type === 'continue' || a.type === 'choose');
       if (!next) break;
@@ -44,12 +45,46 @@ export function playUntil(
   return s;
 }
 
-/** Perfect timing all the way. Needs enough money. */
-export function winRush(save: SaveV1, content: Content): SaveV1 {
-  let s = run(save, content, { type: 'ticket/choose', tier: 'normal' }, { type: 'ticket/press', at: 0, zeroAt: 0 });
-  s = step(s, { type: 'ticket/openMap', at: 0 }, content);
-  s = step(s, { type: 'ticket/pick', at: 0, seat: s.rush!.seats.at(-1)! }, content);
-  return step(s, { type: 'ticket/enter', at: 0, code: s.rush!.code! }, content);
+/** Sits down and gets to the section list (sale) or the night screen, pressing exactly on time. */
+export function toRoom(save: SaveV1, content: Content, at = 1000): SaveV1 {
+  let s = step(save, { type: 'ticket/sit', at }, content);
+  if (s.rush!.stage === 'prep') {
+    const open = s.rush!.openAt;
+    s = run(s, content,
+      { type: 'ticket/login', at },
+      { type: 'ticket/method', at, method: 'card' },
+      { type: 'ticket/book', at: open },
+    );
+    s = step(s, { type: 'ticket/tick', at: s.rush!.entryAt }, content);
+  }
+  const entry = s.rush!.round === 'first' ? s.rush!.entryAt : at;
+  return step(s, { type: 'ticket/captcha', at: entry + 100, text: T.securityCode(s.rush!).code }, content);
+}
+
+/** Buys a seat of `section` with perfect timing: on the sale map, or the first night seat there. */
+export function winRush(save: SaveV1, content: Content, section: Section = 'B'): SaveV1 {
+  let s = toRoom(save, content);
+  let at = s.rush!.solvedAt;
+  if (s.rush!.round === 'first') {
+    s = step(s, { type: 'ticket/section', at, section }, content);
+    s = step(s, { type: 'ticket/pick', at, seat: T.freeCells(s.rush!, section, at)[0]! }, content);
+  } else {
+    // The night's seats are random: move one into `section` by trying seeds.
+    let ticket = T.nightTickets(s.rush!).find((x) => x.section === section);
+    for (let seed = 1; !ticket; seed++) {
+      s = { ...s, rush: { ...s.rush!, seed } };
+      ticket = T.nightTickets(s.rush!).find((x) => x.section === section);
+    }
+    at = Math.ceil(ticket.from);
+    s = step(s, { type: 'ticket/section', at: at - 1000, section }, content);
+    at += 1;
+    s = step(s, { type: 'ticket/refresh', at: Math.max(at, s.rush!.cooldownUntil) }, content);
+    at = s.rush!.snapAt;
+    s = step(s, { type: 'ticket/pick', at, seat: ticket.cell }, content);
+  }
+  return run(s, content, { type: 'ticket/method', at, method: 'card' }, { type: 'ticket/agree', at }, { type: 'ticket/pay', at },
+    // A card that was not saved needs its 4 s check.
+    { type: 'ticket/tick', at: at + 5000 });
 }
 
 export const atWeek = (week: number, content: Content, options?: Parameters<typeof playUntil>[3]) =>

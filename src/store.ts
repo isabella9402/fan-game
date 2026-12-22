@@ -3,19 +3,21 @@ import { createStore } from 'zustand/vanilla';
 import { useStore } from 'zustand';
 import { content } from './content/load';
 import { newSave, resume, step } from './engine/step';
-import type { Action, Content, SaveV1 } from './engine/types';
+import type { Action, Content, SaveV2 } from './engine/types';
 import { loadSave, storedText, writeSave, type Store } from './save/save';
 
 /** `stale`: the game is open in another tab and has moved on there; the player has to reload. */
 export type Notice = 'corrupt' | 'newer' | 'stale' | 'write-failed' | null;
 
 export interface GameState {
-  save: SaveV1;
+  save: SaveV2;
   notice: Notice;
   /** Set when writing could destroy a better save: the player has to reload. */
   locked: boolean;
   dispatch: (action: Action) => void;
   newGame: () => void;
+  /** The browser brought this page back from its history: it counts as a new page load. */
+  newPage: (at: number) => void;
 }
 
 export interface Deps {
@@ -24,9 +26,15 @@ export interface Deps {
   seed: () => number;
   now: () => number;
   build: string;
+  /** A different value on every call. One is drawn per page load. */
+  page?: () => string;
 }
 
-export function createGameStore({ storage, content, seed, now, build }: Deps) {
+const randomPage = () => `${Date.now().toString(36)}.${Math.random().toString(36).slice(2)}`;
+
+export function createGameStore({ storage, content, seed, now, build, page = randomPage }: Deps) {
+  // Kept in memory only, so a reload or a second tab cannot have the same one.
+  let pageId = page();
   const fresh = () => ({ ...newSave(seed()), build });
   const loaded = loadSave(storage);
   const initial = loaded.status === 'ok' ? resume(loaded.save, content) : fresh();
@@ -34,7 +42,7 @@ export function createGameStore({ storage, content, seed, now, build }: Deps) {
   let seen = storedText(storage);
 
   const store = createStore<GameState>()((set, get) => {
-    const persist = (next: SaveV1) => {
+    const persist = (next: SaveV2) => {
       const result = writeSave(storage, { ...next, build }, seen, now());
       if (result.ok) {
         seen = result.raw;
@@ -59,15 +67,21 @@ export function createGameStore({ storage, content, seed, now, build }: Deps) {
       dispatch: (action) => {
         const { save, locked } = get();
         if (locked) return;
-        const next = step(save, action, content);
+        // The id is stamped here, whatever the caller sent: a screen cannot keep a lost place.
+        const stamped = action.type.startsWith('ticket/') ? { ...action, page: pageId } : action;
+        const next = step(save, stamped, content);
         if (next !== save) persist(next);
       },
       newGame: () => {
         if (!get().locked) persist(fresh());
       },
+      newPage: (at) => {
+        pageId = page();
+        get().dispatch({ type: 'ticket/tick', at });
+      },
     };
   });
-  // Seats went on being taken while the game was closed: record that before anything else.
+  // A new page load: a place in the queue is lost, and time kept running. Record both at once.
   store.getState().dispatch({ type: 'ticket/tick', at: now() });
   return store;
 }

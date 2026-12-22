@@ -5,9 +5,11 @@ State: `useGame(s => s.save | s.notice | s.locked | s.dispatch | s.newGame)` fro
 `notice === 'stale'` (with `locked`): another tab saved since this one loaded. Nothing more is
 written, `newGame` included; say "the game is open in another tab, reload".
 
-Save (`types.ts` SaveV1): `at {week, phase, ref, step}`, `energy`, `money`, `bond.c`, `plan`,
-`ticket` (pending|won|lost), `rush`, `choices`, `seen`, `flags` (`week.energy|money|bond` are
-the start-of-week values for the recap; `ticket.friend` = won the friend's seat).
+Save (`types.ts` SaveV2; `SaveV1` is an old alias still imported by screens): `at {week, phase,
+ref, step}`, `energy`, `money`, `bond.c`, `plan`, `ticket` (pending|won|lost), `rush`, `choices`,
+`seen`, `flags`: `week.energy|money|bond` (start of week, for the recap), `ticket.friend` (won
+Tess's seat), `ticket.near`, `pay.saved` (1 card, 2 bank), `log.<week>.captchaMs` and
+`log.<week>.firstTapMs` (stats panel; written when that week's rush ends).
 
 ## Week flow
 `news` (show `unreadPosts`) -continue-> `plan` -> `live` -> `chat` -> [`milestone` rush ->
@@ -20,36 +22,89 @@ Week 7: `news` -> `chat` -> `live` -> `recap` -> `milestone` with `at.ref === 'e
   `lockReason(save,id)`: null, `already-practiced`, `week-full`, `once-a-week`, `too-tired`,
   `not-planning`. `canPlan` = no reason.
   `confirmReason(save)`: null, `week-not-full`, `plan-too-tiring`, `not-planning`. `unplan`
-  removes only that slot, so a shift may be left without energy: disable confirm and say why
-  (slots run in order: remove the shift, rest, add it again).
+  removes only that slot, so a shift may be left without energy: disable confirm and say why.
 - live/chat: `currentEvent` / `currentChat` give the step or message and `picked`. With
   `choices` and nothing picked: `choose {choice}` (`canAfford`). Show `reply`, then `continue`.
   `continue` advances one step or message. `feed()` is the whole timeline.
 
 ## Ticket rush (`phase === 'milestone'`, `save.rush`)
-Two clocks: `press` uses `event.timeStamp` (`at` and `zeroAt` alike). `openMap`, `pick`,
-`enter` and `tick` take `at = Date.now()`: the map time is saved, so never pass timeStamp there.
-1. `choose`: `ticket/choose {tier}` (`tripCost(tier, rush.close)`), or `ticket/proxy` when
-   even normal is too dear. The proxy hunts a seat for **Tess**, not Jo (flag names keep
-   `friend`). Won once only: `nothingToBuy(save)` in the week-6 recap means no rush this week.
-2. `countdown` (first round only): pick `zeroAt = now + COUNTDOWN_MS`, then
-   `ticket/press {at, zeroAt}`. One press counts; early and late count the same.
-3. `queue`: your waiting animation, then `ticket/openMap {at, relaxed}`. Also the state after
-   the friend's tab kicks in (`tabUsed`). The back of the queue gets no map: `openMap` goes
-   straight to `lost`, reason `sold-out-before-turn` ("sold out before your turn").
-4. `map`: draw `SEAT_GRID` cells, free = `freeSeats(rush, Date.now())` each frame; `ticket/pick`.
-5. `code`: show `rush.code`, own keypad, `ticket/enter {at, code}`. Still `code` = wrong code.
-6. In `map`/`code`, dispatch `ticket/tick {at}` as soon as `freeSeats` is empty or the picked
-   seat leaves it (a miss raises `rush.misses`).
-7. `won` / `lost`: show result, `continue`.
-Prototype button: `ticket/fakeLose`.
-Explain with `rushReport(save)`: `group`, `offsetMs` (negative = early, null = no press),
-`windows` {front, middle} in ms (front 400, or 600 practiced), `seatsAtStart`, `lossPerSec`,
-`reason` (`sold-out-before-turn`, `seats-gone`, `faked`; null unless lost).
+Spec: `docs/studio/ticketing.md`. Draw from `rushView(save, Date.now())`, explain from
+`rushReport(save)` (both exported by `step.ts`). `round`: `first` = the sale (week 5),
+`returns` = the night (week 6). `proxy` = hunting for **Tess** with her card (too little money):
+no queue difference, floor greyed, nothing paid, no ticket for yourself. Won once only:
+`nothingToBuy(save)` in week 6 means no night round.
+
+**Time.** Every action takes `at = Date.now()` read in the tap handler (one clock for all of them;
+do not mix in `performance.now()` or `event.timeStamp`). While the rush is not `won`/`lost`, redraw
+often and dispatch `ticket/tick {at}` about every 100 ms, not while `document.hidden`. A tick with
+nothing to do writes nothing.
+
+### Stages and actions
+| stage | screen | actions |
+|---|---|---|
+| `sit` | 0 sit down (or "Tap for Tess") | `ticket/sit {relaxed}`: fixes everything random; relaxed is locked here |
+| `prep` | 1 and 2 | `ticket/login`, `ticket/method {method:'card'\|'bank'}`, `ticket/clock`, `ticket/book`, `ticket/refresh` (only after "not open") |
+| `queue` | 3 | `ticket/refresh` **only after your "are you sure?" confirm**: back of the line |
+| `captcha` | 4 (and the start of the night) | `ticket/captcha {text}` once 4 keys are typed; keep the typed letters in the screen |
+| `map` | 5: `section === null` is the list, else the seat map | `ticket/section {section \| null}`, `ticket/pick {seat}`, `ticket/refresh` |
+| `night` | night watch | `ticket/section {section}` (same section = refresh), `ticket/refresh`, `ticket/pick`, `ticket/jo-alert` (tap on the banner) |
+| `pay` | 6 | `ticket/method` (unsaved card only), `ticket/agree`, `ticket/pay` |
+| `jo-offer` | Jo: "use my tab" | `ticket/jo-tab` (her clock starts at this tap) |
+| `won`, `lost` | 7 | `continue` |
+
+Prototype button in any running stage: `ticket/fakeLose`. A night payment that times out goes back
+to `night`. There is no action for choosing a tier: the section tapped is the tier (A `near`,
+B and C `normal`).
+
+### `rushView(save, now)` (null outside a rush)
+- always: `stage`, `round`, `proxy`, `relaxed`, `notice`, `onJoTab`, `openClock` ("20:00").
+- clocks (sale only): `phoneClock` "19:59:41" (server time plus the phone's error); only after
+  `ticket/clock`, during prep: `serverClock` "19:59:40.3", `phoneSkewS` (positive = fast), `ring`
+  1→0 over the last 5 s. Show nothing else that tells how long until opening.
+- prep: `loggedIn`, `method`, `clockOpen`, `needsLogin` (pressed without logging in), `notOpen`,
+  `refreshing`, `canBook`.
+- queue: `queueNumber` (counts to 0), `queueProgress` 0→1.
+- captcha: `captcha {code, keys[9], distorted}` (null otherwise).
+- map and night: `sections[{section, tier, price, cost, canBuy, seatsLeft}]` (`seatsLeft` only on
+  the sale map, as of the snapshot; `cost` includes travel; `canBuy` false = grey "not enough
+  money"), `section`, `loading`, `grid` (30 cells `'free'|'taken'`, 6 per row, row 1 by the stage;
+  null on the list or while loading; the seat index to send is the cell index), `firstHit` (show
+  the "pick back rows" hint).
+- night: `nightSecondsLeft` (also on the night's captcha), `cooldownS`, `joSection` (banner
+  "Jo: X!!", or null).
+- pay: `pay {section, row, seat, secondsLeft, cost, saved, method, agreed, verifying, canPay}`.
+  `saved` = two taps (agree, pay); otherwise choose, agree, pay, then `verifying`.
+- `lost`: the reason, in `jo-offer` and `lost`.
+
+Notices: `not-open` (예매 오픈 전입니다), `captcha-wrong`, `taken` (이미 선택된 좌석입니다),
+`no-seats` (잔여석이 없습니다), `too-soon` (잠시 후 다시 시도해 주세요), `bank-refused`,
+`pay-timeout`. A notice stays until the next action that replaces it.
+
+### `rushReport(save)` (null before sitting down)
+`round`, `proxy`, `relaxed`, `practiced`; `reason` (null unless `lost`): `slow-clock`,
+`early-press`, `late-login`, `late-press`, `reloaded`, `captcha-slow`, `seats-gone`,
+`payment-timeout`, `night-elsewhere`, `night-slow`, `faked`; `ownReason` (why your own machine
+failed when Jo's tab was offered); `number`, `pressedAfterS`, `joinedAfterS`, `phoneSkewS`,
+`openedServerClock`, `earlyByS`, `earlyCount`, `reloaded`, `captchaS`, `firstTapS`,
+`seatsAtEntry`, `hitTaken`, `crowd` (`busy`|`quiet`|null), `joTabUsed`, `night {tickets,
+unwatched, slowByS}`, `win {section, row, seat, queueNumber, paid}` (`queueNumber` null at night
+and on Jo's tab).
+Add "practice forgives 0.5 s" to `late-press` only when `practiced` is false.
+
+### Leaving (the engine enforces it)
+- Before the booking press: reload keeps the opening time and the phone's error.
+- Queue to seat map: reload, close, back or a second tab gives a new queue number as if pressed at
+  that moment. At night: type the characters again, the night keeps its timetable.
+- Payment: the seat stays held and the deadline keeps running. Jo's tab: a reload ends it.
+- Switching apps without a reload: the place is kept, time runs.
+The store stamps a per-page-load `page` id on every ticket action and ticks on load; `main.tsx`
+ticks when the tab comes back and calls `newPage` after a back/forward cache restore. Screens
+never set `page`. Opening the game may land on any stage: draw whatever `rushView` says.
+The UI should also block pull-to-refresh (`overscroll-behavior`).
+
 Content `when` keys: did, bond.c, ticket, path (from the end of the week-6 round), tier.
-Reload or hidden tab: the SAME map carries on, time away included; there is no pause or retry.
-The store ticks on load, `main.tsx` ticks when the tab comes back. Opening the game may land
-on `map`, `code`, `queue` or `lost`: draw whatever `rush.stage` says.
 
 ## The UI must never
-Compute rules (prices, locks, groups, seats), call `Math.random`, or edit the save directly.
+Compute rules (prices, locks, seats, numbers, clocks), call `Math.random`, keep its own countdown
+as the truth, show the server time before `serverClock` is given, offer any "retry", or edit the
+save directly.

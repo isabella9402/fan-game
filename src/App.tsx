@@ -30,7 +30,7 @@ const showFps = new URLSearchParams(location.search).get('fps') === '1';
 /** Seats keep going while the page is shut, so a live sale skips the title screen. */
 const saleIsLive = () => {
   const { at, rush } = gameStore().getState().save;
-  return at.phase === 'milestone' && !!rush && ['queue', 'map', 'code'].includes(rush.stage);
+  return at.phase === 'milestone' && !!rush && !['sit', 'jo-offer', 'won', 'lost'].includes(rush.stage);
 };
 
 /** Visible seconds on game screens, filed under the current week. */
