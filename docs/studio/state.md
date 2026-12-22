@@ -1,13 +1,13 @@
 # Trạng thái studio: game đu idol (chưa có tên)
 
-**Giai đoạn:** 2 Thiết kế, làm lại (thiết kế mới đã duyệt 22/12/2026; công nghệ đã viết lại, chờ duyệt cùng kế hoạch đợt 03) · **Nhánh:** `claude/adoring-brahmagupta-nwprkw` · **Deploy:** bản thử ô xám, chủ game bấm Run workflow ngày 22/12/2026 (commit `7466489` trên `main`), link `https://isabella9402.github.io/fan-game/`
+**Giai đoạn:** 3 Bản thử vòng chơi của thiết kế mới (thiết kế và công nghệ mới đã duyệt 22/12/2026) · **Nhánh:** `claude/adoring-brahmagupta-nwprkw` · **Deploy:** bản thử ô xám, chủ game bấm Run workflow ngày 22/12/2026 (commit `7466489` trên `main`), link `https://isabella9402.github.io/fan-game/`
 
 Repo này chỉ chứa game đu idol. Tài liệu được viết ở giai đoạn 1 và 2 trong một repo khác rồi chuyển sang đây ngày 22/12/2026.
 
 ## Đang làm
 - **Thiết kế mới đã được chủ game duyệt ngày 22/12/2026** sau khi xem bốn ảnh ý tưởng (`art/concept/`) và danh sách 8 stage trong `gdd.md`. Chủ game chọn: phong cách pastel ấm; một khu phố liền nhau; fansign năm đầu là sang Hàn, có sảnh fansign. Director lấy mặc định theo đề xuất của game-designer cho hai điểm chưa hỏi: đi tự do trong stage, hội thoại 2 đến 6 hộp (chủ game đổi được).
 - `gdd.md` đã sửa theo lựa chọn của chủ game (stage 7 là fansign ở Hàn; năm đầu khoảng 153 phút). `tech.md` đã viết lại: giữ Vite, React, zustand; thế giới vẽ bằng Canvas 2D tự viết trong `src/render/`, luật đi lại thuần TypeScript trong `src/world/`, mọi chữ và giao diện là DOM. Tech-lead đã đo: Canvas 2D thêm khoảng 5–8 KB, PixiJS 176 KB, Phaser 3 308 KB. Chưa ai đo được trên iPhone.
-- **Kế hoạch đợt 03 ([batches/03-walk.md](batches/03-walk.md)): đi được trong khu phố, chờ chủ game duyệt.** Chưa có dòng code nào cho bản mới.
+- **Đợt 03 ([batches/03-walk.md](batches/03-walk.md)): đi được trong khu phố. Chủ game đã duyệt kế hoạch và công nghệ ngày 22/12/2026, đang chạy.** dev làm bước 0 (fixture save v3, kiểu dữ liệu thế giới, bản đồ phố), writer viết bong bóng thoại Anh và Hàn; sau bước 0 thì art, ui-ux và dev chạy song song.
 - Việc director còn nợ: sửa các dòng của `ticketing.md` còn nói về ô lịch tuần và sức (danh sách ở mục "Chuẩn bị săn vé trong thế giới" của `gdd.md`); dòng brief ghi fansign là chương sau; đề xuất sửa ngưỡng chất lượng (mục 10 của `gdd.md`) cần chủ game duyệt ở đợt 04.
 - Kế hoạch đợt 02 cũ ([batches/02-korean-pixel.md](batches/02-korean-pixel.md)) đã dừng, chưa agent nào chạy. Tiếng Hàn và hình pixel sẽ vào kế hoạch mới sau khi thiết kế được duyệt.
 - Bài học: mọi lựa chọn về thể loại và hình phải kèm ảnh minh họa cho chủ game, không chỉ mô tả bằng chữ.
@@ -42,6 +42,7 @@ Repo này chỉ chứa game đu idol. Tài liệu được viết ở giai đo�
 | 22/12 | Hình là pixel toàn bộ (thay "chibi pastel"); người chơi là fan nữ đu K-pop lâu năm; làm tiếng Hàn và hình ngay ở đợt 02 | Chủ game chốt sau khi mở bản ô xám |
 | 22/12 | Thể loại: thế giới pixel nhìn từ trên xuống, nhân vật đi lại, clear từng stage theo mốc đời fan; trượt thử thách là lỡ thật; app vé, chat, timeline đã làm thành điện thoại của nhân vật | Chủ game chốt sau khi thấy bản ô xám không phải game mình muốn |
 | 22/12 | Duyệt thiết kế mới: 8 stage theo mốc đời fan; phong cách pastel ấm; một khu phố liền nhau; fansign năm đầu ở Hàn, có sảnh fansign | Chủ game chọn sau khi xem ảnh ý tưởng |
+| 22/12 | Duyệt công nghệ mới và kế hoạch đợt 03; chữ: font pixel Galmuri11 cho tiêu đề, HUD và bong bóng ngắn, font của máy cho thoại dài và app trong điện thoại | Chủ game chọn |
 | 22/12 | Cái nhìn tích cực, cảm động và hài xen kẽ | Mục tiêu của chủ game |
 | 22/12 | Cả đời fan nhiều năm, phát hành theo chương; bản đầu là năm đầu tiên | Chủ game muốn đủ một đời fan mà vẫn sớm có bản chơi được |
 | 22/12 | Điện thoại dọc trước, PC cũng chạy | Chơi lúc rảnh, mở bằng link |

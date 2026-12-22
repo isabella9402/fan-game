@@ -2,7 +2,7 @@
 
 **Mục tiêu:** cô fan đi lại được trong khu phố pixel pastel trên iPhone, có người qua lại và nói được vài câu bằng tiếng Anh hoặc tiếng Hàn; chưa có nhiệm vụ · **Phục vụ:** xác nhận hướng game mới bằng thứ chơi được (không chỉ ảnh); rủi ro S1 (độ mượt) và S2 (chạm để đi) của `tech.md`; ngưỡng 5, 6, 14
 
-**Trạng thái:** chờ chủ game duyệt.
+**Trạng thái:** chủ game duyệt ngày 22/12/2026; font: pixel cho tiêu đề và bong bóng ngắn, font của máy cho thoại dài. Đang chạy.
 
 **Vì sao làm bước nhỏ này trước cả stage:** lần trước director dựng trọn một bản rồi mới biết sai thể loại. Lần này chủ game được cầm thử sau bước đầu tiên, trước khi dựng nhiệm vụ và thử thách.
 
