@@ -1,9 +1,9 @@
-// Screenshots of walk.html at four sizes and their real pixel ratios, with checks: no resampled
+// Screenshots of walk.html at five sizes and their real pixel ratios, with checks: no resampled
 // canvas, no horizontal scroll, every bubble line fits. Usage: npm run build, then node scripts/shots-walk.mjs
 import { mkdir, readFile, rm } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
-import { goTo, openWalk, serve, SIZES, state, talkTo } from './walk-lib.mjs';
+import { assertTiles, covered, goTo, openTile, openWalk, serve, SIZES, state, talkTo, tilesAcross } from './walk-lib.mjs';
 
 const out = fileURLToPath(new URL('../shots/walk/', import.meta.url));
 const bubbles = JSON.parse(await readFile(new URL('../content/walk/bubbles.json', import.meta.url), 'utf8'));
@@ -39,6 +39,12 @@ function measure() {
     if (el.tagName === 'BUTTON' && (r.width < 44 || r.height < 44)) bad.push(`tap target ${r.width}x${r.height}: ${name}`);
     if (parseFloat(getComputedStyle(el).fontSize) < 13) bad.push(`text under 13px: ${name}`);
   }
+  // Each language in its own font, the switch button included.
+  for (const el of document.querySelectorAll('.tag, .title h1, .hint, button, .bubble:not([hidden])')) {
+    const want = el.matches(':lang(ko)') ? 'WalkKo' : 'WalkText';
+    if (!getComputedStyle(el).fontFamily.replace(/"/g, '').startsWith(want)) bad.push(`font of ${el.textContent.slice(0, 24)} is not ${want}`);
+  }
+  if (![...document.fonts].every((f) => f.family.replace(/"/g, '') !== 'WalkKo' || f.status !== 'error')) bad.push('Korean font failed');
   return bad;
 }
 
@@ -62,18 +68,25 @@ function measureLines(lines) {
 async function run(size) {
   const tag = `${size.width}x${size.height}`;
   const errors = [];
-  const shot = async (page, name) => {
+  const shot = async (page, name, standing = true) => {
+    if (standing) (await covered(page)).forEach((c) => problems.push(`${tag} ${name}: ${c} covers the player`));
     (await page.evaluate(measure)).forEach((b) => problems.push(`${tag} ${name}: ${b}`));
     await page.screenshot({ path: `${out}${tag}-${name}.png` });
     count++;
   };
   let page = await openWalk(browser, size, errors, 'test=1&fps=1');
   const s = await state(page);
-  console.log(`${tag}@${size.dpr}: zoom ${s.zoom}, ${((size.width < 600 ? size.width : 390) * size.dpr / s.zoom / 16).toFixed(1)} tiles across, art ${JSON.stringify(s.art)}`);
+  const tiles = await tilesAcross(page);
+  console.log(`${tag}@${size.dpr}: zoom ${s.zoom}, ${tiles.toFixed(1)} tiles across, art ${JSON.stringify(s.art)}`);
+  assertTiles(tiles, tag);
   await shot(page, 'start');
+  const to = await openTile(page, 4);
+  await page.evaluate((t) => window.__walk.go(...t), to.tile);
+  await page.waitForTimeout(120);
+  await shot(page, 'marker', false);
   await page.evaluate(() => window.__walk.go(...window.__walk.spot('cafe-door')));
-  await page.waitForTimeout(600);
-  await shot(page, 'mid-walk');
+  await page.waitForTimeout(900);
+  await shot(page, 'mid-walk', false);
   await goTo(page, 'queue-2');
   await page.waitForTimeout(400);
   await shot(page, 'cafe-queue');
@@ -85,8 +98,17 @@ async function run(size) {
   await shot(page, 'bubble-ko');
   (await page.evaluate(measureLines, bubbles)).forEach((b) => problems.push(`${tag} line ${b}`));
   await page.context().close();
-  page = await openWalk(browser, size, errors, 'test=1&view=160');
-  await shot(page, 'view-160');
+  // The Korean HUD with its hint still up, and a Korean bubble over it.
+  page = await openWalk(browser, size, errors);
+  await page.getByRole('button', { name: '한국어' }).click();
+  await page.evaluate(() => document.fonts.ready);
+  await shot(page, 'ko-hud');
+  await talkTo(page, 'leti');
+  await shot(page, 'ko-bubble');
+  await page.context().close();
+  // The first build's view, to compare.
+  page = await openWalk(browser, size, errors, 'test=1&view=128');
+  await shot(page, 'view-128');
   await page.context().close();
   errors.forEach((e) => problems.push(`${tag}: ${e}`));
 }

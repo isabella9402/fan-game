@@ -27,9 +27,28 @@ function cover(length: number, zoom: number, dpr: number): number {
   return Math.ceil(length / step - 1e-6) * step;
 }
 
+/** The default view: 14 tiles across. */
+export const VIEW_ART_PX = 224;
+/** How far a whole-number zoom may stray from the asked view: 11 to 17 tiles when 14 are asked. */
+const NARROWEST = 11 / 14;
+const WIDEST = 17 / 14;
+
+/**
+ * Device pixels per art pixel: the whole number whose visible width is nearest to `view`, within
+ * the bounds. A screen too small for any whole number to fall inside them takes the nearest.
+ */
+export function zoomFor(across: number, view: number): number {
+  const off = (zoom: number) => {
+    const seen = across / zoom;
+    const outside = seen < view * NARROWEST - 1e-6 || seen > view * WIDEST + 1e-6;
+    return Math.abs(seen - view) + (outside ? across : 0);
+  };
+  const low = Math.max(1, Math.floor(across / view));
+  return off(low + 1) < off(low) ? low + 1 : low;
+}
+
 export function fitScreen(frameW: number, frameH: number, dpr: number, viewArtPx: number, insets: Insets): Screen {
-  // Floor: at least viewArtPx art pixels stay visible across.
-  const zoom = Math.max(1, Math.floor((frameW * dpr) / viewArtPx + 1e-6));
+  const zoom = zoomFor(frameW * dpr, viewArtPx);
   return {
     dpr,
     zoom,
@@ -47,11 +66,16 @@ function axis(focus: number, map: number, size: number, start: number, end: numb
   return Math.round(Math.min(map - size, Math.max(0, focus - (start + end) / 2)));
 }
 
-/** Where the canvas starts on the map (device pixels) to keep `focus` (art pixels) clear. */
-export function cameraFor(screen: Screen, focus: [number, number], map: [number, number]): [number, number] {
+/**
+ * Where the canvas starts on the map (device pixels) to keep `focus` (art pixels) clear. Near the
+ * bottom edge the view goes on below the map, by no more than the buttons cover, so that `soles`
+ * (art pixels) never slips under them.
+ */
+export function cameraFor(screen: Screen, focus: [number, number], map: [number, number], soles: number): [number, number] {
   const { zoom, width, height, insetTop, insetBottom } = screen;
-  return [
-    axis(Math.round(focus[0] * zoom), map[0] * zoom, width, 0, width),
-    axis(Math.round(focus[1] * zoom), map[1] * zoom, height, insetTop, height - insetBottom),
-  ];
+  const x = axis(Math.round(focus[0] * zoom), map[0] * zoom, width, 0, width);
+  const y = axis(Math.round(focus[1] * zoom), map[1] * zoom, height, insetTop, height - insetBottom);
+  const need = Math.round(soles * zoom) - (height - insetBottom);
+  const lowest = map[1] * zoom - height + insetBottom;
+  return [x, map[1] * zoom > height ? Math.max(y, Math.min(need, lowest)) : y];
 }

@@ -8,12 +8,15 @@ import { gzipSync } from 'node:zlib';
 
 export const PORT = 5182;
 export const BASE = `http://127.0.0.1:${PORT}/`;
+/** From one end of the map to the other on foot. */
+const LONG_WALK = 90_000;
 
 export const SIZES = [
   { width: 320, height: 568, dpr: 2 },
   { width: 390, height: 844, dpr: 3 },
   { width: 430, height: 932, dpr: 3 },
   { width: 1280, height: 800, dpr: 1 },
+  { width: 375, height: 667, dpr: 2 },
 ];
 
 /** Text is compressed as GitHub Pages does, so byte counts match the real site. */
@@ -69,12 +72,55 @@ export const state = (page) => page.evaluate(() => window.__walk.state());
 
 export const ready = (page) => page.waitForFunction(() => window.__walk?.state().running && window.__walk.state().frames > 5);
 
-export const artReady = (page) => page.waitForFunction(() => Object.values(window.__walk.state().art).every(Boolean));
+// Settled, not shown: a picture drawn for another map is left out for good.
+export const artReady = (page) => page.waitForFunction(() => window.__walk.state().artPending === 0);
+
+/** Tiles of the map that the frame shows across. */
+export const tilesAcross = (page) =>
+  page.evaluate(() => (document.querySelector('.frame').getBoundingClientRect().width * devicePixelRatio) / window.__walk.state().zoom / 16);
+
+export function assertTiles(tiles, where) {
+  if (tiles < 11 || tiles > 17) throw new Error(`${where}: ${tiles.toFixed(1)} tiles across, wanted 11 to 17`);
+}
+
+/** HUD pieces lying over the player's body, by name. */
+export const covered = (page) =>
+  page.evaluate(() => {
+    const { tile, zoom, dpr } = window.__walk.state();
+    const at = window.__walk.tilePoint(...tile);
+    const px = zoom / dpr;
+    const body = { left: at.x - 9 * px, right: at.x + 9 * px, top: at.y - 26 * px, bottom: at.y + 5 * px };
+    return [...document.querySelectorAll('.title, .hint:not(.gone), .bottom button')]
+      .filter((el) => {
+        const r = el.getBoundingClientRect();
+        return r.left < body.right && r.right > body.left && r.top < body.bottom && r.bottom > body.top;
+      })
+      .map((el) => el.className || el.textContent);
+  });
+
+/** A free tile on screen, clear of the HUD and of people, a few steps from the player. */
+export const openTile = (page, least = 2) =>
+  page.evaluate((min) => {
+    const { tile: [x, y] } = window.__walk.state();
+    const frame = document.querySelector('.frame').getBoundingClientRect();
+    const top = document.querySelector('.top').getBoundingClientRect().bottom;
+    const bottom = document.querySelector('.bottom').getBoundingClientRect().top;
+    const people = window.__walk.cast().map((id) => window.__walk.personPoint(id));
+    for (let r = min; r < min + 6; r++)
+      for (let dy = -r; dy <= r; dy++)
+        for (const dx of [r - Math.abs(dy), Math.abs(dy) - r]) {
+          if (!window.__walk.freeTile(x + dx, y + dy)) continue;
+          const p = window.__walk.tilePoint(x + dx, y + dy);
+          const inside = p.x > frame.left + 20 && p.x < frame.right - 20 && p.y > top + 20 && p.y < bottom - 20;
+          if (inside && people.every((q) => Math.hypot(q.x - p.x, q.y - p.y) > 60)) return { tile: [x + dx, y + dy], ...p };
+        }
+    throw new Error(`no open tile near ${x},${y}`);
+  }, least);
 
 /** Walks to a tile (or the nearest the player can stop on) and waits until she stands. */
 export async function goTile(page, x, y) {
   await page.evaluate((to) => window.__walk.go(...to), [x, y]);
-  await page.waitForFunction(() => !window.__walk.state().moving);
+  await page.waitForFunction(() => !window.__walk.state().moving, undefined, { timeout: LONG_WALK });
 }
 
 /** Walks to a named spot and waits until she stands there. */
@@ -87,13 +133,13 @@ export async function goTo(page, spot) {
       return !moving && Math.abs(tile[0] - to[0]) + Math.abs(tile[1] - to[1]) <= 1;
     },
     spot,
-    { timeout: 30_000 },
+    { timeout: LONG_WALK },
   );
 }
 
 /** Walks up to someone and waits for what they say. */
 export async function talkTo(page, id) {
   await page.evaluate((who) => window.__walk.talk(who), id);
-  await page.waitForFunction((who) => window.__walk.state().bubble?.who === who, id, { timeout: 30_000 });
+  await page.waitForFunction((who) => window.__walk.state().bubble?.who === who, id, { timeout: LONG_WALK });
   await page.locator('.bubble:not([hidden])').waitFor();
 }

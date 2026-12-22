@@ -8,14 +8,28 @@ export interface Art {
   ground: HTMLImageElement | null;
   over: HTMLImageElement | null;
   people: HTMLImageElement | null;
+  /** Pictures still on their way. */
+  pending: number;
 }
 
-/** Flat shapes at once; each picture takes their place in `art` when it arrives. */
-export function loadArt(areaId: string): Art {
-  const art: Art = { ground: null, over: null, people: null };
-  void loadImage(`area/${areaId}.png`).then((image) => (art.ground = image));
-  void loadImage(`area/${areaId}.over.png`).then((image) => (art.over = image));
-  void loadImage('chars/street.png').then((image) => (art.people = image));
+/** The sheet holds three facings of three steps for every sprite. */
+const SHEET_COLUMNS = 9;
+
+/**
+ * Flat shapes at once; each picture takes their place in `art` when it arrives. A picture of
+ * another size was drawn for another map or cast: the flat shapes stay until the art catches up.
+ */
+export function loadArt(area: AreaData): Art {
+  const art: Art = { ground: null, over: null, people: null, pending: 3 };
+  const map = [area.rows[0]!.length * TILE, area.rows.length * TILE] as const;
+  const load = (key: 'ground' | 'over' | 'people', path: string, [w, h]: readonly [number, number]) =>
+    void loadImage(path).then((image) => {
+      art.pending--;
+      if (image && image.width === w && image.height === h) art[key] = image;
+    });
+  load('ground', `area/${area.id}.png`, map);
+  load('over', `area/${area.id}.over.png`, map);
+  load('people', 'chars/street.png', [SHEET_COLUMNS * SPRITE.w, SPRITES.length * SPRITE.h]);
   return art;
 }
 
@@ -72,7 +86,8 @@ export function draw(ctx: CanvasRenderingContext2D, screen: Screen, art: Art, sc
 
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.imageSmoothingEnabled = false;
-  ctx.fillStyle = '#8f9fd6';
+  // A colour no tile has, so that a look past the map shows.
+  ctx.fillStyle = '#2b2743';
   ctx.fillRect(0, 0, width, height);
 
   // Only the part of a picture that is on screen, on whole art pixels.
@@ -85,17 +100,33 @@ export function draw(ctx: CanvasRenderingContext2D, screen: Screen, art: Art, sc
   };
 
   if (art.ground) layer(art.ground);
-  else
-    area.rows.forEach((row, ty) => {
-      for (let tx = 0; tx < row.length; tx++) box(tx * TILE, ty * TILE, TILE, TILE, TILE_COLORS[area.legend[row[tx]!]!] ?? '#888');
-    });
+  else {
+    // Only the tiles on screen: the map is many screens large.
+    const span = TILE * zoom;
+    const cols = area.rows[0]!.length;
+    for (let ty = Math.max(0, Math.floor(camY / span)); ty < Math.min(area.rows.length, Math.ceil((camY + height) / span)); ty++)
+      for (let tx = Math.max(0, Math.floor(camX / span)); tx < Math.min(cols, Math.ceil((camX + width) / span)); tx++)
+        box(tx * TILE, ty * TILE, TILE, TILE, TILE_COLORS[area.legend[area.rows[ty]![tx]!]!] ?? '#888');
+  }
+
+  // Below the map, where the buttons are, its last row of tiles goes on.
+  const rows = area.rows.length;
+  for (let ty = rows; toY(ty * TILE) < height; ty++) {
+    if (art.ground) {
+      const sx = Math.max(0, Math.floor(camX / zoom));
+      const sw = Math.min(art.ground.width - sx, Math.ceil(width / zoom) + 1);
+      ctx.drawImage(art.ground, sx, (rows - 1) * TILE, sw, TILE, size(sx) - camX, toY(ty * TILE), size(sw), size(TILE));
+    } else
+      for (let tx = 0; tx < area.rows[0]!.length; tx++)
+        box(tx * TILE, ty * TILE, TILE, TILE, TILE_COLORS[area.legend[area.rows[rows - 1]![tx]!]!] ?? '#888');
+  }
 
   if (scene.marker) {
     const [mx, my] = scene.marker;
     ctx.strokeStyle = OUTLINE;
     ctx.lineWidth = size(3);
     ctx.beginPath();
-    ctx.ellipse(toX(mx), toY(my), size(9), size(5), 0, 0, Math.PI * 2);
+    ctx.ellipse(toX(mx), toY(my), size(11), size(6), 0, 0, Math.PI * 2);
     ctx.stroke();
     ctx.strokeStyle = '#ffd166';
     ctx.lineWidth = size(1.5);
@@ -108,6 +139,8 @@ export function draw(ctx: CanvasRenderingContext2D, screen: Screen, art: Art, sc
       const [w, h] = prop.solid ?? [1, 1];
       // Fronts are tall boxes; decoration without a footprint is left out of the grey version.
       if (!prop.solid) continue;
+      if (toX((prop.at[0] + w) * TILE) < 0 || toX(prop.at[0] * TILE) > width) continue;
+      if (toY((prop.at[1] + h) * TILE) < 0 || toY(prop.at[1] * TILE) > height) continue;
       const bottom = (prop.at[1] + h) * TILE;
       things.push([
         bottom - 1,

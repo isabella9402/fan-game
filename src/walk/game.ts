@@ -28,7 +28,7 @@ export interface Parts {
 
 export interface Options {
   lang: Lang;
-  /** Art pixels that stay visible across, at least. */
+  /** Art pixels to show across, as near as a whole zoom allows. */
   view: number;
   /** People besides the player; undefined: the cast's own count. */
   crowd: number | undefined;
@@ -46,7 +46,7 @@ export function startWalk(parts: Parts, options: Options) {
 
   let world: World = fresh();
   let lang = options.lang;
-  const art: Art = loadArt(STREET.id);
+  const art: Art = loadArt(STREET);
   let screen: Screen | null = null;
   let camera: [number, number] = [0, 0];
   let marker: Tile | null = null;
@@ -112,7 +112,7 @@ export function startWalk(parts: Parts, options: Options) {
       return { sprite: walker.sprite, x, y, ...frame(walker) };
     });
     const [px, py] = drawn.get(world.player.id)!;
-    camera = cameraFor(screen, [px, py - 16], mapSize);
+    camera = cameraFor(screen, [px, py - 16], mapSize, py + 8);
     const followed = world.target ? drawn.get(world.target) : undefined;
     draw(ctx, screen, art, {
       area: STREET,
@@ -307,6 +307,9 @@ export function startWalk(parts: Parts, options: Options) {
   for (const el of [stage, top, bottom]) observer.observe(el);
 
   setRunning();
+  // A bubble sized before its font arrived is sized again.
+  const resize = () => (said = '');
+  document.fonts.addEventListener('loadingdone', resize);
 
   if (options.test) {
     const client = (x: number, y: number) => {
@@ -333,12 +336,17 @@ export function startWalk(parts: Parts, options: Options) {
           dpr: screen?.dpr,
           ms: world.ms,
           people: world.people.length,
+          map: [grid.width, grid.height],
+          artPending: art.pending,
           tile: world.player.tile,
           moving: !!world.player.next || world.player.path.length > 0,
           bubble: world.bubble && { who: world.bubble.who, line: world.bubble.line, side: world.bubble.side },
           art: { ground: !!art.ground, over: !!art.over, people: !!art.people },
         }),
         spot: (name: string) => STREET.spots[name],
+        spots: () => STREET.spots,
+        cast: () => world.people.map((w) => w.id),
+        freeTile: (x: number, y: number) => free(world, x, y),
         tileOf: (id: string) => world.people.find((w) => w.id === id)?.tile,
         /** Where on the page to tap for a person's body, or for a tile. */
         personPoint: (id: string) => {
@@ -367,6 +375,7 @@ export function startWalk(parts: Parts, options: Options) {
       disposed = true;
       setRunning();
       observer.disconnect();
+      document.fonts.removeEventListener('loadingdone', resize);
       canvas.removeEventListener('pointerdown', pointer);
       window.removeEventListener('keydown', keydown);
       window.removeEventListener('keyup', keyup);

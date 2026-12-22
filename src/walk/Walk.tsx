@@ -1,5 +1,6 @@
 // The walk test page: a canvas with the street and a thin HUD over it.
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
+import { VIEW_ART_PX } from '../render/camera';
 import { startWalk } from './game';
 import { loadLang, saveLang, UI } from './strings';
 
@@ -35,7 +36,7 @@ export function Walk() {
         bubble: bubble.current!,
         fps: fps.current,
       },
-      { lang: loadLang(), view: number('view') ?? 128, crowd: number('crowd'), test: query.get('test') === '1' },
+      { lang: loadLang(), view: number('view') ?? VIEW_ART_PX, crowd: number('crowd'), test: query.get('test') === '1' },
     );
     return () => walk.current?.dispose();
   }, []);

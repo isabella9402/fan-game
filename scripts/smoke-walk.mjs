@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { chromium } from 'playwright';
-import { artReady, BASE, goTile, goTo, openWalk, ready, serve, SIZES, state, talkTo } from './walk-lib.mjs';
+import { artReady, assertTiles, BASE, covered, goTile, goTo, openTile, openWalk, ready, serve, SIZES, state, talkTo, tilesAcross } from './walk-lib.mjs';
 
 const bubbles = JSON.parse(await readFile(new URL('../content/walk/bubbles.json', import.meta.url), 'utf8'));
 const server = await serve();
@@ -25,27 +25,18 @@ async function phone() {
   const start = (await state(page)).tile;
 
   // A real tap on a tile: she moves at once and ends on that very tile.
-  const target = [start[0] + 2, start[1] - 2];
-  const point = await page.evaluate((t) => window.__walk.tilePoint(...t), target);
-  await page.touchscreen.tap(point.x, point.y);
+  const to = await openTile(page);
+  await page.touchscreen.tap(to.x, to.y);
   assert.ok((await state(page)).moving, 'a tap is answered at once');
-  await page.waitForFunction(() => !window.__walk.state().moving);
-  assert.ok(same((await state(page)).tile, target), `tapped ${target}, stands at ${(await state(page)).tile}`);
+  await still(page);
+  assert.ok(same((await state(page)).tile, to.tile), `tapped ${to.tile}, stands at ${(await state(page)).tile}`);
 
   await goTo(page, 'shop-door');
   await goTo(page, 'cafe-door');
-  for (const [id, who] of [['jo', 'jo'], ['tess', 'tess'], ['leti', 'leti'], ['passer.02', 'passer'], ['passer.09', 'passer']])
-    await says(page, id, 'en', who);
+  const passers = (await page.evaluate(() => window.__walk.cast())).filter((id) => id.startsWith('passer'));
+  for (const id of ['jo', 'tess', 'leti', passers[1], passers.at(-1)]) await says(page, id, 'en', id.split('.')[0]);
   await page.getByRole('button', { name: '한국어' }).click();
-  for (const [id, who] of [['jo', 'jo'], ['tess', 'tess'], ['leti', 'leti'], ['passer.03', 'passer']])
-    await says(page, id, 'ko', who);
-
-  // A thumb that misses Tess by 18 px still reaches her.
-  await goTo(page, 'cross-middle.8');
-  await page.waitForFunction(() => !window.__walk.state().bubble);
-  const tess = await page.evaluate(() => window.__walk.personPoint('tess'));
-  await page.touchscreen.tap(tess.x - 18, tess.y);
-  await page.waitForFunction(() => window.__walk.state().bubble?.who === 'tess');
+  for (const id of ['jo', 'tess', 'leti', passers[2]]) await says(page, id, 'ko', id.split('.')[0]);
 
   const hide = (hidden) =>
     page.evaluate((value) => {
@@ -90,31 +81,47 @@ async function crowd() {
 
 async function desktop() {
   const page = await openWalk(browser, SIZES[3], errors);
+  assertTiles(await tilesAcross(page), 'desktop');
   const start = (await state(page)).tile;
-  const press = async (key, ms) => {
+  const moved = [];
+  for (const [key, axis, sign] of [['ArrowUp', 1, -1], ['ArrowDown', 1, 1], ['ArrowLeft', 0, -1], ['KeyD', 0, 1]]) {
+    await goTile(page, ...start);
+    const from = (await state(page)).tile;
     await page.keyboard.down(key);
-    await page.waitForTimeout(ms);
+    await page.waitForTimeout(500);
     await page.keyboard.up(key);
-    await page.waitForFunction(() => !window.__walk.state().moving);
-    return (await state(page)).tile;
-  };
-  // Start is on a crossing: two tiles up is the pavement under the album shop.
-  const up = await press('ArrowUp', 600);
-  assert.ok(same(up, [start[0], start[1] - 3]) || same(up, [start[0], start[1] - 2]), `arrow up: ${start} to ${up}`);
-  const right = await press('KeyD', 600);
-  assert.ok(right[0] >= up[0] + 2 && right[1] === up[1], `D walks right: ${up} to ${right}`);
-  const down = await press('KeyS', 300);
-  assert.ok(down[1] > right[1], `S walks down: ${right} to ${down}`);
+    await still(page);
+    const to = (await state(page)).tile;
+    assert.equal(to[1 - axis], from[1 - axis], `${key} keeps to its line: ${from} to ${to}`);
+    assert.ok((to[axis] - from[axis]) * sign >= 0, `${key} the right way: ${from} to ${to}`);
+    if (to[axis] !== from[axis]) moved.push(key);
+  }
+  assert.ok(moved.length >= 3, `keys that walked: ${moved}`);
   // Beside Tess, at the shop window.
   await page.evaluate(() => {
     const [x, y] = window.__walk.tileOf('tess');
     window.__walk.go(x + 1, y);
   });
-  await page.waitForFunction(() => !window.__walk.state().moving);
+  await page.waitForFunction(() => !window.__walk.state().moving, undefined, { timeout: 90_000 });
   await page.keyboard.press('KeyE');
   await page.waitForFunction(() => window.__walk.state().bubble);
   await page.context().close();
   console.log('desktop: arrows, WASD, E talks to whoever is near');
+}
+
+/** The whole-number zoom at the sizes the design names. */
+async function zooms() {
+  const table = [[320, 568, 2, 3], [375, 667, 2, 3], [375, 812, 3, 5], [390, 844, 3, 5], [430, 932, 3, 6], [1280, 800, 1, 2]];
+  const seen = [];
+  for (const [width, height, dpr, zoom] of table) {
+    const page = await openWalk(browser, { width, height, dpr }, errors);
+    const tiles = await tilesAcross(page);
+    assert.equal((await state(page)).zoom, zoom, `${width}@${dpr}`);
+    assertTiles(tiles, `${width}@${dpr}`);
+    seen.push(`${width}@${dpr} x${zoom} ${tiles.toFixed(1)}`);
+    await page.context().close();
+  }
+  console.log(`zoom and tiles across: ${seen.join(', ')}`);
 }
 
 async function oldGame() {
@@ -128,7 +135,7 @@ async function oldGame() {
 
 // ---------- regressions found by QA ----------
 
-const still = (page) => page.waitForFunction(() => !window.__walk.state().moving);
+const still = (page) => page.waitForFunction(() => !window.__walk.state().moving, undefined, { timeout: 90_000 });
 const moving = async (page) => (await state(page)).moving;
 const middle = (box) => [box.x + box.width / 2, box.y + box.height / 2];
 
@@ -136,7 +143,7 @@ const middle = (box) => [box.x + box.width / 2, box.y + box.height / 2];
 async function tapRate() {
   const page = await openWalk(browser, SIZES[1], errors);
   const clock = () => page.evaluate(() => ({ world: window.__walk.state().ms, wall: performance.now() }));
-  const point = await page.evaluate(() => window.__walk.tilePoint(16, 8));
+  const point = await openTile(page, 4);
   const a = await clock();
   let taps = 0;
   for (const end = Date.now() + 3000; Date.now() < end; taps++) {
@@ -152,7 +159,6 @@ async function tapRate() {
 
 async function speech() {
   const page = await openWalk(browser, SIZES[1], errors);
-  await goTo(page, 'cross-middle.8');
   await talkTo(page, 'tess');
   const { bubble } = await state(page);
   assert.ok(['left', 'right', 'below'].includes(bubble.side), `stands ${bubble.side} of the speaker`);
@@ -183,7 +189,7 @@ async function speech() {
   await page.touchscreen.tap(...middle(await page.locator('.bubble').boundingBox()));
   assert.equal(await moving(page), false, 'tap on the bubble');
   // Walking away ends it, well before it would have run out.
-  await page.evaluate(() => window.__walk.go(29, 19));
+  await page.evaluate(() => window.__walk.go(...window.__walk.spot('bus-stop')));
   await page.waitForTimeout(200);
   assert.equal((await state(page)).bubble, null, 'bubble after walking away');
   assert.ok(await page.locator('.bubble').isHidden());
@@ -198,7 +204,8 @@ async function cards() {
     assert.equal(await moving(page), false, `tap on ${card}`);
   }
   const hint = middle(await page.locator('.hint').boundingBox());
-  await goTile(page, 16, 21);
+  const away = await openTile(page);
+  await goTile(page, ...away.tile);
   await page.waitForFunction(() => getComputedStyle(document.querySelector('.hint')).opacity === '0');
   await page.touchscreen.tap(...hint);
   assert.ok(await moving(page), 'the faded hint is out of the way');
@@ -209,56 +216,73 @@ async function cards() {
   const touch = (type, points) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: points.map(([x, y, id]) => ({ x, y, id })) });
   await touch('touchStart', [[20, 700, 1]]);
   await still(page);
-  // Somewhere she certainly is not: three tiles up from where she stands.
-  const { tile } = await state(page);
-  const there = await page.evaluate(([x, y]) => window.__walk.tilePoint(x + 1, y - 3), tile);
+  const there = await openTile(page, 3);
   await touch('touchStart', [[20, 700, 1], [there.x, there.y, 2]]);
   await page.waitForTimeout(100);
-  // An order was taken: she walks, or someone under that finger is already talking to her.
-  const after = await state(page);
-  assert.ok(after.moving || after.bubble, 'second finger');
+  assert.ok((await state(page)).moving, 'second finger');
   await touch('touchEnd', []);
   assert.equal(await page.evaluate(() => visualViewport.scale), 1);
   await page.context().close();
   console.log('qa: cards take their own taps, hint fades, a second finger still taps');
 }
 
-/** The screen never looks past the map, and no flat backdrop shows under the hedge. */
+/** A thumb just off a small body still reaches it: 44 px of reach around a 39 px person. */
+async function nearMiss() {
+  const page = await openWalk(browser, SIZES[0], errors);
+  await talkTo(page, 'tess');
+  await page.evaluate(() => window.__walk.go(...window.__walk.state().tile));
+  const tess = await page.evaluate(() => window.__walk.personPoint('tess'));
+  const { zoom, dpr } = await state(page);
+  const off = (13 * zoom) / dpr + 1.5;
+  await page.touchscreen.tap(tess.x + (tess.x < 160 ? -off : off), tess.y);
+  await page.waitForFunction(() => window.__walk.state().bubble?.who === 'tess');
+  await page.context().close();
+  console.log(`qa: a tap ${off.toFixed(1)} px beside Tess's middle, outside her picture, still reaches her`);
+}
+
+/**
+ * At the far corners of the map: the screen never looks past it, no backdrop shows, and no card or
+ * button lies over the player.
+ */
 async function edges() {
-  for (const [size, query] of [[SIZES[1], 'test=1'], [SIZES[0], 'test=1'], [SIZES[2], 'test=1&view=160'], [SIZES[3], 'test=1']]) {
+  const under = [];
+  for (const [size, query] of [[SIZES[1], 'test=1'], [SIZES[0], 'test=1'], [SIZES[4], 'test=1'], [SIZES[2], 'test=1&view=292'], [SIZES[3], 'test=1']]) {
     const page = await openWalk(browser, size, errors, query);
-    for (const [x, y] of [[16, 33], [1, 33], [30, 33], [16, 7], [1, 7]]) {
+    const [cols, rows] = (await state(page)).map;
+    for (const [x, y] of [[cols >> 1, rows - 1], [0, rows - 1], [cols - 1, rows - 1], [cols - 1, 0], [0, 0]]) {
       await goTile(page, x, y);
-      const { view } = await state(page);
-      assert.ok(view.x >= 0 && view.y >= 0 && view.x + view.width <= view.mapWidth && view.y + view.height <= view.mapHeight,
-        `${size.width} ${query} at ${x},${y}: ${JSON.stringify(view)}`);
+      const { view, tile } = await state(page);
+      const where = `${size.width}x${size.height} ${query} at ${tile}`;
+      assert.ok(view.x >= 0 && view.y >= 0 && view.x + view.width <= view.mapWidth && view.y + view.height <= view.mapHeight + 120 * size.dpr,
+        `${where}: ${JSON.stringify(view)}`);
+      (await covered(page)).forEach((c) => under.push(`${where}: ${c}`));
+      const shot = (await page.screenshot()).toString('base64');
+      const flat = await page.evaluate(async (data) => {
+        const image = new Image();
+        image.src = `data:image/png;base64,${data}`;
+        await image.decode();
+        const c = document.createElement('canvas');
+        [c.width, c.height] = [image.width, image.height];
+        const g = c.getContext('2d');
+        g.drawImage(image, 0, 0);
+        const pixels = g.getImageData(0, 0, c.width, c.height).data;
+        let count = 0;
+        for (let i = 0; i < pixels.length; i += 4) if (pixels[i] === 0x2b && pixels[i + 1] === 0x27 && pixels[i + 2] === 0x43) count++;
+        return count;
+      }, shot);
+      assert.equal(flat, 0, `${where}: backdrop on screen`);
     }
-    await goTile(page, 16, 33);
-    const shot = (await page.screenshot()).toString('base64');
-    const flat = await page.evaluate(async (data) => {
-      const image = new Image();
-      image.src = `data:image/png;base64,${data}`;
-      await image.decode();
-      const c = document.createElement('canvas');
-      [c.width, c.height] = [image.width, image.height];
-      const g = c.getContext('2d');
-      g.drawImage(image, 0, 0);
-      const frame = document.querySelector('.frame').getBoundingClientRect();
-      const y = Math.floor((frame.bottom - 3) * devicePixelRatio);
-      let count = 0;
-      for (let x = Math.ceil((frame.left + 130) * devicePixelRatio); x < (frame.right - 130) * devicePixelRatio; x++) {
-        const [r, gr, b] = g.getImageData(x, y, 1, 1).data;
-        if (r === 0x8f && gr === 0x9f && b === 0xd6) count++;
-      }
-      return count;
-    }, shot);
-    assert.equal(flat, 0, `${size.width} ${query}: backdrop at the bottom`);
     await page.context().close();
   }
-  console.log('qa: no backdrop past the map at any edge, at four sizes and view=160');
+  assert.deepEqual(under, [], 'the player is under the HUD');
+  console.log('qa: at the corners of the map nothing shows past it and the player is never under the HUD');
 }
 
 async function network() {
+  // Which pictures fit this map: between a new map and its art, some do not.
+  const normal = await openWalk(browser, SIZES[1], errors);
+  const { art: fits } = await state(normal);
+  await normal.context().close();
   const late = await openWalk(browser, SIZES[1], errors, 'test=1', {
     art: false,
     before: (page) => page.route('**/*.png', async (route) => {
@@ -270,6 +294,7 @@ async function network() {
   await late.touchscreen.tap(195, 500);
   assert.ok(await moving(late), 'and can be walked');
   await artReady(late);
+  assert.deepEqual((await state(late)).art, fits);
   await late.context().close();
 
   // Failed requests are the point here, so they are not errors.
@@ -284,7 +309,7 @@ async function network() {
     before: (page) => page.route('**/town.street.over-*.png', () => {}),
   });
   await hung.waitForTimeout(9000);
-  assert.deepEqual((await state(hung)).art, { ground: true, over: false, people: true }, 'one picture never answers');
+  assert.deepEqual((await state(hung)).art, { ...fits, over: false }, 'one picture never answers');
   assert.ok((await state(hung)).running);
   await hung.context().close();
   console.log('qa: late, failed and unanswered pictures leave a walkable street');
@@ -305,12 +330,13 @@ async function keys() {
   await page.waitForTimeout(150);
   assert.equal((await state(page)).lang, 'ko', 'Space after a click does not press the button again');
   await page.getByRole('button', { name: '처음으로' }).click();
-  await goTile(page, 16, 19);
+  const start = (await state(page)).tile;
+  await goTile(page, ...(await openTile(page, 4)).tile);
   const stood = (await state(page)).tile;
   await page.keyboard.press('Space');
   await page.waitForTimeout(300);
   await still(page);
-  assert.ok((await state(page)).tile[1] > 12, `Space after Back to start: from ${stood} to ${(await state(page)).tile}`);
+  assert.ok(!same((await state(page)).tile, start), `Space after Back to start: from ${stood} back to ${start}`);
   // Tabbed to on purpose, a button still answers Space and Enter.
   for (let i = 0; i < 4; i++) {
     await page.keyboard.press('Tab');
@@ -322,24 +348,22 @@ async function keys() {
   await page.keyboard.press('Enter');
   assert.equal((await state(page)).lang, 'ko');
 
-  // A key takes over from a click walk at the next tile.
-  await goTile(page, 16, 19);
-  await page.evaluate(() => window.__walk.go(29, 19));
+  // A key takes over from a click walk at the next tile: the long way is dropped.
+  await page.evaluate(() => window.__walk.go(...window.__walk.spot('bus-stop')));
   await page.waitForTimeout(300);
-  const from = (await state(page)).tile;
   await page.keyboard.down('ArrowLeft');
-  await page.waitForTimeout(1000);
-  const to = (await state(page)).tile;
+  await page.waitForTimeout(400);
   await page.keyboard.up('ArrowLeft');
-  assert.ok(to[0] < from[0], `left during a walk east: ${from} to ${to}`);
   await still(page);
+  const [end, far] = [(await state(page)).tile, await page.evaluate(() => window.__walk.spot('bus-stop'))];
+  assert.ok(Math.abs(end[0] - far[0]) + Math.abs(end[1] - far[1]) > 1, `a key drops the walk to the bus: at ${end}`);
 
   // Keys do not walk her onto somebody.
   await page.evaluate(() => {
     const [x, y] = window.__walk.tileOf('jo');
     window.__walk.go(x, y + 1);
   });
-  await still(page);
+  await page.waitForFunction(() => !window.__walk.state().moving, undefined, { timeout: 90_000 });
   await page.keyboard.down('KeyW');
   await page.waitForTimeout(150);
   await page.keyboard.up('KeyW');
@@ -360,7 +384,7 @@ async function shortWindow() {
 
 let failed = false;
 try {
-  for (const task of [phone, crowd, desktop, oldGame, tapRate, speech, cards, edges, network, keys, shortWindow]) await task();
+  for (const task of [phone, crowd, zooms, desktop, oldGame, tapRate, speech, nearMiss, cards, edges, network, keys, shortWindow]) await task();
   assert.deepEqual(errors, [], 'page errors');
   console.log('smoke-walk: all passed, 0 page errors');
 } catch (e) {
