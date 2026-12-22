@@ -5,6 +5,7 @@
 Repo này chỉ chứa game đu idol. Tài liệu được viết ở giai đoạn 1 và 2 trong một repo khác rồi chuyển sang đây ngày 22/12/2026.
 
 ## Đang làm
+- **Đợt 02 (tiếng Hàn và hình pixel): kế hoạch ở [batches/02-korean-pixel.md](batches/02-korean-pixel.md), chờ chủ game duyệt.** Chủ game đã mở bản ô xám trên iPhone ngày 22/12/2026 và thấy thiếu tiếng Hàn, thiếu hình; chưa trả lời ba câu hỏi về luật chơi.
 - **Đợt 01 (bản thử ô xám) đã xong phần làm, chờ chủ game chơi.** Kết quả, số đo và lỗi đã biết ở cuối [batches/01-greybox.md](batches/01-greybox.md). Trò săn vé đã được làm lại thành mô phỏng ticketing thật theo [ticketing.md](ticketing.md).
 - Repo đã công khai và bật GitHub Pages (chủ game làm ngày 22/12/2026). Director đã bỏ tên model khỏi dòng cuối các commit của nhánh và đẩy nhánh lên `main` theo lựa chọn của chủ game. Workflow `release` chạy đạt cả build lẫn deploy. Director không mở được trang từ máy làm việc (mạng chặn), nên chưa ai xác nhận trang hiển thị đúng ngoài chủ game.
 
@@ -33,6 +34,7 @@ Repo này chỉ chứa game đu idol. Tài liệu được viết ở giai đo�
 | 22/12 | Chủ game tạo repo riêng tư `fan-game`; duyệt kế hoạch đợt 01; chơi bản thử qua Wi-Fi chung với máy Windows, repo vẫn riêng tư | Chủ game chọn |
 | 22/12 | Trò săn vé mô phỏng đủ quy trình ticketing thật (giờ server, hàng chờ, 이선좌, thanh toán, 취켓팅), làm ngay trong đợt 01; thông báo của app vé bằng tiếng Hàn kèm dòng dịch | Chủ game yêu cầu và chọn mức "đủ quy trình" |
 | 22/12 | Chuyển repo sang công khai và phát hành bản thử lên GitHub Pages để mở thẳng trên iPhone; `main` nhận code của nhánh làm việc | Chủ game chọn thay cho cách chạy trên Windows |
+| 22/12 | Hình là pixel toàn bộ (thay "chibi pastel"); người chơi là fan nữ đu K-pop lâu năm; làm tiếng Hàn và hình ngay ở đợt 02 | Chủ game chốt sau khi mở bản ô xám |
 | 22/12 | Cái nhìn tích cực, cảm động và hài xen kẽ | Mục tiêu của chủ game |
 | 22/12 | Cả đời fan nhiều năm, phát hành theo chương; bản đầu là năm đầu tiên | Chủ game muốn đủ một đời fan mà vẫn sớm có bản chơi được |
 | 22/12 | Điện thoại dọc trước, PC cũng chạy | Chơi lúc rảnh, mở bằng link |
