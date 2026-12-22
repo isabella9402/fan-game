@@ -4,6 +4,7 @@ import { collisionGrid } from '../world/grid';
 import { BUBBLES, CAST, createWorld, feet, frame, free, hit, STREET, tap, tick, TILE, type Dir, type Tap, type Tile, type World } from '../world';
 import { cameraFor, fitScreen, type Screen } from '../render/camera';
 import { draw, loadArt, type Actor, type Art } from '../render/renderer';
+import { fontPending } from './font';
 import { DESKTOP, SIDEWAYS } from './media';
 import type { Lang } from './strings';
 
@@ -137,12 +138,13 @@ export function startWalk(parts: Parts, options: Options) {
       const [bx, by] = toFrame(at[0], at[1] - 14);
       if (bx < 0 || bx > box.clientWidth || by < 0 || by > box.clientHeight) now = world.bubble = null;
     }
-    if (!now || !at) {
+    // Not shown in one font and then redrawn in another.
+    if (!now || !at || fontPending(lang)) {
       bubble.hidden = true;
       said = '';
       return;
     }
-    const key = `${now.line}.${lang}`;
+    const key = `${now.line}.${lang}.${document.documentElement.className}`;
     if (key !== said) {
       said = key;
       bubble.firstElementChild!.textContent = lines.get(now.line)?.[lang] ?? '';

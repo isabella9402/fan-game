@@ -226,18 +226,27 @@ async function cards() {
   console.log('qa: cards take their own taps, hint fades, a second finger still taps');
 }
 
-/** A thumb just off a small body still reaches it: 44 px of reach around a 39 px person. */
+/**
+ * Taps next to a small body: free floor beside her is a walk order (the floor wins, no talk), and a
+ * tap on her picture is still hers. The reach numbers are tested in tests/world-hit.test.ts.
+ */
 async function nearMiss() {
   const page = await openWalk(browser, SIZES[0], errors);
   await talkTo(page, 'tess');
   await page.evaluate(() => window.__walk.go(...window.__walk.state().tile));
+  await page.waitForFunction(() => !window.__walk.state().bubble);
   const tess = await page.evaluate(() => window.__walk.personPoint('tess'));
   const { zoom, dpr } = await state(page);
-  const off = (13 * zoom) / dpr + 1.5;
+  const off = (13 * zoom) / dpr + 1.5 + (16 * zoom) / dpr;
   await page.touchscreen.tap(tess.x + (tess.x < 160 ? -off : off), tess.y);
+  await page.waitForTimeout(400);
+  assert.equal((await state(page)).bubble, null, 'a tap on free floor beside Tess must not talk');
+  await still(page);
+  const again = await page.evaluate(() => window.__walk.personPoint('tess'));
+  await page.touchscreen.tap(again.x, again.y);
   await page.waitForFunction(() => window.__walk.state().bubble?.who === 'tess');
   await page.context().close();
-  console.log(`qa: a tap ${off.toFixed(1)} px beside Tess's middle, outside her picture, still reaches her`);
+  console.log(`qa: free floor ${off.toFixed(1)} px beside Tess is a walk order; a tap on her picture talks`);
 }
 
 /**
@@ -373,6 +382,83 @@ async function keys() {
   console.log('qa: keys work after clicks and during a click walk, Tab still presses buttons, nobody is walked onto');
 }
 
+/**
+ * Korean's font is fetched only when asked for, and with it late or missing nothing is drawn at the
+ * wrong scale: the HUD and buttons keep their boxes.
+ */
+async function koreanFont() {
+  const DONGLE = '**/*dongle*';
+  const boxes = (page) =>
+    page.evaluate(() =>
+      [...document.querySelectorAll('.title, .tag, .hint, button')].flatMap((el) => {
+        const r = el.getBoundingClientRect();
+        return [r.x, r.y, r.width, r.height];
+      }),
+    );
+  const near = (a, b, what) => a.forEach((v, i) => assert.ok(Math.abs(v - b[i]) <= 2, `${what}: ${a} against ${b}`));
+  const korean = (page) => page.getByRole('button', { name: '한국어' }).click();
+  const arrived = (page) => page.waitForFunction(() => document.documentElement.classList.contains('ko-font'));
+  /** A two-line bubble of our own: its height, and its line height over its font size. */
+  const twoLines = (page) =>
+    page.evaluate(() => {
+      const el = document.querySelector('.bubble').cloneNode(true);
+      el.hidden = false;
+      el.lang = 'ko';
+      el.firstElementChild.innerHTML = '셋 교환했는데<br>왜 늘었지?';
+      document.querySelector('.frame').append(el);
+      const s = getComputedStyle(el);
+      const found = { height: el.getBoundingClientRect().height, leading: parseFloat(s.lineHeight) / parseFloat(s.fontSize) };
+      el.remove();
+      return found;
+    });
+
+  for (const size of [SIZES[0], SIZES[1], SIZES[3]]) {
+    const asked = [];
+    const watch = (page) => page.on('request', (r) => r.url().includes('dongle') && asked.push(r.url()));
+    const loaded = await openWalk(browser, size, errors, 'test=1', { before: watch });
+    await loaded.waitForLoadState('networkidle');
+    assert.deepEqual(asked, [], `${size.width}: English asks for the Korean font`);
+    await korean(loaded);
+    await arrived(loaded);
+    const good = await boxes(loaded);
+    const bubble = await twoLines(loaded);
+    assert.equal(asked.length, 1);
+    await loaded.context().close();
+
+    // Blocked on purpose, so its errors are not the page's.
+    const blocked = await openWalk(browser, size, [], 'test=1', { before: (page) => page.route(DONGLE, (r) => r.abort()) });
+    await korean(blocked);
+    await blocked.waitForTimeout(500);
+    near(await boxes(blocked), good, `${size.width} without the font`);
+    const plain = await twoLines(blocked);
+    assert.ok(Math.abs(plain.height - bubble.height) <= 2, `${size.width}: bubble ${plain.height} against ${bubble.height}`);
+    assert.ok(plain.leading >= 1.2, `${size.width}: fallback lines ${plain.leading} apart`);
+    // The language is saved: the next visit asks at once, and still holds its shape without it.
+    await blocked.reload();
+    await ready(blocked);
+    near(await boxes(blocked), good, `${size.width} reload without the font`);
+    await blocked.context().close();
+
+    const slow = await openWalk(browser, size, errors, 'test=1', {
+      before: (page) => page.route(DONGLE, async (route) => {
+        await new Promise((ok) => setTimeout(ok, 2000));
+        await route.continue();
+      }),
+    });
+    await talkTo(slow, 'tess');
+    await korean(slow);
+    await slow.locator('.bubble').waitFor({ state: 'hidden', timeout: 250 });
+    await slow.locator('.bubble').waitFor({ state: 'visible', timeout: 800 });
+    assert.equal(await slow.evaluate(() => document.documentElement.classList.contains('ko-font')), false);
+    const before = await boxes(slow);
+    await arrived(slow);
+    near(await boxes(slow), before, `${size.width} when the font arrives`);
+    near(before, good, `${size.width} before the font arrives`);
+    await slow.context().close();
+  }
+  console.log('qa: Korean font only on request; blocked or 2 s late, HUD and buttons keep their boxes; the bubble waits 300 ms at most');
+}
+
 async function shortWindow() {
   const page = await openWalk(browser, { width: 911, height: 420, dpr: 1.5 }, errors, 'test=1', { touch: false });
   assert.ok((await state(page)).running);
@@ -384,7 +470,7 @@ async function shortWindow() {
 
 let failed = false;
 try {
-  for (const task of [phone, crowd, zooms, desktop, oldGame, tapRate, speech, nearMiss, cards, edges, network, keys, shortWindow]) await task();
+  for (const task of [phone, crowd, zooms, desktop, oldGame, tapRate, speech, nearMiss, cards, edges, network, keys, koreanFont, shortWindow]) await task();
   assert.deepEqual(errors, [], 'page errors');
   console.log('smoke-walk: all passed, 0 page errors');
 } catch (e) {

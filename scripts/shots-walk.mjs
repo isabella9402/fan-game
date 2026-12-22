@@ -41,8 +41,9 @@ function measure() {
   }
   // Each language in its own font, the switch button included.
   for (const el of document.querySelectorAll('.tag, .title h1, .hint, button, .bubble:not([hidden])')) {
-    const want = el.matches(':lang(ko)') ? 'WalkKo' : 'WalkText';
-    if (!getComputedStyle(el).fontFamily.replace(/"/g, '').startsWith(want)) bad.push(`font of ${el.textContent.slice(0, 24)} is not ${want}`);
+    // The Korean name on the switch has its own three-letter cut.
+    const want = !el.matches(':lang(ko)') ? 'WalkText' : el.matches('.switch') ? 'WalkKoName' : 'WalkKo';
+    if (getComputedStyle(el).fontFamily.replace(/"/g, '').split(',')[0] !== want) bad.push(`font of ${el.textContent.slice(0, 24)} is not ${want}`);
   }
   if (![...document.fonts].every((f) => f.family.replace(/"/g, '') !== 'WalkKo' || f.status !== 'error')) bad.push('Korean font failed');
   return bad;
@@ -94,6 +95,7 @@ async function run(size) {
   await shot(page, 'bubble-en');
   await goTo(page, 'shop-door');
   await page.getByRole('button', { name: '한국어' }).click();
+  await page.waitForFunction(() => document.documentElement.classList.contains('ko-font'));
   await talkTo(page, 'tess');
   await shot(page, 'bubble-ko');
   (await page.evaluate(measureLines, bubbles)).forEach((b) => problems.push(`${tag} line ${b}`));
@@ -101,6 +103,7 @@ async function run(size) {
   // The Korean HUD with its hint still up, and a Korean bubble over it.
   page = await openWalk(browser, size, errors);
   await page.getByRole('button', { name: '한국어' }).click();
+  await page.waitForFunction(() => document.documentElement.classList.contains('ko-font'));
   await page.evaluate(() => document.fonts.ready);
   await shot(page, 'ko-hud');
   await talkTo(page, 'leti');

@@ -11,6 +11,12 @@
   src: url('../assets/fonts/dongle-walk.woff2') format('woff2');
   font-display: swap;
 }
+/* Only the three syllables of the Korean name on the switch, cut from Dongle (OFL 1.1), so that
+   English mode shows it in its own font without fetching the whole Korean one. */
+@font-face {
+  font-family: 'WalkKoName';
+  src: url('data:font/woff2;base64,d09GMgABAAAAAAM0AA0AAAAABYAAAALiAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAABmAARBEICoRchBEBNgIkAxALCgAEIAWBMgcgFyQYChtGBFGUDEYd4GdCpjLgsbNEnSKiDFFCKZNhmX8uhm9ce44gfu03++4+0sQb3jzTiJAu4QmiloqHSCiQSJUm4pF/U+e+aGBvj4vGUZ4nyC8iyPd/6/5nPzS7dx71aTY5MQFIjgArTkcoUgMCgG29OlP3Qs8PHIolyBF5nrf8fHRTaoALVNFQBYqlWDlABSvWK1bVi2J1/K5YTXlCnnpjX4W0maYBk31aLLLjUhfCUoqZsFDkHpbezyePagFkRUoBBERHbKELRkKGFlgkiRj5pE6dxOHK+fH9fFm2u8WQR4zFgpCWoyzpfTcHdajHHX5g55Bk8rEvApacNpEJ6PzmRb2OZYpqWdbDsWUF4xEPmiAmFEznEjKmGEPh4SuLwju30VpObw27PuboiupvTu5GE0aGSbJzMqR2mGknevO+Cw6DAwv2giPpITMDFa2InDLMx9KweBieRu6seiik0Tg5jmHcfZStkyWFckvYYsSM5u1g12AH2wp7AX2yaCGNbSspBxW8c3Q9Swrt/Gj2O6Y5RETUaPzMjua1gxTGLYR/EnU5cSBgQHI5CkkZUQHok3khliIDA2PXQ0OjQ1djI7dDI8NDt8Ue4AIxhGqo4KpUCuaFpeLlMxRlobkTp9IvKZEVSKQJMnm8VJKP/JH+l0RZH8URvhnYA+iDKRPaF/mskaChlbEP9rEbL/DbI/qE8wgeTBvfgP2EFSoD7hwUgiGAI5xHgQFAHcoCWROogPw/q4J/qXe6yEoooEViRiBUNghAILERSce5xOuvTj17hNPxjEc4ffIBndX3NBAnqJFAkBX/y6RplJAGQAhz9kfKmNUbVb1pBAWRW0JASEuHJljk9TjAhMXqs+s0WifGZrJZmEyrwoQWs8boWUX2FvaoCjFjz+XUWrjwgCRqDYSrZ7bDYGh0Tq1LTldYTAwf7mbUrio7bi+G3lqCTbrllDGX0QD+Vmn1xzLZsj+b+nsY7Pm2I3uWAQAAAA==') format('woff2');
+}
 :root {
   --cream: #fff6e6;
   --cream-2: #fdeccb;
@@ -30,15 +36,21 @@
     --px-text: 24px;
   }
 }
-/* By the lang of each element, so that each language's name on the switch keeps its own font.
-   Dongle is small on its em box: 1.5 times the size, and line heights divided by the same, so
-   that boxes are as tall in Korean as in English. */
+/* By the lang of each element. Until Dongle is in (font.ts), Korean is the phone's own font at
+   the normal size. Dongle is small on its em box: then 1.5 times the size, and line heights
+   divided by the same, so that boxes are as tall either way, and as tall as in English. */
 :lang(en) {
   --pixel: 'WalkText', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', system-ui, sans-serif;
   --scale: 1;
   --text: var(--px-text);
 }
 :lang(ko) {
+  --pixel: 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', system-ui, sans-serif;
+  --scale: 1;
+  --text: var(--px-text);
+}
+.ko-font:lang(ko),
+.ko-font :lang(ko) {
   --pixel: 'WalkKo', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', system-ui, sans-serif;
   --scale: 1.5;
   --text: calc(var(--px-text) * 1.5);
@@ -228,22 +240,40 @@ button {
   font-size: var(--text);
   touch-action: manipulation;
 }
-/* Dongle sits high in its line: moved down without changing any box. */
+/* A Korean tag keeps one size, whichever font draws it. */
 .tag:lang(ko) {
-  padding: 5px 6px 0;
-  line-height: 0.86;
+  box-sizing: border-box;
+  width: calc(var(--px-text) * 3.4);
+  height: calc(var(--px-text) * 1.35 + 4px);
+  padding: 2px 0 0;
+  line-height: calc(var(--px-text) * 1.35);
+  text-align: center;
+  white-space: nowrap;
 }
-.title h1:lang(ko) {
+/* Dongle sits high in its line: moved down without changing any box. */
+.ko-font .tag:lang(ko) {
+  padding-top: calc(var(--px-text) * 0.2 + 1.5px);
+  line-height: var(--text);
+}
+.ko-font .title h1:lang(ko) {
   position: relative;
   top: 0.08em;
 }
-.hint:lang(ko) {
+.ko-font .hint:lang(ko) {
   padding: 5px 8px 3px;
 }
-.bubble:lang(ko) {
+.ko-font .bubble:lang(ko) {
   padding: 5px 10px 7px;
 }
+/* The same width in either font: the text is shorter than this in both. */
 button:lang(ko) {
+  min-width: calc(var(--px-text) * 6.25);
+  line-height: calc(1.5 / var(--scale));
+}
+/* The Korean name, shown while the page is in English. */
+.switch:lang(ko) {
+  font-family: 'WalkKoName', var(--pixel);
+  font-size: calc(var(--px-text) * 1.5);
   line-height: 1;
 }
 button:active {
@@ -272,7 +302,7 @@ button:focus-visible {
     font-size: 20px;
     text-align: center;
   }
-  .rotate:lang(ko) {
+  .ko-font .rotate:lang(ko) {
     font-family: var(--pixel);
     font-size: 30px;
   }

@@ -1,6 +1,7 @@
 // The walk test page: a canvas with the street and a thin HUD over it.
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { VIEW_ART_PX } from '../render/camera';
+import { askFont } from './font';
 import { startWalk } from './game';
 import { loadLang, saveLang, UI } from './strings';
 
@@ -43,6 +44,7 @@ export function Walk() {
 
   useEffect(() => {
     document.documentElement.lang = lang;
+    askFont(lang);
     walk.current?.setLang(lang);
   }, [lang]);
 
@@ -78,7 +80,7 @@ export function Walk() {
           </div>
           <footer className="bottom" ref={bottom}>
             <button onClick={press(() => walk.current?.restart())}>{text.back}</button>
-            <button onClick={press(other)} lang={lang === 'en' ? 'ko' : 'en'}>
+            <button className="switch" onClick={press(other)} lang={lang === 'en' ? 'ko' : 'en'}>
               {text.other}
             </button>
           </footer>
