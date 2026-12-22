@@ -1,4 +1,5 @@
 """Xuất toàn bộ tranh thật của khu phố:  python art/build.py
+Kiểm xem src/assets có cũ so với nguồn không (chỉ cần Python):  python art/build.py --check
 
 Đọc content/areas/*.json và content/walk/*.json, ghi vào src/assets/ và art/preview/.
 Cần Pillow, fontTools và brotli (pip install pillow fonttools brotli). Chạy lại cho đúng kết quả cũ.
@@ -9,19 +10,29 @@ import sys
 from pathlib import Path
 
 sys.dont_write_bytecode = True
-from PIL import Image
-
-import chars
-from fronts import FRONTS
-from ground import T, draw_ground
-from pixel import Canvas
-from props import PROPS
 
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS = ROOT / "src" / "assets"
 PREVIEW = ROOT / "art" / "preview"
 FRAMES = [(d, f) for d in ("down", "right", "up") for f in (0, 1, 2)]
-SOLE, FOOT_IN_TILE = chars.FEET, 13
+FOOT_IN_TILE = 13
+
+
+def load_drawing():
+    """Nạp Pillow và các file vẽ; để riêng cho --check chạy được trên máy không có Pillow."""
+    global Image, chars, Canvas, draw_ground, T, FRONTS, PROPS, VARIANTS
+    from PIL import Image
+
+    import chars
+    from fronts import FRONTS as OLD_FRONTS
+    from fronts_town import FRONTS_TOWN
+    from ground import T, draw_ground
+    from pixel import Canvas
+    from props import PROPS as OLD_PROPS
+    from props_town import NEW, VARIANTS
+
+    FRONTS = {**{name: [f] for name, f in OLD_FRONTS.items()}, **FRONTS_TOWN}
+    PROPS = {**OLD_PROPS, **NEW}
 
 
 def people_sheet():
@@ -58,14 +69,19 @@ def bake(area, head_row):
     over = Image.new("RGBA", (width, height), (0, 0, 0, 0))
     open_tiles = walkable_tiles(area)
 
-    items = []
+    items, seen = [], {}
     for i, p in enumerate(area["props"]):
         art = p["art"]
-        if art in FRONTS:
-            it = dict(img=FRONTS[art](), shadow=None, flat=False, overhead=False, center=False, alpha_above=None)
-        else:
-            it = PROPS[art]()
+        nth = seen[art] = seen.get(art, -1) + 1
         x, y, w, h = footprint(p)
+        if art in FRONTS:
+            img = FRONTS[art][nth % len(FRONTS[art])]()
+            rise = img.height - h * T
+            # phần nhô trên móng hơi trong trên lớp che: đứng sau nhà vẫn thấy mình
+            it = dict(img=img, shadow=None, flat=False, overhead=False, center=False,
+                      alpha_above=(rise - 1, 175) if rise > 0 else None)
+        else:
+            it = (VARIANTS[art][nth % len(VARIANTS[art])] if art in VARIANTS else PROPS[art])()
         img = it["img"]
         left = x * T + ((w * T - img.width) // 2 if it["center"] else 0)
         bottom = (y + h) * T
@@ -83,13 +99,13 @@ def bake(area, head_row):
         # chỗ người đứng sau (hoặc ngang) đồ này có thể chồng lên
         reach = Image.new("1", img.size, 0)
         for tx, ty in open_tiles:
-            if ty <= last_row:
+            if ty <= last_row and abs(tx * T - left - img.width // 2) <= img.width // 2 + 2 * T:
                 x0 = tx * T + 8 - chars.CX - left
-                y0 = ty * T + FOOT_IN_TILE - SOLE + head_row - top
+                y0 = ty * T + FOOT_IN_TILE - chars.FEET + head_row - top
                 x1, y1 = x0 + chars.CW, ty * T + FOOT_IN_TILE + 2 - top
                 if x1 > 0 and y1 > 0 and x0 < img.width and y0 < img.height:
                     reach.paste(1, (max(0, x0), max(0, y0), min(img.width, x1), min(img.height, y1)))
-        cut = img.height if it["overhead"] else (last_row * T + T + FOOT_IN_TILE - SOLE + head_row) - top
+        cut = img.height if it["overhead"] else (last_row * T + T + FOOT_IN_TILE - chars.FEET + head_row) - top
         src, mask = img.load(), reach.load()
         for y in range(img.height):
             for x in range(img.width):
@@ -117,7 +133,43 @@ def rel(path):
     return path.relative_to(ROOT).as_posix()
 
 
+def sources():
+    """Những gì làm đổi file trong src/assets (preview.py và cast.json chỉ đổi ảnh xem thử)."""
+    import font
+
+    areas = sorted((ROOT / "content" / "areas").glob("*.json"))
+    inputs = sorted(p for p in (ROOT / "art").glob("*.py") if p.name != "preview.py")
+    inputs += sorted((ROOT / "art" / "fonts").glob("*")) + areas
+    inputs += [p for p in (ROOT / "content" / "walk" / "bubbles.json", ROOT / font.UI_SOURCE) if p.exists()]
+    return areas, inputs
+
+
+def check():
+    """Trả về danh sách file lệch so với manifest.json (rỗng là còn mới)."""
+    path = ASSETS / "manifest.json"
+    if not path.exists():
+        return [rel(path)]
+    manifest = json.loads(path.read_text(encoding="utf-8"))
+    now = {rel(p): digest(p) for p in sources()[1]}
+    stale = sorted(k for k in now.keys() | manifest["inputs"].keys() if now.get(k) != manifest["inputs"].get(k))
+    for name, want in manifest["outputs"].items():
+        if not (ROOT / name).exists() or digest(ROOT / name) != want:
+            stale.append(name)
+    return stale
+
+
 def main():
+    if "--check" in sys.argv[1:]:
+        stale = check()
+        if stale:
+            print("src/assets is stale, run: python art/build.py")
+            for name in stale:
+                print("  changed:", name)
+            sys.exit(1)
+        print("src/assets is up to date")
+        return
+
+    load_drawing()
     import font
     import preview
 
@@ -130,7 +182,7 @@ def main():
                    for r in range(len(chars.SHEET)))
     outputs = [ASSETS / "chars" / "street.png"]
 
-    areas = sorted((ROOT / "content" / "areas").glob("*.json"))
+    areas, inputs = sources()
     for path in areas:
         area = json.loads(path.read_text(encoding="utf-8"))
         base, over = bake(area, head_row)
@@ -139,12 +191,8 @@ def main():
             outputs.append(ASSETS / "area" / name)
         preview.make(area, base, over, sheet)
 
-    outputs.append(font.build(ROOT, ASSETS))
+    outputs.extend(font.build(ROOT, ASSETS))
 
-    # chỉ những gì làm đổi file trong src/assets (preview.py và cast.json chỉ đổi ảnh xem thử)
-    inputs = sorted(p for p in (ROOT / "art").glob("*.py") if p.name != "preview.py")
-    inputs += sorted((ROOT / "art" / "fonts").glob("*")) + areas
-    inputs += [p for p in (ROOT / "content" / "walk" / "bubbles.json", ROOT / font.UI_SOURCE) if p.exists()]
     manifest = {
         "note": "python art/build.py. sha256; .py .json .ts .txt are hashed with CRLF read as LF.",
         "inputs": {rel(p): digest(p) for p in inputs},

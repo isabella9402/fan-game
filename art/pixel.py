@@ -63,16 +63,20 @@ class Canvas:
         self.d.polygon(pts, fill=rgb(c), outline=rgb(outline) if outline else None)
 
     # --- trong suốt, bóng, sáng ---
+    def over(self, layer, x, y):
+        """Ghép một mảnh nhỏ lên khung tại (x, y), phần ngoài khung bỏ đi."""
+        sx, sy = max(0, -x), max(0, -y)
+        if sx < layer.width and sy < layer.height and x + sx < self.w and y + sy < self.h:
+            self.img.alpha_composite(layer, (x + sx, y + sy), (sx, sy))
+
     def blend(self, x, y, w, h, c, a):
-        layer = Image.new("RGBA", (self.w, self.h), (0, 0, 0, 0))
-        ImageDraw.Draw(layer).rectangle([x, y, x + w - 1, y + h - 1], fill=rgb(c)[:3] + (int(a * 255),))
-        self.img.alpha_composite(layer)
+        self.over(Image.new("RGBA", (w, h), rgb(c)[:3] + (int(a * 255),)), x, y)
 
     def shadow(self, cx, cy, w, h, a=0.3):
-        layer = Image.new("RGBA", (self.w, self.h), (0, 0, 0, 0))
-        ImageDraw.Draw(layer).ellipse([cx - w // 2, cy - h // 2, cx + (w - 1) // 2, cy + (h - 1) // 2],
+        layer = Image.new("RGBA", (w + 1, h + 1), (0, 0, 0, 0))
+        ImageDraw.Draw(layer).ellipse([0, 0, w // 2 + (w - 1) // 2, h // 2 + (h - 1) // 2],
                                       fill=(30, 14, 50, int(a * 255)))
-        self.img.alpha_composite(layer)
+        self.over(layer, cx - w // 2, cy - h // 2)
 
     def tint(self, c, a):
         """Nhân màu cả khung (ánh đêm)."""
@@ -101,9 +105,7 @@ class Canvas:
                            round(255 - (255 - b) * (1 - c[2] / 255 * k)), al)
 
     def paste(self, img, x, y):
-        layer = Image.new("RGBA", (self.w, self.h), (0, 0, 0, 0))
-        layer.paste(img, (x, y))
-        self.img.alpha_composite(layer)
+        self.over(img, x, y)
 
     def text(self, x, y, s, color, font="s", shadow=None, scale=1):
         if shadow:

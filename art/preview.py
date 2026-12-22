@@ -1,4 +1,4 @@
-"""Ảnh xem thử cho chủ game: cả phố 2x và ba khung cỡ điện thoại, nhân vật đứng đúng chỗ.
+"""Ảnh xem thử cho chủ game: cả khu phố và bốn khung đúng cỡ iPhone 390x844, nhân vật đứng đúng chỗ.
 
 Chỉ để xem; game tự vẽ nhân vật, bóng và thứ tự trước sau.
 """
@@ -7,17 +7,32 @@ import json
 from PIL import Image, ImageDraw
 
 import chars
-from build import PREVIEW, ROOT, T
+from build import PREVIEW, ROOT
 
-VIEW = (130, 282)                         # phần nhìn thấy trên iPhone (ảnh gốc), phóng 6 lần
-SHOTS = {"crop_album_shop": (16.0, 7.0), "crop_crossing": (16.5, 11.0), "crop_cafe_queue": (17.0, 16.5)}
-# người qua đường đứng thử: (kiểu, ô x, ô y, hướng, khung)
+T = 16
+ZOOM, SCREEN = 5, (1170, 2532)            # 390x844 ở 3x, tầm nhìn 14 ô: mỗi điểm ảnh gốc là 5 điểm máy
+# tâm khung, tính bằng ô
+SHOTS = {
+    "town_residential": (14.5, 14.0),
+    "town_food_street": (39.0, 14.0),
+    "town_fan_plaza": (8.5, 33.0),
+    "town_bus_terminal": (56.5, 55.0),
+}
+# người đi đường đứng thử ở các điểm thật của tuyến: (spot, kiểu, hướng, khung)
 WALKERS = [
-    (0, 5, 8, "right", 1), (1, 22, 7, "down", 0), (4, 11, 8, "down", 1), (5, 29, 8, "left", 1),
-    (3, 19, 11, "up", 1), (2, 22, 11, "left", 1), (5, 6, 11, "down", 2), (0, 11, 14, "up", 2),
-    (4, 27, 16, "left", 0), (1, 10, 19, "right", 1), (3, 22, 19, "left", 1), (2, 3, 18, "right", 1),
-    (0, 14, 24, "right", 1), (5, 24, 25, "left", 1), (2, 16, 27, "down", 1), (4, 8, 30, "right", 2),
-    (1, 23, 29, "left", 1), (3, 28, 30, "up", 1),
+    ("residential.1", 0, "right", 1), ("residential.2", 3, "left", 1), ("residential.3", 2, "up", 2),
+    ("residential.4", 4, "right", 2), ("house-1-door", 1, "down", 0), ("house-4-door", 5, "up", 0),
+    ("garden.2", 0, "down", 0), ("garden.1", 3, "right", 1),
+    ("food-street.1", 1, "right", 1), ("food-street.2", 4, "left", 1), ("food-street.3", 2, "left", 2),
+    ("food-street.4", 5, "right", 2), ("noodle-door", 0, "up", 0), ("chicken-door", 3, "down", 0),
+    ("fan-plaza.1", 2, "right", 1), ("fan-plaza.2", 4, "down", 0), ("fan-plaza.3", 0, "left", 1),
+    ("fan-plaza.4", 1, "up", 2), ("fan-plaza.5", 5, "right", 0), ("cross-west.6", 3, "down", 1),
+    ("terminal-door", 5, "up", 0), ("terminal.1", 2, "down", 1), ("terminal.2", 0, "down", 2),
+    ("terminal.3", 1, "up", 1), ("terminal.4", 4, "right", 1),
+    ("east-square.1", 1, "down", 0), ("east-square.3", 2, "left", 1), ("east-shops.1", 4, "down", 0),
+    ("east-shops.3", 5, "left", 1), ("post-door", 0, "up", 0), ("park.1", 3, "right", 1), ("park.4", 1, "left", 1),
+    ("pond.2", 2, "down", 0), ("park-south.2", 4, "right", 2), ("far-pavement.1", 5, "right", 1),
+    ("street-north.1", 0, "right", 1), ("street-south.2", 2, "left", 1),
 ]
 
 
@@ -26,7 +41,7 @@ def actors(area):
     rows = {name: spec for name, spec in chars.SHEET}
     out = [(rows["you"], area["spots"][cast["start"]], "down", 0)]
     out += [(rows[p["sprite"]], area["spots"][p["spot"]], p["facing"], 0) for p in cast["people"]]
-    out += [(chars.PASSERS[i], (x, y), d, f) for i, x, y, d, f in WALKERS]
+    out += [(chars.PASSERS[i], area["spots"][s], d, f) for s, i, d, f in WALKERS if s in area["spots"]]
     return out
 
 
@@ -34,24 +49,27 @@ def scene(area, base, over):
     img = base.copy()
     for spec, (x, y), d, f in sorted(actors(area), key=lambda a: a[1][1]):
         cx, feet = x * T + 8, y * T + 13
-        shade = Image.new("RGBA", img.size, (0, 0, 0, 0))
-        ImageDraw.Draw(shade).ellipse([cx - 8, feet - 2, cx + 7, feet + 2], fill=(40, 25, 55, 56))
-        img.alpha_composite(shade)
-        sprite = chars.sprite(spec, d, f)
-        img.alpha_composite(sprite, (cx - chars.CX, feet - chars.FEET))
+        shade = Image.new("RGBA", (16, 5), (0, 0, 0, 0))
+        ImageDraw.Draw(shade).ellipse([0, 0, 15, 4], fill=(40, 25, 55, 56))
+        img.alpha_composite(shade, (cx - 8, feet - 2))
+        img.alpha_composite(chars.sprite(spec, d, f), (cx - chars.CX, feet - chars.FEET))
     img.alpha_composite(over)
     return img
+
+
+def crop(full, tx, ty):
+    """Một màn iPhone quanh ô (tx, ty), phóng nguyên 5 lần như trong game."""
+    w, h = -(-SCREEN[0] // ZOOM), -(-SCREEN[1] // ZOOM)
+    left = max(0, min(full.width - w, int(tx * T) - w // 2))
+    top = max(0, min(full.height - h, int(ty * T) - h // 2))
+    part = full.crop((left, top, left + w, top + h))
+    return part.resize((w * ZOOM, h * ZOOM), Image.NEAREST).crop((0, 0, *SCREEN))
 
 
 def make(area, base, over, sheet):
     if area["id"] != "town.street":
         return
     full = scene(area, base, over)
-    full.resize((full.width * 2, full.height * 2), Image.NEAREST).convert("RGB").save(
-        PREVIEW / "street_full.png", optimize=True)
+    full.convert("RGB").save(PREVIEW / "town_full.png", optimize=True)
     for name, (tx, ty) in SHOTS.items():
-        left = max(0, min(full.width - VIEW[0], int(tx * T) - VIEW[0] // 2))
-        top = max(0, min(full.height - VIEW[1], int(ty * T) - VIEW[1] // 2))
-        crop = full.crop((left, top, left + VIEW[0], top + VIEW[1]))
-        crop.resize((780, VIEW[1] * 6), Image.NEAREST).crop((0, 0, 780, 1688)).convert("RGB").save(
-            PREVIEW / f"{name}.png", optimize=True)
+        crop(full, tx, ty).convert("RGB").save(PREVIEW / f"{name}.png", optimize=True)

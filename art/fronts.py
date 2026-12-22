@@ -254,7 +254,7 @@ def grocery():
     c.box(0, 0, 144, 8, green, LN)
     for x in range(4, 140, 10):
         c.rect(x, 1, 5, 6, light(green, 0.3))
-    sign(c, 48, 9, 48, "MART", "#fff8ec", "#2f7a55")
+    sign(c, 48, 9, 48, "FRUIT", "#fff8ec", "#2f7a55")
     awning(c, 5, 16, 40, "#5fa57e")
     awning(c, 99, 16, 40, "#5fa57e")
     c.box(6, 27, 50, 24, GLASS, LN)
