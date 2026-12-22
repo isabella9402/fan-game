@@ -2,7 +2,7 @@
 
 **Mục tiêu:** 7 tuần hiện có chơi được bằng tiếng Anh hoặc tiếng Hàn, mang hình pixel toàn bộ, viết cho fan nữ đu K-pop lâu năm · **Phục vụ:** ngưỡng 14 (ngôn ngữ), 12 (đúng đời fan), 13 (nội dung gốc), 4 (dung lượng), 6 (khung hình); cổng giai đoạn 3 sang 4
 
-**Trạng thái:** chờ chủ game duyệt.
+**Trạng thái:** ĐÃ DỪNG ngày 22/12/2026, chưa chạy. Chủ game đổi thể loại sang thế giới pixel đi lại được; kế hoạch này viết cho bản "game trong điện thoại" nên không còn đúng. Giữ lại để tham khảo phần tiếng Hàn.
 
 **Vì sao có đợt này:** chủ game mở bản ô xám ngày 22/12/2026 và thấy thiếu tiếng Hàn, thiếu hình. Chủ game chốt thêm ba điều: hình là **pixel toàn bộ** (thay cho "chibi pastel" trong brief), làm **tiếng Hàn và hình ngay** thay vì chấm luật chơi trên khung xám trước, và **người chơi là fan nữ đu K-pop lâu năm**.
 

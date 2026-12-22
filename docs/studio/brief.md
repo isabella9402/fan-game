@@ -7,7 +7,7 @@
 | | |
 |---|---|
 | Người chơi | **Fan nữ đu K-pop lâu năm** (chủ game chốt 22/12/2026): người trong cuộc, không cần ai giải thích fandom cho mình. Nhánh BL Thái dành cho fan của cặp đôi phim BL Thái. Đọc được tiếng Anh hoặc tiếng Hàn, chơi trên điện thoại lúc rảnh, mỗi phiên 5–10 phút |
-| Việc lặp lại | Mỗi tuần trong game, chia thời gian, tiền và sức cho việc đu idol (stream, vote, mua album, giao lưu fandom) bên cạnh đời thường; các mốc lớn là mini-game: săn vé, fanchant ở concert, đổi card, fansign, fanmeeting |
+| Việc lặp lại | **Đổi ngày 22/12/2026 theo lời chủ game ("thế giới ảo có nhân vật di chuyển, clear từng stage"):** điều khiển nhân vật fan đi lại trong một thế giới pixel nhìn từ trên xuống, gặp bạn fandom, làm nhiệm vụ của từng stage. Mỗi stage là một mốc đời fan (입덕, comeback đầu, album và đổi card, cộng đồng fan, ticketing, concert, fansign...), kết bằng một thử thách để clear. Trượt thử thách là lỡ thật: stage đi tiếp theo đường khác, không chơi lại để đổi kết quả. Điện thoại của nhân vật (mạng xã hội fandom, chat, app vé) mở ra ngay trong thế giới |
 | Vì sao vui | Tình huống đúng đời fan đến mức bật cười; cái hồi hộp của săn vé và mở album; những cảnh cảm động được "trả công" sau nhiều tuần gom góp; bạn bè fandom có tính cách riêng; được nghe giọng idol |
 | Giọng kể | Nhìn fandom bằng con mắt tích cực và chi tiết. Hài và cảm động xen kẽ. Đùa cùng fan, không đùa trên fan |
 | Đúng đời thật | Cách fan giao tiếp và mọi tình huống dựa theo thực tế fandom trên Twitter: cách nói, cách đùa, hashtag, trend, dự án fan, chuyện vui buồn của fan quốc tế. App trong game mang tên hư cấu |
@@ -16,7 +16,7 @@
 | Phát hành | Link web, không cần cài. Nơi đặt code và nơi phát hành chốt khi duyệt thiết kế. Chủ game là người deploy |
 | Ngôn ngữ | Người chơi chọn **tiếng Anh hoặc tiếng Hàn** khi vào game, đổi được trong Cài đặt. Toàn bộ chữ và giọng theo ngôn ngữ đã chọn; mọi câu có đủ hai bản. Không có tiếng Việt trong game |
 | Giọng đọc | Có giọng cho lời của idol và diễn viên (tin nhắn thoại, lời nói ở concert, fansign, fanmeeting) và các cảnh cảm động. Nhóm chat và mạng xã hội chỉ là chữ. Giọng do máy tạo, bằng cả hai ngôn ngữ |
-| Hình và tiếng | Game diễn ra trong "chiếc điện thoại của fan": mạng xã hội fandom, nhóm chat, app bán vé, app stream, app xem phim (đều là app hư cấu). **Hình pixel toàn bộ** (chủ game chốt 22/12/2026, thay cho "chibi pastel"): giao diện, chữ, nhân vật chibi và cảnh lớn đều là pixel art do studio tự vẽ hoặc từ gói có giấy phép rõ. Nhạc pop gốc không lời do studio tự làm, cùng tiếng hiệu ứng; chơi tắt tiếng vẫn ổn |
+| Hình và tiếng | **Hình pixel toàn bộ, thế giới nhìn chếch từ trên xuống** (chủ game chốt 22/12/2026, thay cho "game trong chiếc điện thoại" và "chibi pastel"): phòng riêng, phố, tiệm album, quán cupsleeve, sân concert; nhân vật chibi pixel đi bốn hướng. Hình do studio tự vẽ hoặc từ gói có giấy phép rõ. Các app hư cấu nằm trong điện thoại của nhân vật. Nhạc pop gốc không lời do studio tự làm, cùng tiếng hiệu ứng; chơi tắt tiếng vẫn ổn |
 | Loại dự án | Cá nhân, không bán. Không tài khoản, không analytics, không thanh toán, không backend |
 
 ## Phạm vi
@@ -54,7 +54,7 @@ Năm đầu của một nhánh có khoảng 200–300 câu có giọng, mỗi c�
 - Cái nhìn tích cực về fan; tình huống cảm động và hài xen kẽ.
 - Thiết kế cho cả đời fan nhiều năm, phát hành theo chương.
 - Ngôn ngữ: chọn tiếng Anh hoặc tiếng Hàn. Có giọng đọc cho idol và cảnh chính.
-- Điện thoại dọc trước; hình pixel toàn bộ trong khung "điện thoại của fan"; nhạc gốc không lời.
+- Điện thoại dọc trước; thế giới pixel nhìn từ trên xuống, nhân vật đi lại được, clear từng stage; nhạc gốc không lời.
 
 ## Còn chờ chủ game chọn (ở giai đoạn 2)
 - Tiếng Hàn do writer viết, chủ game duyệt độ tự nhiên.

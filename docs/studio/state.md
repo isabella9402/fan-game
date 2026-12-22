@@ -1,11 +1,13 @@
 # Trạng thái studio: game đu idol (chưa có tên)
 
-**Giai đoạn:** 3 Bản thử vòng chơi (thiết kế và công nghệ đã duyệt 22/12/2026) · **Nhánh:** `claude/adoring-brahmagupta-nwprkw` · **Deploy:** bản thử ô xám, chủ game bấm Run workflow ngày 22/12/2026 (commit `7466489` trên `main`), link `https://isabella9402.github.io/fan-game/`
+**Giai đoạn:** 2 Thiết kế, làm lại (chủ game đổi thể loại ngày 22/12/2026: thế giới pixel đi lại được, clear từng stage) · **Nhánh:** `claude/adoring-brahmagupta-nwprkw` · **Deploy:** bản thử ô xám, chủ game bấm Run workflow ngày 22/12/2026 (commit `7466489` trên `main`), link `https://isabella9402.github.io/fan-game/`
 
 Repo này chỉ chứa game đu idol. Tài liệu được viết ở giai đoạn 1 và 2 trong một repo khác rồi chuyển sang đây ngày 22/12/2026.
 
 ## Đang làm
-- **Đợt 02 (tiếng Hàn và hình pixel): kế hoạch ở [batches/02-korean-pixel.md](batches/02-korean-pixel.md), chờ chủ game duyệt.** Chủ game đã mở bản ô xám trên iPhone ngày 22/12/2026 và thấy thiếu tiếng Hàn, thiếu hình; chưa trả lời ba câu hỏi về luật chơi.
+- **Làm lại thiết kế.** Chủ game mở bản ô xám và cho biết director đã hiểu sai thể loại: game phải là một thế giới pixel có nhân vật đi lại và clear từng stage, không phải "game trong chiếc điện thoại". Chủ game chọn: nhìn từ trên xuống như Office Quest; stage theo mốc đời fan; trượt thử thách là lỡ thật. Brief đã sửa hai dòng (việc lặp lại, hình). game-designer viết lại `gdd.md`, art vẽ ảnh ý tưởng để chủ game xem trước khi làm tiếp; sau đó tech-lead sửa `tech.md`. Cổng: chủ game duyệt thiết kế và công nghệ mới.
+- Kế hoạch đợt 02 cũ ([batches/02-korean-pixel.md](batches/02-korean-pixel.md)) đã dừng, chưa agent nào chạy. Tiếng Hàn và hình pixel sẽ vào kế hoạch mới sau khi thiết kế được duyệt.
+- Bài học: mọi lựa chọn về thể loại và hình phải kèm ảnh minh họa cho chủ game, không chỉ mô tả bằng chữ.
 - **Đợt 01 (bản thử ô xám) đã xong phần làm, chờ chủ game chơi.** Kết quả, số đo và lỗi đã biết ở cuối [batches/01-greybox.md](batches/01-greybox.md). Trò săn vé đã được làm lại thành mô phỏng ticketing thật theo [ticketing.md](ticketing.md).
 - Repo đã công khai và bật GitHub Pages (chủ game làm ngày 22/12/2026). Director đã bỏ tên model khỏi dòng cuối các commit của nhánh và đẩy nhánh lên `main` theo lựa chọn của chủ game. Workflow `release` chạy đạt cả build lẫn deploy. Director không mở được trang từ máy làm việc (mạng chặn), nên chưa ai xác nhận trang hiển thị đúng ngoài chủ game.
 
@@ -35,6 +37,7 @@ Repo này chỉ chứa game đu idol. Tài liệu được viết ở giai đo�
 | 22/12 | Trò săn vé mô phỏng đủ quy trình ticketing thật (giờ server, hàng chờ, 이선좌, thanh toán, 취켓팅), làm ngay trong đợt 01; thông báo của app vé bằng tiếng Hàn kèm dòng dịch | Chủ game yêu cầu và chọn mức "đủ quy trình" |
 | 22/12 | Chuyển repo sang công khai và phát hành bản thử lên GitHub Pages để mở thẳng trên iPhone; `main` nhận code của nhánh làm việc | Chủ game chọn thay cho cách chạy trên Windows |
 | 22/12 | Hình là pixel toàn bộ (thay "chibi pastel"); người chơi là fan nữ đu K-pop lâu năm; làm tiếng Hàn và hình ngay ở đợt 02 | Chủ game chốt sau khi mở bản ô xám |
+| 22/12 | Thể loại: thế giới pixel nhìn từ trên xuống, nhân vật đi lại, clear từng stage theo mốc đời fan; trượt thử thách là lỡ thật; app vé, chat, timeline đã làm thành điện thoại của nhân vật | Chủ game chốt sau khi thấy bản ô xám không phải game mình muốn |
 | 22/12 | Cái nhìn tích cực, cảm động và hài xen kẽ | Mục tiêu của chủ game |
 | 22/12 | Cả đời fan nhiều năm, phát hành theo chương; bản đầu là năm đầu tiên | Chủ game muốn đủ một đời fan mà vẫn sớm có bản chơi được |
 | 22/12 | Điện thoại dọc trước, PC cũng chạy | Chơi lúc rảnh, mở bằng link |
