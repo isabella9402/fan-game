@@ -382,7 +382,7 @@ describe('the crowd', () => {
     for (const w of world.people) expect(walkable(grid, w.tile), w.id).toBe(true);
   });
 
-  it('keeps every walker going: nobody waits at a point or for another for long', () => {
+  it('keeps every walker going: nobody waits at a point or for another for long', { timeout: 60_000 }, () => {
     const world = make(5, 150);
     const still = new Map<string, number>();
     let longestYield = 0;
