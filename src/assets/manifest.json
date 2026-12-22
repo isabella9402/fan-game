@@ -1,15 +1,15 @@
 {
   "note": "python art/build.py. sha256; .py .json .ts .txt are hashed with CRLF read as LF.",
   "inputs": {
-    "art/build.py": "921e86c467d13b32f4d615b65033c569ef94b4b1590adc721599191ccfbac191",
+    "art/build.py": "8c7e3e003e6d4efb56a9200f154e14029f4014284255724bb20e65970a54e3e5",
     "art/chars.py": "d50e654ae6f20d94b9e2a65f2d82ce06127137c6412263ef9d80eea24fb8b89b",
     "art/font.py": "bfe3dd2dee3759724d07831643b1b2cbe42528c6455617db43964cf879d3ada5",
     "art/fronts.py": "bbf47bb3aec2f24c39e701a759acc41c2997fc92e427135fb014bfb0c66aafe1",
     "art/fronts_town.py": "7c4589bd08612e4db16ba69e81571ca1e4a685347c91f18868b3fdd58bf821c0",
     "art/ground.py": "ba381809a554f0ccb4b455e03ff94b26b80549acada90cda4b69ede23e88167f",
     "art/pixel.py": "fa6cb80a6faa014e747925147e0bc930fd038e0c2f361d554c6128dd0bdaa812",
-    "art/props.py": "e562a32f2116f69072443ba14871db2c57716dda7c091c42fe5d4baed406702e",
-    "art/props_town.py": "5e6006da6e416b92b0ea8fd5009000aa2f08e3bd908e84b7848e89e7a8cb112d",
+    "art/props.py": "ddd86b0604fbc9fcc88f75f987d24e3ca8b6be99001d30e87e68535c4953c9f0",
+    "art/props_town.py": "08d661c67f6d85e5895530284303ab3cae409516fea3cb7c5ec235acc527c4c5",
     "art/fonts/Dongle-Regular.ttf": "6154bec33ca01ed289d06beab822f8e2aac8215f04c443f5e1db548b9c8a8f13",
     "art/fonts/Galmuri11.woff2": "f467d1b10e6b88dfa8399c9f93b38c7643e050abfe4fc15800ac0b000f5a57d6",
     "art/fonts/LICENSE-Dongle.txt": "75b0327496dfcec6f806e99eed6099174e9043899db9cd9e91d8e6ab738e5bca",
@@ -21,7 +21,7 @@
   "outputs": {
     "src/assets/chars/street.png": "6adc376d73fe44d3355d5c7f8868fa97d6f6a25fc539ccec418c32843ad97d6d",
     "src/assets/area/town.street.png": "469a9d443bbe15264c74eae0813b3c492b19a3d9f27689fe0175bb5085e08464",
-    "src/assets/area/town.street.over.png": "a6003baf1c9d89284321b7f5dbed47c779a33122b5de83ac87914223ab88bb56",
+    "src/assets/area/town.street.over.png": "5cd901edac3758b53c798b06401e052e2b8b3d8a5efb8129cbd4445285e428e0",
     "src/assets/fonts/galmuri11-walk.woff2": "62933c951c5e8516f4ff19764f9f165616db37daff3baa408314e7eb9095807b",
     "src/assets/fonts/dongle-walk.woff2": "5a4a5cf7fc329b711f48c9de8de0cde94f4f23de6d0ee18b15805a01e4c119dd"
   }

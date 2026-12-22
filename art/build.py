@@ -16,6 +16,11 @@ ASSETS = ROOT / "src" / "assets"
 PREVIEW = ROOT / "art" / "preview"
 FRAMES = [(d, f) for d in ("down", "right", "up") for f in (0, 1, 2)]
 FOOT_IN_TILE = 13
+# Độ đậm tối đa của lớp che: người đứng sau còn khoảng 60% độ rõ. Không ai đứng sau thì lớp che
+# trùng màu nền nên nhìn y như cũ.
+SEE_THROUGH = 100
+# tấm lớn, đậm hoặc nhiều hình: trong hơn nữa, không thì người đứng sau lẫn vào hình vẽ
+THINNER = {"ad_screen": 65, "big_screen": 75, "notice_board": 75, "banner_stand": 75, "birthday_poster": 75}
 
 
 def load_drawing():
@@ -76,10 +81,7 @@ def bake(area, head_row):
         x, y, w, h = footprint(p)
         if art in FRONTS:
             img = FRONTS[art][nth % len(FRONTS[art])]()
-            rise = img.height - h * T
-            # phần nhô trên móng hơi trong trên lớp che: đứng sau nhà vẫn thấy mình
-            it = dict(img=img, shadow=None, flat=False, overhead=False, center=False,
-                      alpha_above=(rise - 1, 175) if rise > 0 else None)
+            it = dict(img=img, shadow=None, flat=False, overhead=False, center=False)
         else:
             it = (VARIANTS[art][nth % len(VARIANTS[art])] if art in VARIANTS else PROPS[art])()
         img = it["img"]
@@ -114,9 +116,7 @@ def bake(area, head_row):
                 if a == 0 or not (0 <= ax < width and 0 <= ay < height):
                     continue
                 if y < cut and mask[x, y]:
-                    if it["alpha_above"] and y <= it["alpha_above"][0] + 1:
-                        a = it["alpha_above"][1]
-                    over.putpixel((ax, ay), (r, g, b, a))
+                    over.putpixel((ax, ay), (r, g, b, min(a, THINNER.get(p["art"], SEE_THROUGH))))
                 elif over.getpixel((ax, ay))[3]:
                     over.putpixel((ax, ay), (0, 0, 0, 0))          # đồ phía trước đã che chỗ này
     return base.img, over

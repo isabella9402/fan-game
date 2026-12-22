@@ -37,7 +37,7 @@ def food_cart():
     for x in (5, 23):
         c.ellipse(x, 34, 8, 8, "#3b3352", LN)
         c.rect(x + 3, 37, 2, 2, "#c9c2da")
-    return item(c, shadow=(34, 6), alpha_above=(13, 200))
+    return item(c, shadow=(34, 6))
 
 
 def lantern_line():
@@ -75,7 +75,7 @@ def parasol(col="#e5533d"):
     for x in range(0, 34, 8):
         c.ellipse(x, 11, 9, 5, col, LN)
     c.rect(15, 0, 4, 2, LN)
-    return item(c, center=True, alpha_above=(15, 185))
+    return item(c, center=True)
 
 
 def parasol_yellow():
@@ -171,7 +171,7 @@ def notice_board():
         c.rect(x + 2, y + 3, 4, 1, LN)
         c.rect(x + 2, y + 5, 3, 1, LN)
         c.rect(x + 3, y, 2, 2, "#d9525e")
-    return item(c, shadow=(46, 6), alpha_above=(27, 205))
+    return item(c, shadow=(46, 6))
 
 
 def trade_table():
@@ -263,7 +263,7 @@ def ad_screen():
     half_moon(c, 74, 40, 5)
     for x, y in ((28, 10), (66, 20), (10, 40), (86, 16)):
         star(c, x, y, "#ffffff")
-    return item(c, shadow=(92, 7), alpha_above=(50, 185))
+    return item(c, shadow=(92, 7))
 
 
 # ---------- công viên ----------
@@ -317,7 +317,7 @@ def gazebo():
         c.rect(x, 29, 3, 1, "#ffd66b")
     c.box(24, 6, 24, 5, "#2f4450", LN)
     c.ellipse(32, 0, 9, 8, "#ffd66b", LN)
-    return item(c, shadow=(70, 10), center=True, alpha_above=(29, 190))
+    return item(c, shadow=(70, 10), center=True)
 
 
 def tree_lime():
@@ -409,7 +409,7 @@ def terminal_bus(body="#4a9fd0", stripe="#fff1e0"):
     for x in (10, 58):
         c.ellipse(x, 34, 13, 13, "#3b3352", LN)
         c.ellipse(x + 4, 38, 5, 5, "#c9c2da")
-    return item(c, shadow=(82, 9), alpha_above=(15, 215))
+    return item(c, shadow=(82, 9))
 
 
 def terminal_bus_pink():

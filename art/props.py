@@ -9,8 +9,8 @@ from fronts import LN, album, awning, cup, half_moon
 from pixel import Canvas, dark, light, mix, rgb
 
 
-def item(c, shadow=None, flat=False, overhead=False, center=False, alpha_above=None):
-    return dict(img=c.img, shadow=shadow, flat=flat, overhead=overhead, center=center, alpha_above=alpha_above)
+def item(c, shadow=None, flat=False, overhead=False, center=False):
+    return dict(img=c.img, shadow=shadow, flat=flat, overhead=overhead, center=center)
 
 
 def star(c, x, y, col):
@@ -120,11 +120,11 @@ def bus_shelter():
     c.rect(10, 37, 2, 5, LN)
     c.rect(30, 37, 2, 5, LN)
     c.rect(5, 28, 25, 1, "#dff2fb")
-    # mái kính mờ: nhìn xuyên được người đứng sau
+    # mái kính
     c.box(0, 0, 64, 10, "#9fc4dc", LN, 3)
     c.rect(2, 2, 60, 2, "#cfe8f4")
     c.rect(1, 8, 62, 1, "#5c7fa3")
-    return item(c, shadow=(60, 8), alpha_above=(8, 185))
+    return item(c, shadow=(60, 8))
 
 
 def bus_sign():
@@ -171,7 +171,7 @@ def big_screen():
     for x, y in ((8, 8), (87, 7), (80, 18), (15, 20)):
         star(c, x, y, "#fff6d0")
     c.rect(3, 28, 90, 1, "#8fd3e8")
-    return item(c, shadow=(92, 8), alpha_above=(31, 200))
+    return item(c, shadow=(92, 8))
 
 
 def tree(leaf=("#66ab7e", "#6fb586", "#92cc98"), bloom="#ffb9cb"):
@@ -187,7 +187,7 @@ def tree(leaf=("#66ab7e", "#6fb586", "#92cc98"), bloom="#ffb9cb"):
         c.ellipse(x, y, 7, 5, leaf[2])
     for x, y in ((24, 20), (10, 24), (18, 8), (5, 19), (27, 14), (14, 12)):
         c.rect(x, y, 2, 2, bloom)
-    return item(c, shadow=(30, 9), center=True, alpha_above=(34, 190))   # thấy mờ người đứng sau
+    return item(c, shadow=(30, 9), center=True)
 
 
 def tree_blossom():

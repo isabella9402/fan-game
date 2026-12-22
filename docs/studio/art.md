@@ -46,7 +46,7 @@ Kiểm xem tranh có cũ so với nguồn không: `python art\build.py --check` 
 
 Kết quả trong `src/assets/`: `area/town.street.png` (1024 × 1152), `area/town.street.over.png`, `chars/street.png` (10 hàng × 9 khung 26×40), `fonts/galmuri11-walk.woff2`, `fonts/dongle-walk.woff2`. Tổng khoảng 265 KB.
 
-- **Lớp che** chỉ chứa phần có thể che người đứng phía sau và không đè người đứng phía trước. Phần nhà, cây, mái kính, màn hình nhô lên trên được để hơi trong, nên đứng sau vẫn thấy mình. Dây đèn, đèn lồng, dây sleeve luôn ở trên đầu người.
+- **Lớp che** chỉ chứa phần có thể che người đứng phía sau và không đè người đứng phía trước. Cả lớp che để trong (độ đậm tối đa 100/255; màn hình, bảng tin, poster còn 65–75; `SEE_THROUGH` và `THINNER` trong `build.py`), nên đứng sau bất cứ thứ gì vẫn thấy rõ mình; không ai đứng sau thì nhìn như đặc. Dây đèn, đèn lồng, dây sleeve luôn ở trên đầu người.
 - **Đồ trong bản đồ:** ảnh canh mép trái ở `at`, đáy ở hàng cuối của móng. Cây, vòng gạch, bàn, dù, chòi, poster đứng canh giữa. Đồ thêm cho đỡ trống đều không chặn đường.
 - Chữ trong tranh chỉ là biển hiệu một hai từ (ALBUMS, CAFE, PRINT, NET CAFE, FRUIT, PHOTO, SING, POST, BUS, 24). Không có tên hay logo thật.
 
