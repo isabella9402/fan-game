@@ -17,6 +17,14 @@ Dựa trên [brief](brief.md) và [thiết kế](gdd.md). Mọi tên đang là *
 
 Thêm: idol và diễn viên không bao giờ hứa yêu đương, không ghen, không làm người chơi thấy có lỗi.
 
+### Người chơi là fan nữ lâu năm
+
+- Cô ấy đã đu K-pop lâu: viết cho người trong cuộc, cái vui là "đúng là mình hồi đó".
+- Không giải nghĩa 포카, 컴백, 스밍, 생카, 티켓팅, 최애 trong lời thoại; sổ từ (mục g) chỉ còn để tra khi muốn. Luật này đi ngược ngưỡng 14 (giải nghĩa ở lần đầu gặp), chờ chủ game chốt.
+- Đùa bằng chi tiết nhỏ mà fan cũ nhận ra ngay; không kể lại fandom là gì, không giọng hướng dẫn người mới.
+- Tiếng Hàn viết như fan Hàn nói thật, không dịch từng chữ: 반말 giữa bạn fan, từ rút gọn (컨포, 0시), đuôi "~함", "~음"; 존댓말 khi bắt chuyện người lạ để đổi card.
+- Bạn fandom (Jo, Tess, Leti) gặp trực tiếp trong thế giới pixel, không chỉ qua tin nhắn; câu bong bóng ngắn (Anh ≤ 34 ký tự, Hàn ≤ 20) nằm ở `content/walk/bubbles.json`.
+
 ## b. Fan viết online thế nào
 
 | Giọng | Tiếng Anh | Tiếng Hàn |

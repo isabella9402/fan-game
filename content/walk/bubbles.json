@@ -1,0 +1,110 @@
+[
+  {
+    "id": "walk.b01",
+    "who": "jo",
+    "en": "I said I'd sleep. I lied. LOUDLY.",
+    "ko": "잔다는 거 완전 뻥이었어!!"
+  },
+  {
+    "id": "walk.b02",
+    "who": "jo",
+    "en": "If my voice survives, I failed.",
+    "ko": "목 안 나가면 덕질 실패야!!"
+  },
+  {
+    "id": "walk.b03",
+    "who": "jo",
+    "en": "I fanchanted on the bus. Oops.",
+    "ko": "버스에서 응원법 튀어나옴"
+  },
+  {
+    "id": "walk.b04",
+    "who": "tess",
+    "en": "Traded three. Somehow own more.",
+    "ko": "셋 교환했는데 왜 늘었지?"
+  },
+  {
+    "id": "walk.b05",
+    "who": "tess",
+    "en": "Wait. Sleeve first. Then breathe.",
+    "ko": "잠깐, 슬리브부터 끼우고."
+  },
+  {
+    "id": "walk.b06",
+    "who": "tess",
+    "en": "Five pulls. Not one is my bias.",
+    "ko": "다섯 장 깠는데 최애만 없어"
+  },
+  {
+    "id": "walk.b07",
+    "who": "leti",
+    "en": "Sleeves are counted. Twice.",
+    "ko": "컵홀더 두 번 세어 놨어."
+  },
+  {
+    "id": "walk.b08",
+    "who": "leti",
+    "en": "The banner had a typo. Had.",
+    "ko": "배너 오타? 방금 잡았어."
+  },
+  {
+    "id": "walk.b09",
+    "who": "leti",
+    "en": "I'll sit down after the last cup.",
+    "ko": "마지막 잔 나가면 앉을게."
+  },
+  {
+    "id": "walk.b10",
+    "who": "passer",
+    "en": "Album day. My hands know.",
+    "ko": "앨범 오는 날. 손 떨려"
+  },
+  {
+    "id": "walk.b11",
+    "who": "passer",
+    "en": "One hour in line for a cup sleeve.",
+    "ko": "컵홀더 받으려고 한 시간 섰어"
+  },
+  {
+    "id": "walk.b12",
+    "who": "passer",
+    "en": "I saw your keychain. Hi!",
+    "ko": "키링 보고 반가워서... 안녕!"
+  },
+  {
+    "id": "walk.b13",
+    "who": "passer",
+    "en": "Um... are you here to trade too?",
+    "ko": "혹시... 포카 교환하세요?"
+  },
+  {
+    "id": "walk.b14",
+    "who": "passer",
+    "en": "Teaser at midnight. So no sleep.",
+    "ko": "티저 0시래. 잠은 글렀다"
+  },
+  {
+    "id": "walk.b15",
+    "who": "passer",
+    "en": "Comeback soon. My wallet knows.",
+    "ko": "컴백이래. 통장아 미안해"
+  },
+  {
+    "id": "walk.b16",
+    "who": "passer",
+    "en": "Muted streams don't count, bestie.",
+    "ko": "음소거 스밍은 안 쳐줘"
+  },
+  {
+    "id": "walk.b17",
+    "who": "passer",
+    "en": "Ticketing at 8. Sick since noon.",
+    "ko": "8시 티켓팅인데 벌써 체함"
+  },
+  {
+    "id": "walk.b18",
+    "who": "passer",
+    "en": "Dreamed I got front row. Rude.",
+    "ko": "1열 잡았는데 꿈이었어"
+  }
+]
