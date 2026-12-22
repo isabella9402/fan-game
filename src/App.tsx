@@ -10,7 +10,7 @@ import { Recap } from './apps/Recap';
 import { Title } from './apps/Title';
 import { Ticket } from './minigames/ticket/Ticket';
 import { gameStore, useGame, type Notice } from './store';
-import type { SaveV1 } from './engine/types';
+import type { SaveV2 } from './engine/types';
 import { unlockAudio } from './ui/audio';
 import { screenGuard, useGuard } from './ui/guard';
 import { Fps } from './ui/Fps';
@@ -27,10 +27,11 @@ const NOTICES: Record<Exclude<Notice, null>, string> = {
 
 const showFps = new URLSearchParams(location.search).get('fps') === '1';
 
-/** Seats keep going while the page is shut, so a live sale skips the title screen. */
+/** Once you are in line the clock does not wait, so a live rush skips the title screen. */
 const saleIsLive = () => {
   const { at, rush } = gameStore().getState().save;
-  return at.phase === 'milestone' && !!rush && !['sit', 'jo-offer', 'won', 'lost'].includes(rush.stage);
+  // Before the booking press the title stays: its Continue tap is what allows the countdown sound.
+  return at.phase === 'milestone' && !!rush && ['queue', 'captcha', 'map', 'night', 'pay'].includes(rush.stage);
 };
 
 /** Visible seconds on game screens, filed under the current week. */
@@ -54,7 +55,7 @@ function useWeekTimer(running: boolean) {
   }, [running]);
 }
 
-function Game({ save, paused, onNew, onStats }: { save: SaveV1; paused: boolean; onNew: () => void; onStats: () => void }) {
+function Game({ save, paused, onNew, onStats }: { save: SaveV2; paused: boolean; onNew: () => void; onStats: () => void }) {
   const { phase, ref, week } = save.at;
   if (phase === 'milestone') return ref === 'end' ? <End save={save} onNew={onNew} onStats={onStats} /> : <Ticket save={save} />;
   // A new key per story, so each one starts scrolled to the top.

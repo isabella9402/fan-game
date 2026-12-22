@@ -3,14 +3,15 @@
 import { useLayoutEffect, useRef, useState, type MouseEvent } from 'react';
 import { currentChat, currentEvent } from '../engine/step';
 import { content } from '../content/load';
-import type { SaveV1 } from '../engine/types';
+import type { SaveV2 } from '../engine/types';
 
 const GUARD_MS = 500; // longer than a double tap, shorter than reading anything
+const RUSH_MS = 400; // the rush runs on a clock: just past a double tap
 const RESULT_MS = 800; // a result can appear while the player is still hammering keys
 
 export type ChatMode = 'arriving' | 'choices' | 'reply' | 'end';
 
-export function chatMode(save: SaveV1): ChatMode | null {
+export function chatMode(save: SaveV2): ChatMode | null {
   const now = currentChat(save, content);
   if (!now) return null;
   if (now.picked !== undefined) return 'reply';
@@ -19,15 +20,16 @@ export function chatMode(save: SaveV1): ChatMode | null {
 }
 
 /** What is under the thumb right now, and for how long a fresh one ignores taps. */
-export function screenGuard(save: SaveV1): [key: string, ms: number] {
+export function screenGuard(save: SaveV2): [key: string, ms: number] {
   const { week, phase, ref, step } = save.at;
   const base = `${week}.${phase}.${ref}`;
   const rush = save.rush;
   if (phase === 'milestone' && rush) {
-    const key = `${base}.${rush.stage}.${rush.tabUsed}.${rush.misses}`;
-    // The queue has nothing to tap, so the map takes a seat tap at once: seats are going.
-    if (rush.stage === 'map' && rush.misses === 0) return [key, 0];
-    return [key, rush.stage === 'won' || rush.stage === 'lost' ? RESULT_MS : GUARD_MS];
+    const needsLogin = rush.pressAt > 0 && !rush.loggedIn;
+    const onMap = rush.stage === 'map' && rush.section !== null;
+    const key = `${base}.${rush.stage}.${rush.notOpen}.${needsLogin}.${rush.onTab}.${onMap}`;
+    const late = rush.stage === 'won' || rush.stage === 'lost' || rush.stage === 'jo-offer';
+    return [key, late ? RESULT_MS : RUSH_MS];
   }
   // Chat bubbles arriving do not move any button, so they are one screen.
   if (phase === 'chat') {

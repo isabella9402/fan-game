@@ -1,7 +1,7 @@
 import * as B from '../engine/balance';
 import { confirmReason, lockReason, preview } from '../engine/step';
 import { startRush, tripCost } from '../engine/ticket';
-import { ACTION_IDS, type ActionId, type ConfirmReason, type LockReason, type SaveV1 } from '../engine/types';
+import { ACTION_IDS, type ActionId, type ConfirmReason, type LockReason, type SaveV2 } from '../engine/types';
 import { Screen } from '../ui/Screen';
 import { useGame } from '../store';
 
@@ -11,7 +11,7 @@ export const ACTIONS: Record<ActionId, { name: string; gain: string }> = {
   content: { name: 'Watch clips', gain: 'Your group cheers you up' },
   rest: { name: 'Rest', gain: 'Sleep early' },
   work: { name: 'Work a shift', gain: 'Earn coins' },
-  practice: { name: 'Practice tap', gain: 'Wider ticket timing. Once only' },
+  practice: { name: 'Practice tickets', gain: 'Faster ticket hands. Once only' },
 };
 
 const LOCKED: Record<LockReason, string> = {
@@ -30,7 +30,7 @@ const REFUSED: Record<Exclude<ConfirmReason, 'week-not-full'>, string> = {
 const signed = (n: number) => (n > 0 ? `+${n}` : `${n}`);
 
 /** Only what would really change, so a full energy bar does not promise +4. */
-function delta(save: SaveV1, id: ActionId) {
+function delta(save: SaveV2, id: ActionId) {
   const before = preview(save);
   const after = preview(save, [...save.plan, id]);
   const parts = [
@@ -43,7 +43,7 @@ function delta(save: SaveV1, id: ActionId) {
 }
 
 /** The real price for this player: the engine decides whether Jo shares the room. */
-function goal(save: SaveV1) {
+function goal(save: SaveV2) {
   const { week } = save.at;
   if (save.ticket === 'won') return 'You have your ticket.';
   const { close } = startRush('first', false, save.bond.c ?? 0);
@@ -52,7 +52,14 @@ function goal(save: SaveV1) {
   return `Tickets open ${week === B.SALE_WEEK ? 'this week' : `in week ${B.SALE_WEEK}`}. ${need}`;
 }
 
-export function Plan({ save }: { save: SaveV1 }) {
+/** What practicing is still good for, in the engine's numbers. */
+function practiceGain(week: number) {
+  const night = `night refresh ${B.NIGHT_COOLDOWN_S.practiced} s`;
+  if (week > B.SALE_WEEK) return `Faster ${night}. Once only`;
+  return `Booking forgives ${B.GRACE_S.practiced} s, easier code, ${night}`;
+}
+
+export function Plan({ save }: { save: SaveV2 }) {
   const dispatch = useGame((s) => s.dispatch);
   const after = preview(save);
   const refused = confirmReason(save);
@@ -94,8 +101,7 @@ export function Plan({ save }: { save: SaveV1 }) {
       <div className="cards thumb-zone">
         {ACTION_IDS.map((id) => {
           const why = lockReason(save, id);
-          // The countdown is only in the first sale; say so rather than sell a dead card.
-          const gain = id === 'practice' && save.at.week > B.SALE_WEEK ? 'No countdown left to use it' : ACTIONS[id].gain;
+          const gain = id === 'practice' ? practiceGain(save.at.week) : ACTIONS[id].gain;
           return (
             <button key={id} className="action" disabled={why !== null} data-action={id} onClick={() => dispatch({ type: 'plan', id })}>
               <b>{ACTIONS[id].name}</b>

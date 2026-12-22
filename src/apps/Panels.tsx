@@ -1,6 +1,6 @@
 // Overlays: settings, prototype stats, new-game confirm.
 import { Screen } from '../ui/Screen';
-import { formatOffset, prefs, usePrefs } from '../ui/prefs';
+import { prefs, usePrefs, type TicketStat } from '../ui/prefs';
 
 export function Toggle({ label, on, onChange }: { label: string; on: boolean; onChange: (on: boolean) => void }) {
   return (
@@ -11,10 +11,19 @@ export function Toggle({ label, on, onChange }: { label: string; on: boolean; on
   );
 }
 
-export const RelaxedToggle = () => {
-  const relaxed = usePrefs((p) => p.relaxed);
-  return <Toggle label="Relaxed mode: slower seats" on={relaxed} onChange={(v) => prefs.setState({ relaxed: v })} />;
-};
+/** The numbers to compare with the bot's assumed player (ticketing.md, i). */
+function attempt(t: TicketStat) {
+  const parts = [
+    `Week ${t.week} ticket: ${t.result === 'friend' ? 'won for Tess' : (t.result ?? 'not finished')}`,
+    t.reason && `reason ${t.reason}`,
+    t.ownReason && t.ownReason !== t.reason && `own machine ${t.ownReason}`,
+    t.number !== undefined && `queue number ${t.number}`,
+    t.captchaS !== undefined && `security characters ${t.captchaS.toFixed(1)} s`,
+    t.firstTapS !== undefined && `first seat tap ${t.firstTapS.toFixed(1)} s`,
+    t.hitTaken !== undefined && `already taken ${t.hitTaken}`,
+  ];
+  return parts.filter(Boolean).join(', ');
+}
 
 export function Settings({ onClose, onTitle, onStats }: { onClose: () => void; onTitle?: () => void; onStats?: () => void }) {
   const muted = usePrefs((p) => p.muted);
@@ -33,7 +42,7 @@ export function Settings({ onClose, onTitle, onStats }: { onClose: () => void; o
     >
       <h2>Settings</h2>
       <Toggle label="Sound" on={!muted} onChange={(v) => prefs.setState({ muted: !v })} />
-      <RelaxedToggle />
+      <p className="muted">Relaxed mode is chosen when you sit down to buy tickets.</p>
       <p className="muted">No sound on iPhone? Check the silent switch.</p>
     </Screen>
   );
@@ -65,10 +74,7 @@ export function Stats({ onClose }: { onClose: () => void }) {
                 </li>
               ))}
               {run.tickets.map((t) => (
-                <li key={`t${t.week}`}>
-                  Week {t.week} ticket: {t.result === 'friend' ? 'won for Tess' : (t.result ?? 'not finished')}
-                  {t.offsetMs !== undefined && `, tapped ${formatOffset(t.offsetMs)}`}
-                </li>
+                <li key={`t${t.week}`}>{attempt(t)}</li>
               ))}
             </ul>
           </div>

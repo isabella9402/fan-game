@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 
 /** Scrolling content on top, buttons pinned under the thumb. */
 export function Screen({
@@ -25,14 +25,4 @@ export function Screen({
       {actions && <div className="actions">{actions}</div>}
     </section>
   );
-}
-
-/** False for a moment after mounting, so a double tap cannot spill into the next screen. */
-export function useReady(ms: number) {
-  const [ready, setReady] = useState(false);
-  useEffect(() => {
-    const id = setTimeout(() => setReady(true), ms);
-    return () => clearTimeout(id);
-  }, [ms]);
-  return ready;
 }

@@ -8,7 +8,13 @@ const MAX_RUNS = 10; // an owner session is a few runs; keep the stored list sma
 export interface TicketStat {
   week: number;
   result?: 'won' | 'lost' | 'friend' | 'faked';
-  offsetMs?: number;
+  reason?: string;
+  /** Why your own machine failed before Jo's tab. */
+  ownReason?: string;
+  number?: number;
+  captchaS?: number;
+  firstTapS?: number;
+  hitTaken?: number;
 }
 export interface Run {
   started: number;
@@ -57,18 +63,7 @@ function editRun(edit: (run: Run) => Run) {
 export const addWeekTime = (week: number, seconds: number) =>
   editRun((run) => ({ ...run, weeks: { ...run.weeks, [week]: (run.weeks[week] ?? 0) + seconds } }));
 
+/** One entry per rush; a reload of the result screen writes the same facts again. */
 export function noteTicket(stat: TicketStat) {
-  const old = prefs.getState().runs.at(-1)?.tickets.find((t) => t.week === stat.week);
-  // A reload shows the same result again; do not let it overwrite "faked".
-  if (old?.result === 'faked' && stat.result === 'lost') return;
-  editRun((run) => ({
-    ...run,
-    tickets: [...run.tickets.filter((t) => t.week !== stat.week), { ...old, ...stat }],
-  }));
+  editRun((run) => ({ ...run, tickets: [...run.tickets.filter((t) => t.week !== stat.week), stat] }));
 }
-
-export const formatOffset = (ms: number) => `${Math.abs(Math.round(ms))} ms ${ms < 0 ? 'early' : 'late'}`;
-
-/** For the player: big misses read better in seconds. */
-export const sayOffset = (ms: number) =>
-  Math.abs(ms) < 1000 ? formatOffset(ms) : `${(Math.abs(ms) / 1000).toFixed(1)} s ${ms < 0 ? 'early' : 'late'}`;

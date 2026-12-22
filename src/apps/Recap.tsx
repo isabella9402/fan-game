@@ -2,19 +2,17 @@ import { content } from '../content/load';
 import * as B from '../engine/balance';
 import { nothingToBuy, unreadPosts } from '../engine/step';
 import { startRush, tripCost } from '../engine/ticket';
-import type { SaveV1 } from '../engine/types';
+import type { SaveV2 } from '../engine/types';
 import { Screen } from '../ui/Screen';
 import { usePrefs } from '../ui/prefs';
 import { useGame } from '../store';
 import { Posts } from './News';
 
-export function Recap({ save }: { save: SaveV1 }) {
+export function Recap({ save }: { save: SaveV2 }) {
   const dispatch = useGame((s) => s.dispatch);
   const seconds = usePrefs((p) => p.runs.at(-1)?.weeks[save.at.week] ?? 0);
   const posts = unreadPosts(save, content);
   const last = save.at.week >= B.WEEKS;
-  const { normal, practiced } = B.PRESS_WINDOWS;
-  const sec = (ms: number) => `${ms / 1000} s`;
   const rows = [
     ['Energy', save.flags['week.energy'] ?? save.energy, save.energy],
     ['Coins', save.flags['week.money'] ?? save.money, save.money],
@@ -43,10 +41,12 @@ export function Recap({ save }: { save: SaveV1 }) {
           ))}
         </tbody>
       </table>
-      {save.plan.includes('practice') && save.at.week <= B.SALE_WEEK && (
+      {save.plan.includes('practice') && (
         <p className="card">
-          Practice paid off: your tap window is wider. Front of the queue within {sec(practiced.front)} of zero (was{' '}
-          {sec(normal.front)}), middle within {sec(practiced.middle)} (was {sec(normal.middle)}).
+          {save.at.week <= B.SALE_WEEK
+            ? `Practice paid off. On ticket day a booking press is forgiven ${B.GRACE_S.practiced} s (was ${B.GRACE_S.normal} s), and seats sell slower while you type the code (only ${B.PRACTICE_CAPTCHA_SHARE * 100}% of that time counts). `
+            : 'Practice paid off. '}
+          In the night round you can refresh every {B.NIGHT_COOLDOWN_S.practiced} s (was {B.NIGHT_COOLDOWN_S.normal} s).
         </p>
       )}
       {nothingToBuy(save) && (

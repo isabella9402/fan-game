@@ -1,12 +1,14 @@
-// Plays all 7 weeks three times on the built game and checks what QA found: reloads in every
-// phase, double taps, arriving chat bubbles, both kinds of miss, the Tess case and blocked saves.
-// Usage: npm run build, then node scripts/smoke.mjs
+// Plays the built game end to end: two full 7-week runs (a clean win; two misses and the home
+// ending), then every branch of the ticket rush from saves built by the engine, and the earlier
+// double-tap, stale-tab and sideways checks. Usage: npm run build, then node scripts/smoke.mjs
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import {
-  advance, fillPlan, openPage, pressCountdown, readSave, SAVE_KEY, screenName, serve, settled, takeSeat, tap, URL_BASE,
+  advance, book, catchNightSeat, fillPlan, holdSeat, inject, loadEngine, openPage, openSection, payNow, pool, prepare,
+  readSave, rushSave, SAVE_KEY, screenName, serve, settled, sit, stage, tap, typeCaptcha, URL_BASE, winSale,
 } from './lib.mjs';
 
+const E = await loadEngine();
 const server = await serve();
 const browser = await chromium.launch();
 const errors = [];
@@ -14,7 +16,10 @@ const PHONE = { width: 390, height: 844 };
 
 const comparable = ({ savedAt, ...rest }) => rest;
 const heading = (page) => page.locator('.body h2').first().textContent();
+const text = (page) => page.locator('.body').innerText();
 const choiceCount = async (page) => Object.keys((await readSave(page))?.choices ?? {}).length;
+const rushOf = async (page) => (await readSave(page)).rush;
+const continueOn = (page) => tap(page, 'Continue');
 
 /** Two thumb taps 80 ms apart on the same spot. */
 async function doubleTap(page, locator) {
@@ -40,20 +45,6 @@ async function reload(page, where) {
   if ((await screenName(page)) === 'title') await tap(page, 'Continue');
   assert.equal(await screenName(page), screen, `${where}: screen after reload`);
   assert.deepEqual(comparable(await readSave(page)), comparable(before), `${where}: save after reload`);
-}
-
-async function reloadOnMap(page) {
-  await page.locator('.seats').waitFor();
-  const before = (await readSave(page)).rush;
-  const free = await page.locator('.seat.free').count();
-  await page.waitForTimeout(1100);
-  await page.reload();
-  // A live sale skips the title: seats are going.
-  assert.equal(await screenName(page), 'ticket-map', 'mid-map reload lands on the map');
-  const after = (await readSave(page)).rush;
-  assert.deepEqual([after.seats, after.mapAt, after.group], [before.seats, before.mapAt, before.group], 'same map carries on');
-  const left = await page.locator('.seat.free').count();
-  assert.ok(left < free, `time away still takes seats (${free} -> ${left})`);
 }
 
 /** Bubbles come on their own, and not while the tab is hidden. */
@@ -85,7 +76,8 @@ async function doubleTapStory(page, name) {
   if (choosing) assert.deepEqual((await readSave(page)).at, step, `${name}: a double tap skipped the reply`);
 }
 
-async function play({ label, plans, rush, onRecap, ending, answer }) {
+/** Seven weeks through the UI; `rush` handles the ticket days. */
+async function playWeeks({ label, plans, rush, ending, answer }) {
   const page = await openPage(browser, PHONE, errors);
   await tap(page, 'Start');
   const reloaded = new Set();
@@ -95,7 +87,7 @@ async function play({ label, plans, rush, onRecap, ending, answer }) {
     await reload(page, `${label} ${key}`);
   };
   const weeks = new Set();
-  const seen = { arrival: false, jo: false };
+  let arrival = false;
 
   for (let i = 0; i < 600; i++) {
     await settled(page);
@@ -107,10 +99,10 @@ async function play({ label, plans, rush, onRecap, ending, answer }) {
       assert.equal(weeks.size, 7, `${label}: weeks seen`);
       await once('end');
       for (const phase of ['news', 'plan', 'live', 'chat', 'recap']) assert.ok(reloaded.has(phase), `${label}: no reload in ${phase}`);
-      return { page, seen, reloaded };
+      return { page, arrival };
     }
     if (name.startsWith('ticket-')) {
-      await rush(page, save, once);
+      await rush(page, save);
       continue;
     }
     if (name === 'plan' && !reloaded.has('plan')) {
@@ -120,14 +112,10 @@ async function play({ label, plans, rush, onRecap, ending, answer }) {
       await page.locator('.slot.filled').click();
     }
     if (name !== 'plan' && save) await once(name);
-    if (name === 'chat') {
-      if (!seen.arrival && (await page.getByRole('button', { name: 'Show all messages' }).count())) {
-        await checkArrival(page);
-        seen.arrival = true;
-      }
-      if ((await page.locator('.thread').innerText()).includes('that one hurt')) seen.jo = true;
+    if (name === 'chat' && !arrival && (await page.getByRole('button', { name: 'Show all messages' }).count())) {
+      await checkArrival(page);
+      arrival = true;
     }
-    if (name === 'recap') await onRecap?.(page, save);
     if (name === 'recap' && save.at.week === 7) {
       await doubleTap(page, page.locator('.actions button.primary'));
       await settled(page);
@@ -142,101 +130,250 @@ async function play({ label, plans, rush, onRecap, ending, answer }) {
   throw new Error(`${label}: never finished`);
 }
 
-const factsText = (page) => page.locator('.body').innerText();
+// ---------- full runs ----------
 
-async function winRun() {
-  const { page, seen } = await play({
-    label: 'run 1 (win)',
+async function cleanWin() {
+  const { page, arrival } = await playWeeks({
+    label: 'full win',
     ending: 'end-concert',
-    // Two shifts before the sale pay for the trip.
     plans: [['work', 'msg', 'rest'], ['work', 'practice', 'browse'], ['msg', 'rest', 'content'], ['msg', 'work', 'rest']],
-    onRecap: async (p, save) => {
-      if (save.plan.includes('practice')) assert.match(await factsText(p), /window is wider.*0\.6 s of zero/s);
-    },
-    rush: async (p, save, once) => {
-      await once('ticket-choose');
-      // Slower seats so the reload check cannot run out of them.
-      await tap(p, p.getByRole('button', { name: /Relaxed mode/ }));
-      await tap(p, p.locator('[data-tier="normal"]'));
-      await pressCountdown(p);
-      await once('ticket-queue');
-      await reloadOnMap(p);
-      // A double tap on the lowest free seat must not type on the keypad that replaces it.
-      await doubleTap(p, p.locator('.seat.free').last());
-      if ((await screenName(p)) === 'ticket-code') assert.equal((await p.locator('.typed').innerText()).trim(), '', 'a digit was typed by a double tap');
-      assert.equal(await takeSeat(p), 'ticket-won', 'front of the queue in relaxed mode gets a seat');
-      assert.match(await factsText(p), /You tapped .*front of the queue/s);
-      await once('ticket-won');
-      await tap(p, 'Continue');
+    rush: async (p) => {
+      await stage(p, 'sit');
+      // A double tap on "Sit down" must not press 예매하기, which appears under the thumb.
+      await doubleTap(p, p.locator('.actions button.primary'));
+      await stage(p, 'prep');
+      assert.equal((await rushOf(p)).earlyCount, 0, 'a double tap on Sit down pressed 예매하기');
+      await prepare(p);
+      await book(p);
+      assert.ok((await rushOf(p)).number < 1500, 'a press at 20:00:00 gets a low number');
+      await typeCaptcha(p);
+      // A double tap on a section must not take a seat.
+      await doubleTap(p, p.locator('.sections [data-section="B"]'));
+      await stage(p, 'map');
+      await holdSeat(p);
+      await doubleTap(p, p.locator('button.agree'));
+      assert.equal(await screenName(p), 'ticket-pay');
+      assert.equal((await rushOf(p)).agreed, true);
+      assert.equal(await p.locator('.methods button').count(), 0, 'saved card: two taps');
+      await p.locator('.actions button.primary').click();
+      await stage(p, 'won');
+      assert.match(await text(p), /예매가 완료되었습니다[\s\S]*You got a seat![\s\S]*row \d, seat \d[\s\S]*Queue number/);
+      await reload(p, 'result');
+      await continueOn(p);
     },
   });
-  assert.ok(seen.arrival, 'saw arriving bubbles');
+  assert.ok(arrival, 'saw arriving bubbles');
   assert.equal((await readSave(page)).ticket, 'won');
   await tap(page, 'Prototype stats');
   const stats = await page.locator('.overlay .stats').innerText();
-  assert.match(stats, /Week 7: \d+ s/);
-  assert.match(stats, /ticket: won, tapped \d+ ms (early|late)/);
-  console.log('run 1 (win): passed; double taps, arriving bubbles, reloads incl. mid seat map');
+  assert.match(stats, /ticket: won, queue number \d+, security characters [\d.]+ s, first seat tap [\d.]+ s, already taken \d/);
+  console.log('full run, win: passed; saved card, double taps, arriving bubbles, reloads, stats');
   await page.context().close();
 }
 
-async function homeRun() {
-  let misses = 0;
-  const { page, seen } = await play({
-    label: 'run 2 (home)',
+async function twoMisses() {
+  let rushes = 0;
+  const { page } = await playWeeks({
+    label: 'full home',
     ending: 'end-home',
-    plans: [['work', 'msg', 'rest'], ['work', 'msg', 'browse'], ['msg', 'rest', 'content'], ['msg', 'work', 'rest']],
-    rush: async (p, save, once) => {
-      await once('ticket-choose');
-      if (save.rush.round === 'first') {
-        await tap(p, p.locator('[data-tier="normal"]'));
-        await pressCountdown(p, 'early');
-        await p.locator('[data-reason="sold-out-before-turn"]').waitFor();
-        assert.equal(await heading(p), 'Sold out before your turn');
-        assert.match(await factsText(p), /You tapped [\d.]+ s early.*back of the queue.*Next time: Within 0\.4 s of zero puts you at the front \(0\.6 s with practice\)/s);
-      } else {
-        await tap(p, 'Prototype: fake a miss');
-        assert.equal(await heading(p), 'No seat this year');
-      }
-      misses++;
-      await tap(p, 'Continue');
-    },
-  });
-  assert.equal(misses, 2, 'missed the sale and the returns');
-  assert.ok(seen.jo, "Jo's message after the second miss");
-  assert.match(await factsText(page), /The jar by the window says NEXT YEAR/);
-  console.log("run 2 (home): passed; back of queue sold out, second miss, Jo's message, jar ending");
-  await page.context().close();
-}
-
-async function tessRun() {
-  let nothing = false;
-  const { page } = await play({
-    label: 'run 3 (Tess)',
-    ending: 'end-home',
-    plans: [['rest', 'content', 'rest']],
-    // Last answers raise the bond less: Jo does not share the room, so week 6 is out of reach.
+    plans: [['rest', 'work', 'content'], ['work', 'rest', 'browse']],
+    // Last answers and no messages: Jo's bond stays low, so no second tab.
     answer: 'last',
-    onRecap: async (p, save) => {
-      if (save.at.week !== 6) return;
-      assert.match(await factsText(p), /none for you this time.*Tess already has her seat/s);
-      nothing = true;
-    },
-    rush: async (p, save, once) => {
-      await once('ticket-choose');
-      await tap(p, 'Tap for Tess (costs you nothing)');
-      await pressCountdown(p);
-      await p.locator('.seats').waitFor();
-      assert.equal(await takeSeat(p), 'ticket-won');
-      assert.equal(await heading(p), 'You got Tess her seat!');
-      await tap(p, 'Continue');
+    rush: async (p, save) => {
+      await sit(p);
+      if (save.rush.round === 'first') {
+        await prepare(p);
+        await book(p, { late: 3200 });
+        await stage(p, 'lost');
+        assert.equal(await heading(p), 'Sold out before your turn');
+        assert.match(await text(p), /You pressed 3\.\d s after opening and got number [\d,]+\.[\s\S]*Next time:/);
+      } else {
+        await typeCaptcha(p);
+        await stage(p, 'night');
+        await stage(p, 'lost', 60_000);
+        assert.equal(await heading(p), 'No seat this tour');
+        assert.match(await text(p), /3 seats came back tonight, 3 of them in a section you did not have open/);
+      }
+      rushes++;
+      await continueOn(p);
     },
   });
-  assert.ok(nothing, 'week 6 says there is nothing to buy');
-  assert.match(await factsText(page), /Tess got in/);
-  console.log('run 3 (Tess): passed; proxy win, nothing to buy in week 6');
+  assert.equal(rushes, 2, 'missed the sale and the night');
+  assert.match(await text(page), /The jar by the window says NEXT YEAR/);
+  console.log('full run, home: passed; sold out before your turn, night missed, jar ending');
   await page.context().close();
 }
+
+// ---------- rush branches ----------
+
+async function open(options) {
+  const page = await openPage(browser, PHONE, errors);
+  await inject(page, rushSave(E, options));
+  return page;
+}
+
+async function earlyThenRefresh() {
+  const page = await open({});
+  await sit(page);
+  await prepare(page);
+  await tap(page, page.locator('.actions button.big'));
+  await stage(page, 'notopen');
+  assert.match(await text(page), /예매 오픈 전입니다/);
+  await tap(page, page.locator('.body button.wide'));
+  await stage(page, 'prep');
+  await book(page);
+  await stage(page, 'queue');
+  assert.equal((await rushOf(page)).earlyCount, 1);
+  await page.context().close();
+  console.log('rush: early press, refresh, press again');
+}
+
+async function phoneClock() {
+  // Slow phone by more than 2.6 s: pressing on its 20:00 is after the seats are gone.
+  const slow = await open({ seed: (seed) => E.ticket.skewMs({ seed }) < -2700 });
+  await sit(slow);
+  await prepare(slow, { clock: false });
+  assert.equal(await slow.getByTestId('server-clock').count(), 0, 'no server time before 서버시간');
+  await book(slow, { by: 'phone' });
+  await stage(slow, 'lost');
+  assert.match(await text(slow), /Your phone is [23]\.\d s slow[\s\S]*Next time: Open 서버시간/);
+  await slow.context().close();
+  const fast = await open({ seed: (seed) => E.ticket.skewMs({ seed }) > 1500 });
+  await sit(fast);
+  await prepare(fast, { clock: false });
+  await book(fast, { by: 'phone' });
+  await stage(fast, 'notopen');
+  await fast.context().close();
+  console.log('rush: pressing by the phone clock, slow (sold out) and fast (not open)');
+}
+
+async function alreadyTaken() {
+  const page = await open({ seed: (seed) => E.ticket.crowdOf({ seed }) < 0.8 });
+  await sit(page);
+  await prepare(page);
+  await book(page);
+  await typeCaptcha(page);
+  await openSection(page, 'B');
+  await page.waitForTimeout(2500);
+  // A dot that was free on the snapshot and has been taken since.
+  const rush = await rushOf(page);
+  const then = E.ticket.saleSeats(rush, 'B', rush.snapAt);
+  const now = E.ticket.saleSeats(rush, 'B', Date.now());
+  const gone = then.find((cell) => !now.includes(cell));
+  assert.ok(gone !== undefined, 'someone bought a seat meanwhile');
+  await page.locator('.seat').nth(gone).click();
+  assert.match(await text(page), /이미 선택된 좌석입니다[\s\S]*Back rows are safer/);
+  assert.equal((await rushOf(page)).misses, 1);
+  await holdSeat(page);
+  await payNow(page);
+  await stage(page, 'won');
+  await page.context().close();
+  console.log('rush: already-taken hit, then a second pick');
+}
+
+async function unsavedCard() {
+  const page = await open({});
+  await sit(page);
+  await prepare(page, { method: null });
+  await book(page);
+  await typeCaptcha(page);
+  await holdSeat(page);
+  await stage(page, 'pay');
+  await tap(page, page.locator('.methods button').nth(1));
+  assert.match(await text(page), /국내 은행 계좌로만 입금할 수 있습니다/);
+  await page.locator('button.agree').click();
+  assert.equal(await page.locator('.actions button.primary').isDisabled(), true, 'cannot pay by bank transfer');
+  await page.locator('.methods button').nth(0).click();
+  await page.locator('.actions button.primary').click();
+  await page.getByText('카드 인증 중입니다.').waitFor();
+  await stage(page, 'won');
+  await page.context().close();
+  console.log('rush: unsaved card, bank transfer refused, card verified');
+}
+
+async function paymentTimeout() {
+  const page = await open({});
+  await sit(page);
+  await prepare(page);
+  await book(page);
+  await typeCaptcha(page);
+  await holdSeat(page);
+  await stage(page, 'pay');
+  await stage(page, 'lost', 25_000);
+  assert.match(await text(page), /결제 시간이 초과되었습니다[\s\S]*not finished within 15 seconds/);
+  await page.context().close();
+  console.log('rush: payment timeout');
+}
+
+async function reloadInQueue() {
+  const page = await open({});
+  await sit(page);
+  await prepare(page);
+  await book(page, { late: 300 });
+  await stage(page, 'queue');
+  const before = await rushOf(page);
+  // The trap asks first; cancel keeps the place.
+  await tap(page, page.locator('button.trap'));
+  await tap(page, page.locator('.dialog button.primary'));
+  assert.equal((await rushOf(page)).number, before.number);
+  await page.waitForTimeout(800);
+  await page.reload();
+  await stage(page, 'queue');
+  const after = await rushOf(page);
+  assert.ok(after.reloaded && after.number > before.number + 1000, `the place is lost: ${before.number} -> ${after.number}`);
+  await page.context().close();
+  console.log('rush: reload in the queue loses the place; cancel does not');
+}
+
+async function joTab() {
+  // A quiet night: the tab holds only 7 seats.
+  const page = await open({ bond: 8, seed: (seed) => E.ticket.crowdOf({ seed }) < 0.8 });
+  await sit(page);
+  await prepare(page);
+  await book(page, { late: 3200 });
+  await stage(page, 'jo-offer');
+  assert.match(await text(page), /You pressed 3\.\d s after opening/);
+  await tap(page, "Use Jo's tab");
+  await stage(page, 'sections');
+  await holdSeat(page);
+  await payNow(page);
+  await stage(page, 'won');
+  await page.context().close();
+  console.log("rush: sold out, Jo's tab, won on it");
+}
+
+async function nightWin() {
+  const page = await open({ week: 6, saved: 'card' });
+  await sit(page);
+  await typeCaptcha(page);
+  await stage(page, 'night');
+  await catchNightSeat(page, E);
+  await payNow(page);
+  await stage(page, 'won');
+  assert.equal((await readSave(page)).ticket, 'won');
+  await page.context().close();
+  console.log('rush: night round won');
+}
+
+async function tess() {
+  const page = await open({ money: 100 });
+  assert.match(await text(page), /Tap for Tess/);
+  await sit(page);
+  await prepare(page, { method: null });
+  await book(page);
+  await typeCaptcha(page);
+  assert.equal(await page.locator('.sections [data-section="A"]').isDisabled(), true, 'no floor seats for Tess');
+  await holdSeat(page);
+  await payNow(page);
+  await stage(page, 'won');
+  assert.match(await text(page), /You got Tess her seat![\s\S]*coins stay with you/);
+  const save = await readSave(page);
+  assert.deepEqual([save.money, save.ticket, save.flags['ticket.friend']], [100, 'lost', 1]);
+  await page.context().close();
+  console.log('rush: the Tess case');
+}
+
+// ---------- the rest of the game ----------
 
 async function edges() {
   const page = await openPage(browser, PHONE, errors);
@@ -254,10 +391,8 @@ async function edges() {
   await fillPlan(page, ['rest', 'work', 'content']);
   await page.locator('.slot.filled').first().click();
   await page.locator('[data-action="content"]').click();
-  assert.equal(await page.locator('.actions button').isDisabled(), true);
   assert.equal(await page.locator('.actions button').textContent(), 'Too tired for that shift');
 
-  // Sideways phone.
   await page.setViewportSize({ width: 844, height: 390 });
   assert.ok(await page.getByText('Please turn your phone upright').isVisible());
   assert.ok(await page.locator('.phone').isHidden());
@@ -270,24 +405,33 @@ async function edges() {
   await tap(other, other.locator('.slot.filled').first());
   await page.locator('.slot.filled').first().click();
   assert.equal(await screenName(page), 'blocked');
-  assert.match(await factsText(page), /open in another tab\. Reload to continue/);
+  assert.match(await text(page), /open in another tab\. Reload to continue/);
   assert.equal(await page.locator('button').count(), 1, 'only Reload is offered');
 
   await page.evaluate((key) => localStorage.setItem(key, '{"v":99}'), SAVE_KEY);
   await page.reload();
   assert.equal(await screenName(page), 'blocked');
-  assert.match(await factsText(page), /newer version/);
+  assert.match(await text(page), /newer version/);
   assert.equal(await page.getByRole('button', { name: 'Start' }).count(), 0, 'no Start on a newer save');
-  console.log('edges: passed; refused plan, sideways cover, stale tab, newer save');
   await page.context().close();
+  console.log('edges: refused plan, sideways cover, stale tab, newer save');
 }
 
 let failed = false;
 try {
-  await winRun();
-  await homeRun();
-  await tessRun();
-  await edges();
+  const only = process.argv[2];
+  const all = [cleanWin, twoMisses, earlyThenRefresh, phoneClock, alreadyTaken, unsavedCard, paymentTimeout, reloadInQueue, joTab, nightWin, tess, edges];
+  await pool(
+    all.filter((task) => !only || task.name === only).map((task) => async () => {
+      try {
+        await task();
+      } catch (e) {
+        e.message = `${task.name}: ${e.message}`;
+        throw e;
+      }
+    }),
+    4,
+  );
   assert.deepEqual(errors, [], 'page errors');
   console.log('smoke: all passed, 0 page errors');
 } catch (e) {
@@ -296,5 +440,6 @@ try {
 } finally {
   await browser.close();
   server.close();
+  await E.close();
 }
-if (failed) process.exit(1);
+process.exit(failed ? 1 : 0);
