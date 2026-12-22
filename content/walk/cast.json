@@ -1,0 +1,23 @@
+{
+  "area": "town.street",
+  "start": "start",
+  "people": [
+    {"id": "jo", "sprite": "jo", "spot": "jo", "facing": "down"},
+    {"id": "tess", "sprite": "tess", "spot": "tess", "facing": "up"},
+    {"id": "leti", "sprite": "leti", "spot": "leti", "facing": "down"},
+    {"id": "passer.01", "sprite": "passer.a", "spot": "queue-1", "facing": "up"},
+    {"id": "passer.02", "sprite": "passer.b", "spot": "queue-2", "facing": "right"},
+    {"id": "passer.03", "sprite": "passer.c", "spot": "queue-3", "facing": "down"},
+    {"id": "passer.04", "sprite": "passer.d", "spot": "queue-4", "facing": "right"}
+  ],
+  "crowd": [
+    {"route": "street-north", "count": 4},
+    {"route": "street-south", "count": 4},
+    {"route": "cross-west", "count": 3},
+    {"route": "cross-east", "count": 3},
+    {"route": "cross-middle", "count": 3},
+    {"route": "bus-loop", "count": 2},
+    {"route": "far-pavement", "count": 2},
+    {"route": "park", "count": 2}
+  ]
+}

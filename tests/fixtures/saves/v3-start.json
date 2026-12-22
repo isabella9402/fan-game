@@ -1,0 +1,42 @@
+{
+  "v": 3,
+  "route": "kpop",
+  "savedAt": 1766400000002,
+  "build": "fixture",
+  "player": {
+    "name": "",
+    "look": ""
+  },
+  "at": {
+    "year": 1,
+    "chapter": 1,
+    "week": 1,
+    "phase": "plan"
+  },
+  "energy": 10,
+  "money": 100,
+  "bond": {
+    "c": 3
+  },
+  "bias": null,
+  "plan": [],
+  "flags": {
+    "week.energy": 10,
+    "week.money": 100,
+    "week.bond": 3
+  },
+  "choices": {},
+  "seen": [
+    "proto.p01",
+    "proto.p24",
+    "proto.p02"
+  ],
+  "cards": {},
+  "memories": [],
+  "terms": [],
+  "games": {},
+  "ticket": "pending",
+  "rush": null,
+  "queue": [],
+  "rng": 11
+}

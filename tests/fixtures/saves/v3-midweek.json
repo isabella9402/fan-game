@@ -1,0 +1,74 @@
+{
+  "v": 3,
+  "route": "kpop",
+  "savedAt": 1766400000044,
+  "build": "fixture",
+  "player": {
+    "name": "",
+    "look": ""
+  },
+  "at": {
+    "year": 1,
+    "chapter": 1,
+    "week": 3,
+    "phase": "chat",
+    "ref": "proto.c14",
+    "step": "0"
+  },
+  "energy": 4,
+  "money": 180,
+  "bond": {
+    "c": 7
+  },
+  "bias": null,
+  "plan": [
+    "browse",
+    "msg",
+    "work"
+  ],
+  "flags": {
+    "week.energy": 8,
+    "week.money": 160,
+    "week.bond": 6
+  },
+  "choices": {
+    "proto.e01.s2": "c",
+    "proto.e11.s2": "b",
+    "proto.c13.2": "b",
+    "proto.e02.s2": "c",
+    "proto.e12.s2": "b",
+    "proto.c08.1": "b",
+    "proto.e03.s2": "c",
+    "proto.e13.s2": "b"
+  },
+  "seen": [
+    "proto.p01",
+    "proto.p24",
+    "proto.p02",
+    "proto.e01",
+    "proto.e11",
+    "proto.c01",
+    "proto.c13",
+    "proto.p25",
+    "proto.p03",
+    "proto.p04",
+    "proto.e02",
+    "proto.e12",
+    "proto.c02",
+    "proto.c08",
+    "proto.p21",
+    "proto.p05",
+    "proto.p06",
+    "proto.e03",
+    "proto.e13",
+    "proto.c03"
+  ],
+  "cards": {},
+  "memories": [],
+  "terms": [],
+  "games": {},
+  "ticket": "pending",
+  "rush": null,
+  "queue": [],
+  "rng": 1199730155
+}
