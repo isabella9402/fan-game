@@ -1,4 +1,5 @@
 // Numbers that set how walking feels. Speeds are tiles a second, times are ms.
+import type { SpriteId } from './types';
 
 export const STEP_MS = 1000 / 60; // vì sao: bước cố định 1/60 giây như tech.md, cùng hạt giống ra cùng kết quả
 export const MAX_TICK_MS = 250; // vì sao: tab ngủ dậy không được bắt mô phỏng cả phút trong một khung
@@ -19,3 +20,22 @@ export const BUBBLE_MS = 3500; // vì sao: đủ đọc một câu 45 ký tự
 
 export const TOUCH_CSS_PX = 44; // vì sao: vùng chạm tối thiểu của ngưỡng chất lượng
 export const CSS_PER_PX = 3; // vì sao: máy 390 px ở 3x phóng 9, một điểm tranh là 3 px CSS
+export const MARGIN_CSS = { side: 0, head: 10 } as const; // vì sao: mô phỏng chạm (tests/world-hit): nới ngang làm ô sàn bên cạnh thành nói chuyện, nới trên đầu thì không
+
+type Box = [left: number, right: number, top: number];
+export const BODY_HALF_MAX = 10; // vì sao: chóp tóc và đồ cầm tay xa hơn mức này không phải chỗ người ta chạm vào; mô phỏng: rộng hơn thì ô sàn bên cạnh thành nói chuyện
+export const BODY_BOTTOM = 2; // vì sao: viền giày thò 2 điểm tranh dưới gót ở mọi nhân vật
+// vì sao: khung thấy được của từng nhân vật khi nhìn xuống, sang phải, lên (điểm tranh quanh gót), đo từ
+// src/assets/chars/street.png; test đọc lại ảnh và báo khi hai bên lệch nhau
+export const BODIES: Record<SpriteId, [down: Box, side: Box, up: Box]> = {
+  you: [[-9, 10, -31], [-8, 8, -32], [-10, 9, -31]],
+  jo: [[-13, 12, -30], [-12, 11, -31], [-10, 12, -30]],
+  tess: [[-11, 11, -27], [-11, 8, -29], [-11, 11, -27]],
+  leti: [[-12, 10, -30], [-10, 8, -31], [-9, 13, -30]],
+  'passer.a': [[-9, 11, -31], [-8, 8, -32], [-9, 11, -31]],
+  'passer.b': [[-12, 12, -29], [-13, 8, -30], [-10, 10, -29]],
+  'passer.c': [[-12, 12, -27], [-13, 8, -28], [-9, 13, -27]],
+  'passer.d': [[-12, 13, -28], [-12, 9, -29], [-12, 12, -28]],
+  'passer.e': [[-10, 11, -34], [-9, 9, -35], [-10, 11, -34]],
+  'passer.f': [[-9, 13, -30], [-11, 8, -31], [-9, 11, -30]],
+};

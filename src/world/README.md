@@ -6,7 +6,7 @@
 ## Files
 - `content/areas/town.street.json`: the neighborhood, one connected map of 64 x 72 tiles of 16 art
   px. A screen shows about 14 x 30 tiles. Every door reaches every other within 100 tiles (20 s).
-- `content/walk/cast.json`: who stands where and how many walk each route (60 people and the player).
+- `content/walk/cast.json`: who stands where and how many walk each route (61 people and the player).
 - `content/walk/bubbles.json` (writer): `[{ "id": "walk.b01", "who": "jo"|"tess"|"leti"|"passer",
   "en": "...", "ko": "..." }]`, at most 90 English and 45 Korean characters.
 
@@ -96,7 +96,7 @@ Rows, in order (`SPRITES`): `you`, `jo`, `tess`, `leti`, `passer.a`, `passer.b`,
 | `tess` | at the album shop window | `tess` |
 | `leti` | beside the cafe queue | `leti` |
 | `passer.01`-`passer.04` | the queue at the cafe (`queue-1`..`4`) | `passer.a`-`d` |
-| `passer.05`-`passer.57` | walking the 17 routes, counts in `cast.json` | `passer.a`-`f` |
+| `passer.05`-`passer.58` | walking the 17 routes, counts in `cast.json` | `passer.a`-`f` |
 
 A tapped person says the lines of their `who` in turn (`passer` lines for any passer).
 
@@ -117,5 +117,14 @@ The walk test has no save: do not import `store.ts` from `walk.html`.
 - `free(world, tx, ty): boolean`: walkable, on the map, and nobody standing or queueing on the tile.
   Ask it before a keyboard or d-pad step.
 - `hit` takes an optional fourth argument, CSS px per art px (zoom / devicePixelRatio, default 3).
-  A person is their 26 x 40 drawn body, widened to the thumb size; of bodies under the finger the
-  front one wins.
+  It answers, in order: the person whose seen body is under the finger (the front one wins); one
+  just above a head; then, on floor the player can stand on, a walk; elsewhere anybody within a
+  thumb (44 CSS px).
+- `body(walker)`: that seen box around the feet. It is measured from the sprite sheet (`BODIES` in
+  `tune.ts`, checked by a test), cut to 10 px either side of the middle.
+
+## Footprints and doors
+- Whatever stands on the ground has a `solid`. Only flat things and things strung overhead are
+  walked over or under (`tests/world-map.test.ts` lists them).
+- Nobody stands, queues or waits on a `*-door` spot or the tile below it. The cupsleeve queue runs
+  left of the cafe door, along the window.

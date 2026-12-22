@@ -27,6 +27,6 @@
     {"route": "park-south", "count": 4},
     {"route": "terminal", "count": 5},
     {"route": "east-shops", "count": 4},
-    {"route": "east-square", "count": 2}
+    {"route": "east-square", "count": 3}
   ]
 }

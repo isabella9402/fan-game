@@ -163,7 +163,7 @@ describe('walking up to someone', () => {
   it('gives each passer a passer line', () => {
     const world = quiet();
     tap(world, { kind: 'person', id: 'passer.02' });
-    run(world, 3000);
+    arrive(world);
     expect(world.bubble!.who).toBe('passer.02');
     expect(BUBBLES.find((l) => l.id === world.bubble!.line)!.who).toBe('passer');
   });
@@ -224,10 +224,11 @@ describe('where the player stops', () => {
 
   it('never on a queue spot, even a tapped one', () => {
     const world = quiet();
-    walkTo(world, old(16, 17));
+    const second = queueSpots[1]!;
+    walkTo(world, second);
     run(world, 8000);
     expect(queueSpots).not.toContainEqual(world.player.tile);
-    expect(apart(world.player.tile, old(16, 17))).toBe(1);
+    expect(apart(world.player.tile, second)).toBe(1);
   });
 
   it('moves on if somebody has come to stand there since the order', () => {
@@ -280,32 +281,33 @@ describe('where the player stops', () => {
     }
   });
 
-  /** Sends the player to `id` with the given tiles occupied by the other named people. */
-  function talk(id: string, blocked: Tile[]) {
+  /** Sends the player to passer.02, moved to `at`, with the given tiles taken by the named ones. */
+  function talk(at: Tile, blocked: Tile[]) {
     const world = quiet();
+    put(world, 'passer.02', ...at);
     blocked.forEach(([x, y], i) => put(world, ['jo', 'tess', 'leti'][i]!, x, y));
-    tap(world, { kind: 'person', id });
+    tap(world, { kind: 'person', id: 'passer.02' });
     arrive(world);
     return world;
   }
+  const pavement: Tile = old(16, 19); // open pavement all round
 
   it('below when both sides are taken, above only when below is too', () => {
-    // queue-2 is at (16,17).
-    const below = talk('passer.02', [old(15, 17), old(17, 17)]);
-    expect(below.player.tile).toEqual(old(16, 18));
+    const below = talk(pavement, [old(15, 19), old(17, 19)]);
+    expect(below.player.tile).toEqual(old(16, 20));
     expect(below.bubble!.side).toBe('below');
     expect(below.player.dir).toBe('up');
-    const above = talk('passer.02', [old(15, 17), old(17, 17), old(16, 18)]);
-    expect(above.player.tile).toEqual(old(16, 16));
+    const above = talk(pavement, [old(15, 19), old(17, 19), old(16, 20)]);
+    expect(above.player.tile).toEqual(old(16, 18));
     expect(above.bubble!.side).toBe('above');
-    // Below queue-4 stands the cafe's sign.
-    const sign = talk('passer.04', [old(11, 17), old(13, 17)]);
-    expect(sign.player.tile).toEqual(old(12, 16));
+    // The bus shelter on one side and the bus sign below are as taken as a person.
+    const sign = talk(old(8, 20), [old(9, 20)]);
+    expect(sign.player.tile).toEqual(old(8, 19));
   });
 
   it('on a free tile even when all four sides are taken', () => {
-    const world = talk('passer.02', [old(15, 17), old(17, 17), old(16, 18)]);
-    put(world, 'passer.04', ...old(16, 16));
+    const world = talk(pavement, [old(15, 19), old(17, 19), old(16, 20)]);
+    put(world, 'passer.04', ...old(16, 18));
     world.player.tile = old(2, 17);
     tap(world, { kind: 'person', id: 'passer.02' });
     arrive(world);
@@ -336,16 +338,15 @@ describe('what is under the finger', () => {
     expect(hit(world, x + 9, y + 3)).toEqual({ kind: 'person', id: 'leti' });
   });
 
-  it('reaches at least 44 CSS px around a person, whatever the zoom', () => {
-    const world = three();
-    const [x, y] = chest(world, 'jo');
-    for (const cssPerPx of [3, 2.5, 2, 1]) {
-      const half = 22 / cssPerPx;
-      expect(hit(world, x - half, y, cssPerPx)).toEqual({ kind: 'person', id: 'jo' });
-      expect(hit(world, x, y - half, cssPerPx)).toEqual({ kind: 'person', id: 'jo' });
+  it('reaches a thumb wide only where the player could not stand', () => {
+    const world = quiet();
+    get(world, 'jo').tile = old(8, 20); // the bus shelter on the left, open pavement on the right
+    const [x, soles] = feet(get(world, 'jo'));
+    for (const cssPerPx of [1.5, 1]) {
+      const half = 22 / cssPerPx - 0.01;
+      expect(hit(world, x - half, soles - 4, cssPerPx)).toEqual({ kind: 'person', id: 'jo' });
+      expect(hit(world, x + half, soles - 4, cssPerPx).kind).toBe('walk');
     }
-    // The head is part of the body.
-    expect(hit(world, x, y - 14)).toEqual({ kind: 'person', id: 'jo' });
   });
 
   it('picks the front person on their hair and face, the back one above their head', () => {
@@ -353,19 +354,21 @@ describe('what is under the finger', () => {
     get(world, 'jo').tile = old(8, 18);
     get(world, 'tess').tile = old(8, 19);
     const [x, soles] = feet(get(world, 'tess'));
-    for (const up of [3, 14, 23, 28, 34]) {
+    for (const up of [3, 14, 23, 26]) {
       for (const cssPerPx of [3, 1]) expect(hit(world, x, soles - up, cssPerPx), `${up}`).toEqual({ kind: 'person', id: 'tess' });
     }
+    // Above Tess's hair there is Jo, whose picture is what shows there.
+    expect(hit(world, x, soles - 34)).toEqual({ kind: 'person', id: 'jo' });
     expect(hit(world, x, soles - 45)).toEqual({ kind: 'person', id: 'jo' });
   });
 
   it('prefers the body under the finger to a near miss of somebody else', () => {
     const world = quiet();
     get(world, 'jo').tile = old(8, 18);
-    get(world, 'tess').tile = old(10, 19);
+    get(world, 'tess').tile = old(8, 20);
     const [x, soles] = feet(get(world, 'jo'));
-    // At zoom 1 Tess reaches this far too, and stands further in front.
-    expect(hit(world, x + 12, soles - 20, 1)).toEqual({ kind: 'person', id: 'jo' });
+    // Jo's shoes: also just above the head of Tess, who stands further in front.
+    expect(hit(world, x, soles - 1, 1)).toEqual({ kind: 'person', id: 'jo' });
   });
 
   it('is a walk order anywhere else, the player included', () => {
@@ -380,7 +383,7 @@ describe('what is under the finger', () => {
 describe('the crowd', () => {
   it.each([undefined, 60, 150])('is %s people on walkable ground, all different', (crowd) => {
     const world = make(1, crowd);
-    expect(world.people).toHaveLength(crowd ?? 60);
+    expect(world.people).toHaveLength(crowd ?? 61);
     expect(new Set(world.people.map((w) => w.id)).size).toBe(world.people.length);
     run(world, 30_000);
     for (const w of world.people) expect(walkable(grid, w.tile), w.id).toBe(true);

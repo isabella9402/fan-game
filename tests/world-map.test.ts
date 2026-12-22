@@ -91,6 +91,25 @@ describe('town.street', () => {
   const inScreen = ([sx, sy]: Tile, x: number, y: number, w = 1, h = 1) =>
     x < sx + 14 && x + w > sx && y < sy + 30 && y + h > sy;
 
+  it('lets nobody walk through a thing that stands on the ground', () => {
+    // Flat on the floor, or strung overhead; a parasol's pole stands in its table.
+    const over = new Set([
+      'bay_lines', 'bunting', 'cafe_tray', 'chalk_hearts', 'chalk_moon', 'confetti', 'drain', 'lantern_line',
+      'manhole', 'mosaic', 'petals', 'picnic', 'sleeve_line', 'stage_step', 'stepping_stones', 'stone_circle',
+      'string_lights',
+    ]);
+    // Tiles the picture stands on, where that is more than one.
+    const wide: Record<string, number> = {
+      ad_screen: 6, bicycle: 2, bus: 7, car: 3, car_mint: 3, crates: 2, flowerbed: 3, pots: 2, scooter: 2, van: 3,
+    };
+    const through = STREET.props.filter(
+      (p) =>
+        !p.solid && !over.has(p.art) &&
+        Array.from({ length: wide[p.art] ?? 1 }, (_, i): Tile => [p.at[0] + i, p.at[1]]).some((t) => walkable(grid, t)),
+    );
+    expect(through.map((p) => `${p.id} (${p.art}) at ${p.at}`)).toEqual([]);
+  });
+
   it('has something to look at on every screen: a front or a prop', () => {
     const empty = screens().filter((at) => !STREET.props.some((p) => inScreen(at, ...p.at, ...(p.solid ?? [1, 1]))));
     expect(empty).toEqual([]);

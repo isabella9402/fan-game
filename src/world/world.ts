@@ -455,28 +455,49 @@ export function frame(walker: Walker): { column: number; mirrored: boolean } {
   return { column: ROW[walker.dir] + stride, mirrored: walker.dir === 'left' };
 }
 
+/** The box a walker is seen in, in art pixels around their feet, the way they face now. */
+export function body(walker: Walker): { left: number; right: number; top: number; bottom: number } {
+  const [left, right, top] = C.BODIES[walker.sprite][walker.dir === 'down' ? 0 : walker.dir === 'up' ? 2 : 1];
+  const mirrored = walker.dir === 'left';
+  const [l, r] = [Math.max(left, -C.BODY_HALF_MAX), Math.min(right, C.BODY_HALF_MAX)];
+  return { left: mirrored ? -r : l, right: mirrored ? -l : r, top, bottom: C.BODY_BOTTOM };
+}
+
 /**
- * What is under a finger at world art pixel (x, y). A person is their drawn body (the 26 x 40
- * frame), widened to at least 44 CSS px. Of the bodies under the finger the one drawn in front
- * wins; next to a body but on none, the nearest middle; otherwise it is a walk order.
+ * What is under a finger at world art pixel (x, y). In order: a body that is under it (the one
+ * drawn in front wins); a body just beside or above it; and, only where the player could not stand
+ * anyway (wall, road, somebody's tile), anybody within a thumb (44 CSS px). Otherwise it is a walk
+ * order: a tap on free floor next to somebody goes there.
  * `cssPerPx` is how many CSS px one art pixel takes on screen (zoom / devicePixelRatio).
  */
 export function hit(world: World, xPx: number, yPx: number, cssPerPx: number = C.CSS_PER_PX): Tap {
   const reach = C.TOUCH_CSS_PX / 2 / cssPerPx;
+  const side = C.MARGIN_CSS.side / cssPerPx;
+  const head = C.MARGIN_CSS.head / cssPerPx;
+  const tile: Tile = [Math.floor(xPx / TILE), Math.floor(yPx / TILE)];
   let found: string | null = null;
-  // The feet row of the body under the finger; -Infinity while there is only a near miss.
+  // 2: on the body; 1: within its margin; 0: only within a thumb.
+  let rank = -1;
   let front = -Infinity;
   let distance = Infinity;
   for (const w of world.people) {
-    const [x, y] = feet(w);
-    const dx = Math.abs(xPx - x);
-    const dy = Math.abs(yPx - (y - SPRITE.feet + SPRITE.h / 2));
-    if (dx > Math.max(SPRITE.w / 2, reach) || dy > Math.max(SPRITE.h / 2, reach)) continue;
-    const row = dx <= SPRITE.w / 2 && dy <= SPRITE.h / 2 ? y : -Infinity;
+    const [fx, fy] = feet(w);
+    const box = body(w);
+    const x = xPx - fx;
+    const y = yPx - fy;
+    const dx = Math.abs(x - (box.left + box.right) / 2);
+    const dy = Math.abs(y - (box.top + box.bottom) / 2);
+    const on = x >= box.left && x <= box.right && y >= box.top && y <= box.bottom;
+    const near = x >= box.left - side && x <= box.right + side && y >= box.top - head && y <= box.bottom;
+    const thumb = dx <= Math.max((box.right - box.left) / 2, reach) && dy <= Math.max((box.bottom - box.top) / 2, reach);
+    const its = on ? 2 : near ? 1 : thumb ? 0 : -1;
+    if (its < 0 || its < rank) continue;
+    // Only bodies under the finger hide one another; otherwise the nearest middle decides.
+    const row = its === 2 ? fy : -Infinity;
     const d = Math.hypot(dx, dy);
-    if (row > front || (row === front && d < distance)) [found, front, distance] = [w.id, row, d];
+    if (its > rank || row > front || (row === front && d < distance)) [found, rank, front, distance] = [w.id, its, row, d];
   }
-  if (found) return { kind: 'person', id: found };
+  if (found && (rank > 0 || !free(world, ...tile))) return { kind: 'person', id: found };
   // Nothing in the walk test can be used, so props are walked to like any other place.
-  return { kind: 'walk', tile: [Math.floor(xPx / TILE), Math.floor(yPx / TILE)] };
+  return { kind: 'walk', tile };
 }
