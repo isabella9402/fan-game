@@ -32,7 +32,7 @@ export function createGameStore({ storage, content, seed, now, build }: Deps) {
   // savedAt of what this tab believes is stored.
   let stored: number | null = loaded.status === 'ok' && !loaded.writeFailed ? loaded.save.savedAt : null;
 
-  return createStore<GameState>()((set, get) => {
+  const store = createStore<GameState>()((set, get) => {
     const persist = (next: SaveV1, expected: number | null) => {
       const result = writeSave(storage, { ...next, build }, expected, now());
       if (result.ok) {
@@ -66,6 +66,9 @@ export function createGameStore({ storage, content, seed, now, build }: Deps) {
       },
     };
   });
+  // Seats went on being taken while the game was closed: record that before anything else.
+  store.getState().dispatch({ type: 'ticket/tick', at: now() });
+  return store;
 }
 
 function browserStorage(): Store {

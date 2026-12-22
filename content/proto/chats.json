@@ -220,9 +220,6 @@
               "en": "What if it looks really real?",
               "ko": ""
             },
-            "effect": {
-              "bond.c": 1
-            },
             "reply": {
               "en": "then we check together. real sellers don't rush you.",
               "ko": ""
@@ -350,9 +347,6 @@
               "en": "I'm really nervous",
               "ko": ""
             },
-            "effect": {
-              "bond.c": 1
-            },
             "reply": {
               "en": "me too. shaky hands club. we click anyway.",
               "ko": ""
@@ -462,13 +456,6 @@
         "from": "jo",
         "text": {
           "en": "i'm calling ten minutes before. you're not doing it alone",
-          "ko": ""
-        }
-      },
-      {
-        "from": "tess",
-        "text": {
-          "en": "wearing the lucky socks again. they've been washed. probably",
           "ko": ""
         }
       },
@@ -590,7 +577,7 @@
               "ko": ""
             },
             "effect": {
-              "bond.c": 1
+              "energy": 1
             },
             "reply": {
               "en": "deal. whole night. bad camera and all.",
@@ -637,7 +624,14 @@
       {
         "from": "jo",
         "text": {
-          "en": "concert night i'm calling you. you're getting every chant, badly",
+          "en": "first we try next week's returns. i set two alarms.",
+          "ko": ""
+        }
+      },
+      {
+        "from": "jo",
+        "text": {
+          "en": "if that misses too, concert night i call you. every chant, badly",
           "ko": ""
         }
       }

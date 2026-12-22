@@ -18,11 +18,10 @@ export const BOND_START = 3; // vì sao: kịp chạm mốc 6 trong 7 tuần
 export const BOND_MAX = 10; // vì sao: thang thân 0-10
 export const BOND_CLOSE = 6; // vì sao: mốc bạn mở tab phụ và cho chung phòng
 export const MSG_PER_WEEK = 1; // vì sao: không giới hạn thì đầy thanh thân quá sớm
-export const RANDOM_EVENTS = 1; // vì sao: tuần 1-2 chuyện, giữ dưới 3 phút
-export const BROWSE_EXTRA_EVENTS = 1; // vì sao: lướt được thêm một chuyện phụ
+export const RANDOM_EVENTS = 1; // vì sao: tối đa một chuyện phụ mỗi tuần để không vượt số chữ
 
 export const ACTION_EFFECTS = {
-  browse: { energy: -1, money: 0, bond: 0 }, // vì sao: lướt hơi mệt, đổi lại có chuyện phụ
+  browse: { energy: -1, money: 0, bond: 0 }, // vì sao: lướt hơi mệt, đổi lại có bài đăng và chuyện phụ
   msg: { energy: 0, money: 0, bond: 1 }, // vì sao: một ô cho tình bạn
   content: { energy: 2, money: 0, bond: 0 }, // vì sao: idol tiếp sức nhưng kém nghỉ
   rest: { energy: 4, money: 0, bond: 0 }, // vì sao: hồi gấp đôi nhưng không có content
@@ -39,9 +38,9 @@ export const PRESS_WINDOWS = {
   practiced: { front: 600, middle: 1500 }, // vì sao: tập trước thì cửa sổ bấm rộng hơn
 } as const; // ms from zero
 
-export const QUEUE_SEATS = { front: 24, middle: 12, back: 5 } as const; // vì sao: đầu gần chắc, giữa năm ăn năm thua, cuối gần hết
+export const QUEUE_SEATS = { front: 11, middle: 7, back: 2 } as const; // vì sao: chỉnh bằng bot cho đỗ đợt đầu gần 40% / 60% mà giữa hàng vẫn còn cơ hội
 export const FIRST_LOSS_PER_SEC = 2; // vì sao: ghế bị người khác lấy, tạo hồi hộp
-export const RETURN_SEATS = 10; // vì sao: cơ hội có thật nhưng mỏng
+export const RETURN_SEATS = 4; // vì sao: chỉnh bằng bot cho sau vé nhả gần 60% và 80%, cơ hội có thật nhưng mỏng
 export const RETURN_LOSS_PER_SEC = 1; // vì sao: ít người canh hơn đợt đầu
 export const RELAXED_LOSS_FACTOR = 0.5; // vì sao: chế độ thong thả cho người thao tác chậm
 export const SEAT_GRID = 30; // vì sao: tối đa 30 ghế vẫn chạm được trên màn 320 px

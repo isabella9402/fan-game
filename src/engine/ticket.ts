@@ -1,4 +1,5 @@
 // Ticket rush rules (GDD "Săn vé"). Pure: the caller passes every time in milliseconds.
+// Map times are wall-clock (they are saved), so seats keep going while the player is away.
 import * as B from './balance';
 import { nextRandom, sample } from './rng';
 import type { QueueGroup, RushState, Tier } from './types';
@@ -107,12 +108,4 @@ export function enterCode(rush: RushState, at: number, code: string): RushState 
   const now = tick(rush, at);
   if (now.stage !== 'code' || code !== now.code) return now;
   return { ...now, stage: 'won' };
-}
-
-/** Phone call, hidden tab or reload: the queue place stays, the seat map is played again. */
-export function interrupt(rush: RushState, at: number): RushState {
-  // Seats that already ran out stay gone: leaving cannot undo a miss.
-  const now = tick(rush, at);
-  if (now.stage !== 'map' && now.stage !== 'code') return now;
-  return { ...now, stage: 'queue', seats: [], mapAt: 0, seat: null, code: null };
 }

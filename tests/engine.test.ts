@@ -112,7 +112,6 @@ describe('story', () => {
           },
         ],
       }),
-      event('side', [1, 2], { fixed: false }),
       event('shift', [1, 1], { when: { did: 'work' } }),
     ],
     posts: [],
@@ -121,10 +120,9 @@ describe('story', () => {
   const live = (...ids: (typeof ACTION_IDS)[number][]) =>
     run(step(newSave(1), next, content), content, ...plan(...ids), { type: 'confirmPlan' });
 
-  it('plays fixed events, and a side story only when browsing', () => {
-    expect(live('rest', 'rest', 'rest')).toMatchObject({ queue: [], at: { ref: 'fixed' } });
-    expect(live('browse', 'rest', 'rest').queue).toEqual(['side']);
-    expect(live('work', 'rest', 'rest').queue).toEqual(['shift']);
+  it('plays fixed events whenever their condition holds', () => {
+    expect(live('rest', 'rest', 'rest').at.ref).toBe('fixed');
+    expect(live('work', 'rest', 'rest').queue[0]).toBe('shift');
   });
 
   it('waits for a choice, applies it once, then moves on', () => {
@@ -148,6 +146,43 @@ describe('story', () => {
     const after = run(before, posts, ...plan('browse', 'rest', 'rest'), { type: 'confirmPlan' });
     expect(unreadPosts(after, posts).map((p) => p.id)).toEqual(['p']);
     expect(feed(step(after, next, posts), posts).map((p) => p.id)).toEqual(['p']);
+  });
+});
+
+describe('side stories', () => {
+  const side = (id: string, when?: When) => event(id, [1, 7], { fixed: false, when });
+  const content: Content = {
+    ...EMPTY,
+    events: [
+      event('fixed', [1, 1]),
+      side('any'),
+      side('on.browse', { did: 'browse' }),
+      side('on.work', { did: 'work' }),
+      side('on.rest', { did: 'rest' }),
+    ],
+  };
+  const drawn = (seed: number, ...ids: (typeof ACTION_IDS)[number][]) => {
+    const s = run(step(newSave(seed), next, content), content, ...plan(...ids), { type: 'confirmPlan' });
+    expect(s.at.ref).toBe('fixed');
+    return s.queue;
+  };
+
+  it.each(['browse', 'work', 'rest'] as const)('draws the story unlocked by %s, on top of the fixed one', (id) => {
+    expect(drawn(1, id, 'practice', 'practice')).toEqual([`on.${id}`]);
+  });
+
+  it('draws exactly one a week, and only one the plan allows', () => {
+    fc.assert(
+      fc.property(fc.nat(), (seed) => {
+        const queue = drawn(seed, 'browse', 'work', 'practice');
+        expect(queue).toHaveLength(1);
+        expect(['on.browse', 'on.work']).toContain(queue[0]);
+      }),
+    );
+  });
+
+  it('falls back to a story with no condition', () => {
+    expect(drawn(1, 'practice', 'practice', 'practice')).toEqual(['any']);
   });
 });
 
@@ -228,11 +263,6 @@ describe('ticket money and ending', () => {
     x = step(x, { type: 'ticket/pick', at: 0, seat: x.rush!.seats.at(-1)! }, EMPTY);
     x = step(x, { type: 'ticket/enter', at: 0, code: x.rush!.code! }, EMPTY);
     expect(x).toMatchObject({ ticket: 'lost', money: 100, rush: { stage: 'won', proxy: true } });
-  });
-
-  it('records the miss when the tab is hidden after the last seat went', () => {
-    const s = run(toRush(['work', 'work', 'rest']), EMPTY, { type: 'ticket/choose', tier: 'normal' }, { type: 'ticket/press', at: 0, zeroAt: 0 }, { type: 'ticket/openMap', at: 0 });
-    expect(step(s, { type: 'ticket/interrupt', at: 60_000 }, EMPTY).ticket).toBe('lost');
   });
 
   it('ends after week 7 with nothing left to do', () => {

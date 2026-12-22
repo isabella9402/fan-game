@@ -216,7 +216,7 @@ Cơ hội thật kế tiếp là tour mới ở năm hai: [BẠN C] mở sẵn t
 | Không đủ tiền | Vẫn chơi được: bấm hộ [BẠN C]. Đợt vé nhả là dịp mua cho mình nếu kịp làm thêm |
 | Vòng tuần giúp gì | Tập trước: cửa sổ bấm rộng hơn. Thân [BẠN C] mức 6: thêm một tab (thử lại một lần), ở chung phòng nên đi lại rẻ hơn |
 | Tắt tiếng | Đồng hồ số và vòng tròn thu lại; ghế đổi cả màu lẫn ký hiệu |
-| Thoát giữa chừng | Nhóm hàng chờ được lưu ngay lúc bấm, vào lại không bấm lại được; phần chọn ghế chơi lại. Cuộc gọi đến không làm mất vé, mà cũng không thoát ra để bốc lại được |
+| Thoát giữa chừng | Nhóm hàng chờ được lưu ngay lúc bấm, vào lại không bấm lại được. Sơ đồ ghế tính theo giờ thật và được lưu: tải lại trang hay rời tab thì quay lại đúng lượt đó, thời gian đã trôi vẫn mất ghế, không chọn lại từ đầu được. Vé đã chốt thì cuộc gọi đến không làm mất |
 | Chế độ thong thả | Ghế mất chậm một nửa, cho người thao tác chậm |
 | Tình huống xấu | Tài khoản bán vé giá cao nhắn tới: báo cáo hoặc bỏ qua. Nếu hỏi mua, bạn fandom chặn kịp, không mất tiền, không được gì |
 
@@ -303,8 +303,8 @@ Cột File: `balance` là một file cấu hình cân bằng duy nhất, tech-le
 | Săn vé: tỷ lệ đỗ nhắm tới, không chuẩn bị | 40% đợt đầu, gần 60% sau vé nhả | balance | Khó như thật; bỏ qua chuẩn bị thì gần một nửa ở nhà | Thấp hơn: nhiều người bỏ game ở chương 5 |
 | Săn vé: tỷ lệ đỗ, có tập và có tab phụ | 60% đợt đầu, khoảng 80% sau vé nhả | balance | Công bằng: chuẩn bị đổi được kết quả, mà 1 trên 5 vẫn lỡ | Gần 100%: hết chuyện lỡ vé; dưới 70%: chuẩn bị thấy vô ích |
 | Săn vé: cửa sổ bấm đầu / giữa | 0,4 giây / 1,2 giây (tập trước: 0,6 / 1,5) | balance | Người chú ý thường vào nhóm giữa hoặc đầu | Hẹp: máy chậm luôn thua |
-| Săn vé: ghế trống đầu / giữa / cuối | 24 / 12 / 5, mất 2 ghế mỗi giây | balance | Đầu hàng gần chắc, giữa hàng năm ăn năm thua, cuối hàng gần như hết; chỉnh bằng bot cho khớp tỷ lệ trên | Nhiều ghế: hết hồi hộp; ít: bấm giỏi vẫn trượt |
-| Săn vé: đợt vé nhả | 10 ghế, mất 1 ghế mỗi giây | balance | Cơ hội có thật nhưng mỏng: cứu khoảng 3–5 trong 10 người đã trượt | Rộng: đợt đầu vô nghĩa |
+| Săn vé: ghế trống đầu / giữa / cuối | 11 / 7 / 2, mất 2 ghế mỗi giây | balance | Chỉnh bằng bot ngày 22/12/2026 cho khớp tỷ lệ trên (bot ra 36% / 55% không chuẩn bị, 65% / 85% có chuẩn bị). Theo mô hình người bấm của bot, đầu hàng đỗ khoảng 50% (78% khi có tab phụ), giữa hàng 15% (35%); cần đối chiếu với người chơi thật | Nhiều ghế: hết hồi hộp; ít: bấm giỏi vẫn trượt |
+| Săn vé: đợt vé nhả | 4 ghế, mất 1 ghế mỗi giây | balance | Cơ hội có thật nhưng mỏng: cứu khoảng 3–5 trong 10 người đã trượt | Rộng: đợt đầu vô nghĩa |
 | Fanchant: độ dài / số nhịp | 70 giây / 40 | balance | Một đoạn cao trào, khoảng 1,75 giây một nhịp | Dài: mỏi tay; dày: khó một ngón |
 | Fanchant: sai số chuẩn / chấp nhận | ±150 / ±300 mili giây | balance | Rộng tay vì độ trễ loa và tai nghe điện thoại | Hẹp: thua vì máy, không vì người |
 | Fanchant: mốc sao | dưới 50% / 50–79% / từ 80% | balance | Lần đầu thường được 2 sao | 3 sao quá khó: không ai chơi lại cho vui |

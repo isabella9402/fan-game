@@ -21,6 +21,7 @@ export interface RushState {
   group: QueueGroup | null;
   /** Free seats at the moment the map opened, in the order other people take them. */
   seats: number[];
+  /** When the map opened, wall-clock ms: a reload or a call does not stop it. */
   mapAt: number;
   perSec: number;
   seat: number | null;
@@ -149,5 +150,4 @@ export type Action =
   | { type: 'ticket/pick'; at: number; seat: number }
   | { type: 'ticket/enter'; at: number; code: string }
   | { type: 'ticket/tick'; at: number }
-  | { type: 'ticket/interrupt'; at: number }
   | { type: 'ticket/fakeLose' };

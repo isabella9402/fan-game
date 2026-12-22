@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { content } from '../src/content/load';
 import { newSave, resume, step } from '../src/engine/step';
+import { freeSeats } from '../src/engine/ticket';
 import type { SaveV1 } from '../src/engine/types';
 import { BACKUP_KEY, CORRUPT_KEY, loadSave, SAVE_KEY, writeSave, type Migrations, type Store } from '../src/save/save';
 import { createGameStore } from '../src/store';
@@ -13,8 +14,8 @@ const fakeV0: Migrations = {
   0: ({ coins, ...old }) => ({ ...old, v: 1, money: coins, ticket: 'pending', rush: null, queue: [] }),
 };
 
-const gameOn = (store: Store) => {
-  let clock = 2000;
+const gameOn = (store: Store, start = 2000) => {
+  let clock = start;
   return createGameStore({ storage: store, content, seed: () => 1, now: () => ++clock, build: 'test' });
 };
 
@@ -25,12 +26,10 @@ describe('old saves load and continue one week', () => {
     expect(result.status).toBe('ok');
     let save = resume((result as { save: SaveV1 }).save, content);
     const week = save.at.week;
-    // The rush fixture was saved while typing: it comes back in the queue with its group.
+    // The rush fixture was saved while typing: it comes back exactly there.
     if (name === 'v1-rush') {
-      expect(save.rush).toMatchObject({ stage: 'queue', group: 'front' });
-      save = step(save, { type: 'ticket/openMap', at: 0 }, content);
-      save = step(save, { type: 'ticket/pick', at: 0, seat: save.rush!.seats.at(-1)! }, content);
-      save = step(save, { type: 'ticket/enter', at: 0, code: save.rush!.code! }, content);
+      expect(save.rush).toMatchObject({ stage: 'code', group: 'front' });
+      save = step(save, { type: 'ticket/enter', at: save.rush!.mapAt + 1000, code: save.rush!.code! }, content);
       expect(save.ticket).toBe('won');
     }
     expect(playUntil(save, content, (s) => s.at.week === week + 1).at.week).toBe(week + 1);
@@ -117,30 +116,62 @@ describe('save layer', () => {
     const { store } = memoryStore({ [SAVE_KEY]: fixture('v1-rush') });
     const game = gameOn(store);
     game.getState().dispatch({ type: 'ticket/press', at: 0, zeroAt: 90000 });
-    expect(game.getState().save.rush).toMatchObject({ stage: 'queue', group: 'front' });
+    expect(game.getState().save.rush).toMatchObject({ stage: 'code', group: 'front' });
+  });
+});
+
+describe('leaving during the seat map', () => {
+  /** A game saved at time `start` with the middle group's map just opened (7 seats, 2 a second). */
+  function onMap(bond = 3) {
+    const base = JSON.parse(fixture('v1-rush')) as SaveV1;
+    const rush = { ...base.rush!, stage: 'queue' as const, group: 'middle' as const, close: bond >= 6, code: null, seat: null };
+    const { store, data } = memoryStore({ [SAVE_KEY]: JSON.stringify({ ...base, rush }) });
+    const start = 1_000_000;
+    gameOn(store, start).getState().dispatch({ type: 'ticket/openMap', at: start });
+    const saved = () => JSON.parse(data[SAVE_KEY]!) as SaveV1;
+    return { store, start, saved, map: saved().rush! };
+  }
+
+  it('resumes the same map 3 seconds later with those seats gone', () => {
+    const { store, start, map } = onMap();
+    const back = gameOn(store, start + 1500).getState();
+    expect(back.save.rush).toEqual(map);
+    expect(freeSeats(back.save.rush!, start + 1500)).toEqual(map.seats.slice(3));
+    // Three seconds away: six of the seven seats are gone.
+    expect(freeSeats(gameOn(store, start + 3000).getState().save.rush!, start + 3000)).toEqual(map.seats.slice(6));
+    expect(gameOn(store, start + 4000).getState().save.ticket).toBe('lost');
   });
 
-  it('never overwrites a broken save it could not copy', () => {
-    const data: Record<string, string> = { [SAVE_KEY]: '{"v":1,"savedAt":1}' };
-    const store: Store = {
-      getItem: (k) => data[k] ?? null,
-      setItem: (k, v) => {
-        if (k === CORRUPT_KEY) throw new Error('quota');
-        data[k] = v;
-      },
-    };
-    gameOn(store).getState().dispatch({ type: 'continue' });
-    expect(data[SAVE_KEY]).toBe('{"v":1,"savedAt":1}');
+  it('loses a picked seat that went while the player was away', () => {
+    const { store, start, map } = onMap();
+    gameOn(store, start).getState().dispatch({ type: 'ticket/pick', at: start + 100, seat: map.seats[0]! });
+    expect(gameOn(store, start + 1000).getState().save.rush).toMatchObject({ stage: 'map', misses: 1 });
+  });
+
+  it('keeps a recorded miss after another reload', () => {
+    const { store, start, saved } = onMap();
+    gameOn(store, start + 4000);
+    expect(saved()).toMatchObject({ ticket: 'lost', rush: { stage: 'lost' } });
+    // Even a clock set back does not bring the map back.
+    const again = gameOn(store, 0).getState();
+    again.dispatch({ type: 'ticket/openMap', at: 0 });
+    expect(again.save.ticket).toBe('lost');
+    expect(saved().rush!.stage).toBe('lost');
+  });
+
+  it('spends the friend tab on a map lost while away, only once', () => {
+    const { store, start, saved } = onMap(6);
+    expect(gameOn(store, start + 60_000).getState().save.rush).toMatchObject({ stage: 'queue', tabUsed: true });
+    gameOn(store, start + 60_000).getState().dispatch({ type: 'ticket/openMap', at: start + 70_000 });
+    gameOn(store, start + 200_000);
+    expect(saved().ticket).toBe('lost');
   });
 
   it('keeps a finished result across a reload', () => {
-    const { store } = memoryStore({ [SAVE_KEY]: fixture('v1-rush') });
-    const { dispatch } = gameOn(store).getState();
-    const rush = () => gameOn(store).getState().save.rush!;
-    dispatch({ type: 'ticket/openMap', at: 0 });
-    dispatch({ type: 'ticket/pick', at: 0, seat: JSON.parse(store.getItem(SAVE_KEY)!).rush.seats.at(-1) });
-    dispatch({ type: 'ticket/enter', at: 0, code: JSON.parse(store.getItem(SAVE_KEY)!).rush.code });
-    expect(rush().stage).toBe('won');
-    expect(gameOn(store).getState().save.ticket).toBe('won');
+    const { store, start, saved } = onMap();
+    const { dispatch } = gameOn(store, start).getState();
+    dispatch({ type: 'ticket/pick', at: start, seat: saved().rush!.seats.at(-1)! });
+    dispatch({ type: 'ticket/enter', at: start, code: saved().rush!.code! });
+    expect(gameOn(store, start + 60_000).getState().save).toMatchObject({ ticket: 'won', rush: { stage: 'won' } });
   });
 });

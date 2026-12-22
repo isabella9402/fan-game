@@ -61,23 +61,33 @@ function rates(practiced: boolean, bond: number) {
 
 const pct = (x: number) => `${(100 * x).toFixed(1)}%`;
 
+// GDD "Balance": first sale and after the returns round.
+const TARGETS = {
+  unprepared: { first: 0.4, after: 0.6 },
+  prepared: { first: 0.6, after: 0.8 },
+} as const;
+const DRIFT = 0.08;
+
 describe('ticket success rates', () => {
-  it('reports them against the GDD targets; preparation always helps', () => {
-    const rows = {
-      unprepared: rates(false, B.BOND_START),
-      'practice only': rates(true, B.BOND_START),
-      'friend tab only': rates(false, B.BOND_CLOSE),
-      prepared: rates(true, B.BOND_CLOSE),
-    };
+  const rows = {
+    unprepared: rates(false, B.BOND_START),
+    'practice only': rates(true, B.BOND_START),
+    'friend tab only': rates(false, B.BOND_CLOSE),
+    prepared: rates(true, B.BOND_CLOSE),
+  };
+
+  it('prints them', () => {
     for (const [name, r] of Object.entries(rows)) {
       const groups = Object.entries(r.groups)
         .map(([g, [won, all]]) => `${g} ${pct(all / RUNS)} of presses, wins ${pct(all ? won / all : 0)}`)
         .join('; ');
       console.log(`${name}: first sale ${pct(r.first)}, after returns ${pct(r.after)} [${groups}]`);
     }
-    console.log('GDD targets: unprepared 40% / ~60%, prepared 60% / ~80%');
-    expect(rows.prepared.first).toBeGreaterThan(rows.unprepared.first);
-    expect(rows.prepared.after).toBeGreaterThan(rows.unprepared.after);
-    expect(rows.unprepared.after).toBeGreaterThan(rows.unprepared.first);
+  });
+
+  it.each(['unprepared', 'prepared'] as const)('keeps %s players within 8 points of the GDD targets', (name) => {
+    for (const round of ['first', 'after'] as const) {
+      expect(Math.abs(rows[name][round] - TARGETS[name][round]), `${name}, ${round}`).toBeLessThanOrEqual(DRIFT);
+    }
   });
 });

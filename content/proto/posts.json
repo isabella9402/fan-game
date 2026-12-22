@@ -54,6 +54,51 @@
     "likes": 3310
   },
   {
+    "id": "proto.p21",
+    "week": 2,
+    "account": "@spoon_and_moon",
+    "kind": "fan",
+    "text": {
+      "en": "my lightstick has no batteries so i've been waving a spoon. the spoon is now my bias wrecker.",
+      "ko": ""
+    },
+    "tags": [],
+    "likes": 870,
+    "when": {
+      "did": "browse"
+    }
+  },
+  {
+    "id": "proto.p22",
+    "week": 3,
+    "account": "@tiny_setlist",
+    "kind": "fan",
+    "text": {
+      "en": "ranking the five by how they hold a cup. this is serious research. no questions.",
+      "ko": ""
+    },
+    "tags": [],
+    "likes": 1430,
+    "when": {
+      "did": "browse"
+    }
+  },
+  {
+    "id": "proto.p23",
+    "week": 4,
+    "account": "@paper_moon_club",
+    "kind": "fan",
+    "text": {
+      "en": "to the quiet ones who never post: the timeline is yours too. hi.",
+      "ko": ""
+    },
+    "tags": [],
+    "likes": 5210,
+    "when": {
+      "did": "browse"
+    }
+  },
+  {
     "id": "proto.p05",
     "week": 3,
     "account": "@leti.notes",
@@ -158,7 +203,7 @@
     "account": "@sleepy_lamp",
     "kind": "fan",
     "text": {
-      "en": "sold out for me. i really thought this one was mine. going to be sad for a bit. if you're sad too, sit here.",
+      "en": "sold out for me. i really thought so. going to be sad. sit here if you are too.",
       "ko": ""
     },
     "tags": [],
@@ -173,7 +218,7 @@
     "account": "@noct_updates",
     "kind": "trans",
     "text": {
-      "en": "[INFO] Returned tickets open tonight, 8:00 PM KST. Only a small number of seats. Use the official app only.",
+      "en": "[INFO] Returned tickets: tonight, 8:00 PM KST. Few seats. Official app only.",
       "ko": ""
     },
     "tags": [
@@ -216,7 +261,7 @@
     "account": "@sleepy_lamp",
     "kind": "fan",
     "text": {
-      "en": "a stranger sent me their banner design so i can hold it up at home. i'm not crying, you are.",
+      "en": "a stranger sent me their banner design to hold up at home. crying.",
       "ko": ""
     },
     "tags": [],

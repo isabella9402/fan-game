@@ -145,9 +145,11 @@ function pickEvents(save: SaveV1, content: Content, withRandom: boolean): [strin
   const eligible = eventsOfWeek(save, content);
   const fixed = eligible.filter((e) => e.fixed).map((e) => e.id);
   if (!withRandom) return [fixed, save.rng];
-  const target = B.RANDOM_EVENTS + (save.plan.includes('browse') ? B.BROWSE_EXTRA_EVENTS : 0);
-  const pool = eligible.filter((e) => !e.fixed).map((e) => e.id);
-  const [picked, rng] = sample(pool, Math.max(0, target - fixed.length), save.rng);
+  // One side story on top of the fixed ones; what this week's plan unlocked comes first.
+  const side = eligible.filter((e) => !e.fixed);
+  const unlocked = side.filter((e) => e.when?.did);
+  const pool = (unlocked.length ? unlocked : side).map((e) => e.id);
+  const [picked, rng] = sample(pool, B.RANDOM_EVENTS, save.rng);
   return [[...fixed, ...picked], rng];
 }
 
@@ -324,8 +326,6 @@ function rushStep(save: SaveV1, rush: RushState, action: Action): [RushState, nu
       return [T.enterCode(rush, action.at, action.code), save.rng];
     case 'ticket/tick':
       return [T.tick(rush, action.at), save.rng];
-    case 'ticket/interrupt':
-      return [T.interrupt(rush, action.at), save.rng];
     case 'ticket/fakeLose':
       // Prototype only: lets the owner reach the night-at-home path on purpose.
       return [{ ...rush, stage: 'lost', seats: [], seat: null, code: null }, save.rng];
@@ -386,12 +386,8 @@ export function step(save: SaveV1, action: Action, content: Content): SaveV1 {
   }
 }
 
-/** Call once after loading: replays an unfinished seat map and skips story that no longer exists. */
+/** Call once after loading: skips story that no longer exists. A seat map carries on as saved. */
 export function resume(save: SaveV1, content: Content): SaveV1 {
-  if (save.rush && (save.rush.stage === 'map' || save.rush.stage === 'code')) {
-    // The old clock is gone after a reload, so no time counts as passed.
-    return { ...save, rush: T.interrupt(save.rush, save.rush.mapAt) };
-  }
   const phase = save.at.phase;
   if (phase === 'live' && !currentEvent(save, content)) return playNext(save, content, 'live', save.queue);
   if (phase === 'chat' && !currentChat(save, content)) return playNext(save, content, 'chat', save.queue);

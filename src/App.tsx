@@ -19,31 +19,36 @@ const label = (a: Action) =>
 function Rush({ rush, dispatch }: { rush: RushState; dispatch: (a: Action) => void }) {
   const [zeroAt, setZeroAt] = useState(0);
   // Seat list as of the last click; the real screen redraws it every frame.
-  const [now, setNow] = useState(0);
-  const at = (e: { timeStamp: number }) => (setNow(e.timeStamp), e.timeStamp);
+  const [now, setNow] = useState(() => Date.now());
+  // The press is timed by the event itself; seat map times are wall-clock.
+  const clock = () => {
+    const t = Date.now();
+    setNow(t);
+    return t;
+  };
   return (
     <div>
       {rush.stage === 'countdown' && (
         <>
-          <button style={button} onClick={(e) => setZeroAt(at(e) + COUNTDOWN_MS)}>start countdown</button>
+          <button style={button} onClick={(e) => setZeroAt(e.timeStamp + COUNTDOWN_MS)}>start countdown</button>
           {zeroAt > 0 && (
-            <button style={button} onClick={(e) => dispatch({ type: 'ticket/press', at: at(e), zeroAt })}>
+            <button style={button} onClick={(e) => dispatch({ type: 'ticket/press', at: e.timeStamp, zeroAt })}>
               press ({COUNTDOWN_MS / 1000}s after start)
             </button>
           )}
         </>
       )}
       {rush.stage === 'queue' && (
-        <button style={button} onClick={(e) => dispatch({ type: 'ticket/openMap', at: at(e) })}>open seat map</button>
+        <button style={button} onClick={() => dispatch({ type: 'ticket/openMap', at: clock() })}>open seat map</button>
       )}
       {rush.stage === 'map' &&
         freeSeats(rush, now).map((seat) => (
-          <button key={seat} style={button} onClick={(e) => dispatch({ type: 'ticket/pick', at: at(e), seat })}>
+          <button key={seat} style={button} onClick={() => dispatch({ type: 'ticket/pick', at: clock(), seat })}>
             seat {seat + 1}
           </button>
         ))}
       {rush.stage === 'code' && (
-        <button style={button} onClick={(e) => dispatch({ type: 'ticket/enter', at: at(e), code: rush.code! })}>
+        <button style={button} onClick={() => dispatch({ type: 'ticket/enter', at: clock(), code: rush.code! })}>
           type {rush.code}
         </button>
       )}

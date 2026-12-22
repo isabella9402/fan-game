@@ -63,9 +63,9 @@ describe('press timing', () => {
 
 describe('seat map', () => {
   it.each([
-    ['front', 24],
-    ['middle', 12],
-    ['back', 5],
+    ['front', 11],
+    ['middle', 7],
+    ['back', 2],
   ] as const)('%s opens with %i free seats losing 2 a second', (group, count) => {
     const map = onMap({ group });
     expect(new Set(map.seats).size).toBe(count);
@@ -74,7 +74,7 @@ describe('seat map', () => {
   });
 
   it('loses seats half as fast in relaxed mode', () => {
-    expect(T.freeSeats(onMap({}, true), 1000)).toHaveLength(11);
+    expect(T.freeSeats(onMap({}, true), 1000)).toHaveLength(6);
   });
 
   it('never gives seats back as time passes', () => {
@@ -92,7 +92,7 @@ describe('seat map', () => {
     const [typing] = T.pickSeat(map, 100, map.seats.at(-1)!, 3);
     expect(typing.code).toMatch(/^\d{4}$/);
     expect(T.enterCode(typing, 200, 'nope')).toBe(typing);
-    expect(T.enterCode(typing, 2000, typing.code!).stage).toBe('won');
+    expect(T.enterCode(typing, 1500, typing.code!).stage).toBe('won');
   });
 
   it('goes back to the map when the seat is taken while typing', () => {
@@ -115,18 +115,13 @@ describe('seat map', () => {
     const again = T.tick(onMap({ close: true }), 6000);
     expect(again).toMatchObject({ stage: 'queue', tabUsed: true, group: 'middle' });
     const second = T.openMap(again, 10000, false, 9)[0];
-    expect(second.seats).toHaveLength(12);
+    expect(second.seats).toHaveLength(7);
     expect(T.tick(second, 16000).stage).toBe('lost');
   });
 
-  it('replays the map after an interruption without a new press', () => {
+  it('counts the time away: the same map, with the seats taken meanwhile', () => {
     const map = onMap();
-    const back = T.interrupt(map, 1000);
-    expect(back).toMatchObject({ stage: 'queue', group: 'middle' });
-    expect(T.press(back, 0, 0)).toBe(back);
-  });
-
-  it('cannot escape a miss by leaving after the last seat went', () => {
-    expect(T.interrupt(onMap(), 6000).stage).toBe('lost');
+    expect(T.tick(map, 1600)).toBe(map);
+    expect(T.freeSeats(map, 1600)).toEqual(map.seats.slice(3));
   });
 });

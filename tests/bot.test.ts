@@ -50,7 +50,10 @@ function playRandom(seed: number) {
       now += rand() * 2500;
       const roll = rand();
       if (rush.stage === 'choose') action = pick(legalActions(save, content));
-      else if (roll < 0.03) action = { type: 'ticket/interrupt', at: now };
+      else if (roll < 0.03) {
+        now += 10_000; // a phone call
+        action = { type: 'ticket/tick', at: now };
+      }
       else if (roll < 0.04) action = { type: 'ticket/fakeLose' };
       else if (rush.stage === 'countdown') action = { type: 'ticket/press', at: now, zeroAt: now + (rand() - 0.5) * 4000 };
       else if (rush.stage === 'queue') action = { type: 'ticket/openMap', at: now, relaxed: rand() < 0.2 };

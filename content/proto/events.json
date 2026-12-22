@@ -39,9 +39,6 @@
               "en": "Send Jo forty exclamation points",
               "ko": ""
             },
-            "effect": {
-              "bond.c": 1
-            },
             "reply": {
               "en": "Jo sends back forty-one. This is now a competition and a plan.",
               "ko": ""
@@ -92,8 +89,7 @@
               "ko": ""
             },
             "effect": {
-              "energy": -1,
-              "bond.c": 1
+              "energy": -1
             },
             "reply": {
               "en": "Twenty rounds later you hit zero point three. Jo screenshots it like a baby photo.",
@@ -165,9 +161,6 @@
             "text": {
               "en": "Show Jo first",
               "ko": ""
-            },
-            "effect": {
-              "bond.c": 1
             },
             "reply": {
               "en": "Jo: NO. pay-first accounts vanish. block it with me, one two three. You block it.",
@@ -244,7 +237,7 @@
               "ko": ""
             },
             "effect": {
-              "bond.c": 1
+              "energy": -1
             },
             "reply": {
               "en": "\"Always,\" says Jo. You run it until your hands know the way without you.",
@@ -333,14 +326,14 @@
       {
         "id": "s1",
         "text": {
-          "en": "It is over. None of those seats is yours. You put the phone face down and look at nothing for a while.",
+          "en": "It is over. None of those seats is yours. You put the phone face down.",
           "ko": ""
         }
       },
       {
         "id": "s2",
         "text": {
-          "en": "It buzzes. Jo: \"not gonna say it's fine. it sucks. returned tickets open next week. i'll be on the call with you.\"",
+          "en": "It buzzes. Jo: \"not gonna say it's fine. it sucks. i'm here.\"",
           "ko": ""
         }
       },
@@ -371,7 +364,7 @@
               "energy": 1
             },
             "reply": {
-              "en": "\"ok. quiet is allowed. i set the alarm for next week for both of us.\"",
+              "en": "\"ok. quiet is allowed. no need to answer anything tonight.\"",
               "ko": ""
             }
           },
@@ -406,7 +399,7 @@
       {
         "id": "s1",
         "text": {
-          "en": "Returned tickets open tonight. Fewer seats, fewer people watching. It is a real chance and a thin one. You know both.",
+          "en": "Returned tickets open tonight. Fewer seats, fewer rivals. A real chance, a thin one.",
           "ko": ""
         }
       },
@@ -667,6 +660,327 @@
             },
             "reply": {
               "en": "The jar can wait. So can you. It sits by the window, ready.",
+              "ko": ""
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "proto.e11",
+    "weeks": [
+      1,
+      3
+    ],
+    "fixed": false,
+    "when": {
+      "did": "browse"
+    },
+    "tone": "funny",
+    "source": "Fans posting about relatives who slowly learn the members after hearing about them for weeks.",
+    "steps": [
+      {
+        "id": "s1",
+        "text": {
+          "en": "A thread: someone's grandma now ranks all five members. Her favorite is \"the polite one.\" She means a different one every day.",
+          "ko": ""
+        }
+      },
+      {
+        "id": "s2",
+        "choices": [
+          {
+            "id": "a",
+            "text": {
+              "en": "Reply: protect her at all costs",
+              "ko": ""
+            },
+            "reply": {
+              "en": "Two hundred people agree. Grandma now has a fan account, run under supervision.",
+              "ko": ""
+            }
+          },
+          {
+            "id": "b",
+            "text": {
+              "en": "Bookmark it for a bad day",
+              "ko": ""
+            },
+            "effect": {
+              "energy": 1
+            },
+            "reply": {
+              "en": "Saved. Some medicine comes in thread form.",
+              "ko": ""
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "proto.e12",
+    "weeks": [
+      2,
+      4
+    ],
+    "fixed": false,
+    "when": {
+      "did": "browse"
+    },
+    "tone": "funny",
+    "source": "Playful fan polls that pull strangers into harmless debates.",
+    "steps": [
+      {
+        "id": "s1",
+        "text": {
+          "en": "A poll drags you in: \"Ticket day, are you the planner or the screamer?\" Someone tags you. You have never met them.",
+          "ko": ""
+        }
+      },
+      {
+        "id": "s2",
+        "choices": [
+          {
+            "id": "a",
+            "text": {
+              "en": "Planner, obviously",
+              "ko": ""
+            },
+            "reply": {
+              "en": "Within a minute someone posts proof of your caps lock. The case is closed.",
+              "ko": ""
+            }
+          },
+          {
+            "id": "b",
+            "text": {
+              "en": "Screamer and proud",
+              "ko": ""
+            },
+            "effect": {
+              "energy": 1
+            },
+            "reply": {
+              "en": "Forty strangers welcome you. It is very loud and very kind in here.",
+              "ko": ""
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "proto.e13",
+    "weeks": [
+      3,
+      5
+    ],
+    "fixed": false,
+    "when": {
+      "did": "browse"
+    },
+    "tone": "touching",
+    "source": "Fans offering small handmade gifts to people going to their first show.",
+    "steps": [
+      {
+        "id": "s1",
+        "text": {
+          "en": "A fan is sewing moon keychains for first-timers. \"Ticket or not,\" the post says. \"You're new, you get one.\"",
+          "ko": ""
+        }
+      },
+      {
+        "id": "s2",
+        "choices": [
+          {
+            "id": "a",
+            "text": {
+              "en": "Ask for one, shyly",
+              "ko": ""
+            },
+            "effect": {
+              "energy": 1
+            },
+            "reply": {
+              "en": "\"Yours has a slightly crooked face,\" they reply. \"He is very glad to meet you.\"",
+              "ko": ""
+            }
+          },
+          {
+            "id": "b",
+            "text": {
+              "en": "Share the post for others",
+              "ko": ""
+            },
+            "reply": {
+              "en": "A newer fan thanks you. You did not know you counted as older already.",
+              "ko": ""
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "proto.e14",
+    "weeks": [
+      1,
+      5
+    ],
+    "fixed": false,
+    "when": {
+      "did": "content"
+    },
+    "tone": "funny",
+    "source": "Behind-the-scenes practice clips where a small mishap becomes the fan favorite moment.",
+    "steps": [
+      {
+        "id": "s1",
+        "text": {
+          "en": "Practice clip: one member spins, meets a mop, and bows to it in apology. The other four lie down on the floor.",
+          "ko": ""
+        }
+      },
+      {
+        "id": "s2",
+        "choices": [
+          {
+            "id": "a",
+            "text": {
+              "en": "Watch the bow again",
+              "ko": ""
+            },
+            "effect": {
+              "energy": 1
+            },
+            "reply": {
+              "en": "It is a very sincere bow. The mop seems to accept.",
+              "ko": ""
+            }
+          },
+          {
+            "id": "b",
+            "text": {
+              "en": "Send it to Jo",
+              "ko": ""
+            },
+            "effect": {
+              "energy": 1
+            },
+            "reply": {
+              "en": "Jo replies with a photo of her own mop, bowing not included.",
+              "ko": ""
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "proto.e15",
+    "weeks": [
+      2,
+      5
+    ],
+    "fixed": false,
+    "when": {
+      "did": "content"
+    },
+    "tone": "touching",
+    "source": "Late-night livestreams where a member casually tells fans to eat and rest.",
+    "steps": [
+      {
+        "id": "s1",
+        "text": {
+          "en": "Late live: your bias eats noodles, barely talking. Then, to the camera, \"Did you eat? Go on. I'll wait.\"",
+          "ko": ""
+        }
+      },
+      {
+        "id": "s2",
+        "choices": [
+          {
+            "id": "a",
+            "text": {
+              "en": "Go get something to eat",
+              "ko": ""
+            },
+            "effect": {
+              "energy": 2
+            },
+            "reply": {
+              "en": "You come back with toast. He is still slurping. Dinner together, sort of.",
+              "ko": ""
+            }
+          },
+          {
+            "id": "b",
+            "text": {
+              "en": "Just stay and listen",
+              "ko": ""
+            },
+            "effect": {
+              "energy": 1
+            },
+            "reply": {
+              "en": "Ten quiet minutes. Your shoulders come down on their own.",
+              "ko": ""
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "proto.e16",
+    "weeks": [
+      3,
+      5
+    ],
+    "fixed": false,
+    "when": {
+      "did": "content"
+    },
+    "tone": "touching",
+    "source": "A clip of a small singing mistake handled with a laugh and another try.",
+    "steps": [
+      {
+        "id": "s1",
+        "text": {
+          "en": "Rehearsal clip: your bias cracks a high note, laughs, and says, \"Again.\" The second try fills the empty hall.",
+          "ko": ""
+        }
+      },
+      {
+        "id": "s2",
+        "choices": [
+          {
+            "id": "a",
+            "text": {
+              "en": "Say \"again\" to your own week",
+              "ko": ""
+            },
+            "effect": {
+              "energy": 2
+            },
+            "reply": {
+              "en": "It works better than expected. You stand up a little straighter.",
+              "ko": ""
+            }
+          },
+          {
+            "id": "b",
+            "text": {
+              "en": "Loop the second try",
+              "ko": ""
+            },
+            "effect": {
+              "energy": 1
+            },
+            "reply": {
+              "en": "Six loops later the day feels lighter.",
               "ko": ""
             }
           }
