@@ -5,50 +5,69 @@ import type { Tile } from './types';
 
 const MOVES: Tile[] = [[0, -1], [1, 0], [0, 1], [-1, 0]];
 
-/** Binary heap of [priority, state], smallest first; ties go to the state queued first. */
+/**
+ * Binary heap of states, smallest priority first; of equal ones the newest, so a search across
+ * open ground runs towards the goal instead of spreading over every equally good tile.
+ */
 class Heap {
-  private items: [number, number, number][] = [];
+  private keys: number[] = [];
+  private states: number[] = [];
   private count = 0;
 
   get size() {
-    return this.items.length;
+    return this.keys.length;
   }
 
   push(priority: number, state: number) {
-    const items = this.items;
-    const item: [number, number, number] = [priority, this.count++, state];
-    let i = items.length;
-    items.push(item);
+    const { keys, states } = this;
+    // Priority in the high digits, then the order of queueing, newest smallest.
+    const key = priority * TIE - this.count++;
+    let i = keys.length;
     while (i > 0) {
       const up = (i - 1) >> 1;
-      if (before(items[up]!, item)) break;
-      items[i] = items[up]!;
+      if (keys[up]! < key) break;
+      keys[i] = keys[up]!;
+      states[i] = states[up]!;
       i = up;
     }
-    items[i] = item;
+    keys[i] = key;
+    states[i] = state;
   }
 
   pop(): number {
-    const items = this.items;
-    const top = items[0]!;
-    const last = items.pop()!;
-    if (items.length) {
+    const { keys, states } = this;
+    const top = states[0]!;
+    const key = keys.pop()!;
+    const state = states.pop()!;
+    if (keys.length) {
       let i = 0;
       for (;;) {
         let down = 2 * i + 1;
-        if (down >= items.length) break;
-        if (down + 1 < items.length && before(items[down + 1]!, items[down]!)) down++;
-        if (before(last, items[down]!)) break;
-        items[i] = items[down]!;
+        if (down >= keys.length) break;
+        if (down + 1 < keys.length && keys[down + 1]! < keys[down]!) down++;
+        if (key < keys[down]!) break;
+        keys[i] = keys[down]!;
+        states[i] = states[down]!;
         i = down;
       }
-      items[i] = last;
+      keys[i] = key;
+      states[i] = state;
     }
-    return top[2];
+    return top;
   }
 }
 
-const before = (a: [number, number, number], b: [number, number, number]) => a[0] < b[0] || (a[0] === b[0] && a[1] < b[1]);
+const TIE = 2 ** 24; // more than a search can queue
+
+// Kept from one search to the next, so walking makes no garbage for a phone to collect.
+const scratch = new WeakMap<Grid, { best: Float64Array; parent: Int32Array }>();
+function buffers(grid: Grid, states: number) {
+  let kept = scratch.get(grid);
+  if (!kept) scratch.set(grid, (kept = { best: new Float64Array(states), parent: new Int32Array(states) }));
+  kept.best.fill(Infinity);
+  kept.parent.fill(-1);
+  return kept;
+}
 
 export interface Route {
   /** The tiles to walk, without the one started from. */
@@ -67,9 +86,7 @@ export function findPath(grid: Grid, from: Tile, to: Tile, crowded?: ReadonlySet
   const goal = to[1] * width + to[0];
   if (start === goal) return { path: [], cost: 0 };
   // A state is a tile and the move that entered it; 4 means "not moved yet".
-  const states = width * grid.height * 5;
-  const best = new Array<number>(states).fill(Infinity);
-  const parent = new Array<number>(states).fill(-1);
+  const { best, parent } = buffers(grid, width * grid.height * 5);
   const open = new Heap();
   best[start * 5 + 4] = 0;
   open.push(0, start * 5 + 4);

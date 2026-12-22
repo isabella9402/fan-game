@@ -11,13 +11,22 @@
     {"id": "passer.04", "sprite": "passer.d", "spot": "queue-4", "facing": "right"}
   ],
   "crowd": [
-    {"route": "street-north", "count": 4},
-    {"route": "street-south", "count": 4},
-    {"route": "cross-west", "count": 3},
-    {"route": "cross-east", "count": 3},
-    {"route": "cross-middle", "count": 3},
+    {"route": "street-north", "count": 3},
+    {"route": "street-south", "count": 3},
+    {"route": "cross-west", "count": 2},
+    {"route": "cross-east", "count": 2},
+    {"route": "cross-middle", "count": 2},
     {"route": "bus-loop", "count": 2},
     {"route": "far-pavement", "count": 2},
-    {"route": "park", "count": 2}
+    {"route": "park", "count": 2},
+    {"route": "residential", "count": 4},
+    {"route": "garden", "count": 2},
+    {"route": "food-street", "count": 5},
+    {"route": "fan-plaza", "count": 5},
+    {"route": "pond", "count": 4},
+    {"route": "park-south", "count": 4},
+    {"route": "terminal", "count": 5},
+    {"route": "east-shops", "count": 4},
+    {"route": "east-square", "count": 2}
   ]
 }

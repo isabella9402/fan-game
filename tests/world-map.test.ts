@@ -4,7 +4,9 @@ import { describe, expect, it } from 'vitest';
 import { BUBBLES, CAST, STREET } from '../src/world/data';
 import { collisionGrid, walkable } from '../src/world/grid';
 import { areaSchema, bubblesSchema, castSchema } from '../src/world/schema';
+import { PLAYER_SPEED } from '../src/world/tune';
 import type { Tile } from '../src/world/types';
+import { createWorld, tick } from '../src/world/world';
 
 const grid = collisionGrid(STREET);
 const unique = (ids: string[]) => expect(ids.filter((id, i) => ids.indexOf(id) !== i)).toEqual([]);
@@ -15,18 +17,18 @@ const spot = (name: string): Tile => {
 };
 
 describe('town.street', () => {
-  it('matches the map format and is 32 x 36 tiles', () => {
+  it('matches the map format and is 64 x 72 tiles', () => {
     expect(areaSchema.safeParse(STREET).error?.issues ?? []).toEqual([]);
-    expect(STREET.rows).toHaveLength(36);
-    for (const row of STREET.rows) expect(row).toHaveLength(32);
+    expect(STREET.rows).toHaveLength(72);
+    for (const row of STREET.rows) expect(row).toHaveLength(64);
     const used = new Set(STREET.rows.join(''));
     for (const c of used) expect(STREET.legend, `character ${c}`).toHaveProperty([c]);
     for (const c of STREET.solid) expect(STREET.legend).toHaveProperty([c]);
     unique(STREET.props.map((p) => p.id));
     for (const p of STREET.props) {
       const [w, h] = p.solid ?? [1, 1];
-      expect(p.at[0] + w, p.id).toBeLessThanOrEqual(32);
-      expect(p.at[1] + h, p.id).toBeLessThanOrEqual(36);
+      expect(p.at[0] + w, p.id).toBeLessThanOrEqual(64);
+      expect(p.at[1] + h, p.id).toBeLessThanOrEqual(72);
     }
   });
 
@@ -57,6 +59,52 @@ describe('town.street', () => {
     expect(Object.keys(STREET.routes).length).toBeGreaterThanOrEqual(4);
   });
 
+  it("has the places of a fan's year", () => {
+    const places = ['home', 'shop', 'cafe', 'netcafe', 'print', 'post', 'mart', 'photobooth', 'karaoke', 'terminal'];
+    for (const name of places) spot(`${name}-door`);
+    const arts = STREET.props.map((p) => p.art);
+    for (const art of ['notice_board', 'stage_step', 'food_cart', 'pond', 'ad_screen', 'birthday_poster', 'parcel_locker']) {
+      expect(arts, art).toContain(art);
+    }
+    expect(arts.filter((a) => a.startsWith('front_eatery_')).length).toBeGreaterThanOrEqual(3);
+  });
+
+  it('gets from any door to any other in 20 seconds at 5 tiles a second', () => {
+    const doors = Object.keys(STREET.spots).filter((name) => name.endsWith('-door') || name === 'bus-stop');
+    for (const from of doors) {
+      const steps = new Map([[`${spot(from)}`, 0]]);
+      const list = [spot(from)];
+      for (const [x, y] of list) {
+        for (const next of [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]] as Tile[]) {
+          if (!walkable(grid, next) || steps.has(`${next}`)) continue;
+          steps.set(`${next}`, steps.get(`${[x, y]}`)! + 1);
+          list.push(next);
+        }
+      }
+      for (const to of doors) expect(steps.get(`${spot(to)}`), `${from} to ${to}`).toBeLessThanOrEqual(20 * PLAYER_SPEED);
+    }
+  });
+
+  /** Every place a 14 x 30 screen can be, one tile at a time. */
+  const screens = () =>
+    Array.from({ length: grid.height - 29 }, (_, y) => Array.from({ length: grid.width - 13 }, (_, x): Tile => [x, y])).flat();
+  const inScreen = ([sx, sy]: Tile, x: number, y: number, w = 1, h = 1) =>
+    x < sx + 14 && x + w > sx && y < sy + 30 && y + h > sy;
+
+  it('has something to look at on every screen: a front or a prop', () => {
+    const empty = screens().filter((at) => !STREET.props.some((p) => inScreen(at, ...p.at, ...(p.solid ?? [1, 1]))));
+    expect(empty).toEqual([]);
+  });
+
+  it('has somebody on every screen, as the minutes pass', () => {
+    const world = createWorld(STREET, CAST, BUBBLES, 1);
+    for (let t = 0; t <= 120; t += 20) {
+      const empty = screens().filter((at) => !world.people.some((w) => inScreen(at, ...w.tile)));
+      expect(empty, `after ${t} s`).toEqual([]);
+      for (let i = 0; i < 20 * 60; i++) tick(world, 1000 / 60);
+    }
+  });
+
   it('keeps people who stand at least 2 tiles apart, so a thumb can tell them apart', () => {
     const at = CAST.people.map((p) => spot(p.spot));
     at.forEach(([x, y], i) => {
@@ -74,7 +122,7 @@ describe('town.street', () => {
 });
 
 describe('the cast', () => {
-  it('stands and walks in places that exist, about 30 strong', () => {
+  it('stands and walks in places that exist, about 60 strong', () => {
     expect(castSchema.safeParse(CAST).error?.issues ?? []).toEqual([]);
     expect(CAST.area).toBe(STREET.id);
     spot(CAST.start);
@@ -83,8 +131,8 @@ describe('the cast', () => {
     unique(CAST.people.map((p) => p.id));
     for (const id of ['jo', 'tess', 'leti']) expect(CAST.people.map((p) => p.id)).toContain(id);
     const everyone = 1 + CAST.people.length + CAST.crowd.reduce((n, c) => n + c.count, 0);
-    expect(everyone).toBeGreaterThanOrEqual(28);
-    expect(everyone).toBeLessThanOrEqual(34);
+    expect(everyone).toBeGreaterThanOrEqual(58);
+    expect(everyone).toBeLessThanOrEqual(64);
   });
 });
 
