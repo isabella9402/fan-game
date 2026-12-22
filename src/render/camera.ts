@@ -40,18 +40,18 @@ export function fitScreen(frameW: number, frameH: number, dpr: number, viewArtPx
   };
 }
 
-function axis(focus: number, map: number, start: number, end: number): number {
-  const room = end - start;
-  // A map smaller than the clear area sits in its middle.
-  if (map <= room) return Math.round((map - room) / 2 - start);
-  return Math.round(Math.min(map - end, Math.max(-start, focus - (start + end) / 2)));
+/** `focus` sits in the middle of the clear span, but the screen never looks past the map. */
+function axis(focus: number, map: number, size: number, start: number, end: number): number {
+  // A map smaller than the screen sits in its middle.
+  if (map <= size) return Math.round((map - size) / 2);
+  return Math.round(Math.min(map - size, Math.max(0, focus - (start + end) / 2)));
 }
 
 /** Where the canvas starts on the map (device pixels) to keep `focus` (art pixels) clear. */
 export function cameraFor(screen: Screen, focus: [number, number], map: [number, number]): [number, number] {
   const { zoom, width, height, insetTop, insetBottom } = screen;
   return [
-    axis(Math.round(focus[0] * zoom), map[0] * zoom, 0, width),
-    axis(Math.round(focus[1] * zoom), map[1] * zoom, insetTop, height - insetBottom),
+    axis(Math.round(focus[0] * zoom), map[0] * zoom, width, 0, width),
+    axis(Math.round(focus[1] * zoom), map[1] * zoom, height, insetTop, height - insetBottom),
   ];
 }

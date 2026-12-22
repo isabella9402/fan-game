@@ -10,13 +10,13 @@ export interface Art {
   people: HTMLImageElement | null;
 }
 
-export async function loadArt(areaId: string): Promise<Art> {
-  const [ground, over, people] = await Promise.all([
-    loadImage(`area/${areaId}.png`),
-    loadImage(`area/${areaId}.over.png`),
-    loadImage('chars/street.png'),
-  ]);
-  return { ground, over, people };
+/** Flat shapes at once; each picture takes their place in `art` when it arrives. */
+export function loadArt(areaId: string): Art {
+  const art: Art = { ground: null, over: null, people: null };
+  void loadImage(`area/${areaId}.png`).then((image) => (art.ground = image));
+  void loadImage(`area/${areaId}.over.png`).then((image) => (art.over = image));
+  void loadImage('chars/street.png').then((image) => (art.people = image));
+  return art;
 }
 
 export interface Actor {

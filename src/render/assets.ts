@@ -8,16 +8,32 @@ const files = import.meta.glob('../assets/{area,chars,fonts}/*.{png,woff2}', {
 
 export const assetUrl = (path: string): string | undefined => files[`../assets/${path}`];
 
-/** Null when there is no such picture, or it cannot be loaded even on a second try. */
+/** A request that never answers must not be waited for. */
+const GIVE_UP_MS = 8000;
+
+/** Null when there is no such picture, it fails twice, or it does not arrive in time. */
 export function loadImage(path: string): Promise<HTMLImageElement | null> {
   const url = assetUrl(path);
   if (!url) return Promise.resolve(null);
-  const attempt = () =>
-    new Promise<HTMLImageElement | null>((done) => {
-      const image = new Image();
-      image.onload = () => done(image);
-      image.onerror = () => done(null);
+  return new Promise((done) => {
+    let image: HTMLImageElement;
+    let tries = 0;
+    const late = setTimeout(() => {
+      image.onload = image.onerror = null;
+      image.src = '';
+      done(null);
+    }, GIVE_UP_MS);
+    const settle = (result: HTMLImageElement | null) => {
+      clearTimeout(late);
+      done(result);
+    };
+    const attempt = () => {
+      tries++;
+      image = new Image();
+      image.onload = () => settle(image);
+      image.onerror = () => (tries < 2 ? attempt() : settle(null));
       image.src = url;
-    });
-  return attempt().then((image) => image ?? attempt());
+    };
+    attempt();
+  });
 }

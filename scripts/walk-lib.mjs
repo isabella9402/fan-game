@@ -45,8 +45,8 @@ export async function serve() {
   return server;
 }
 
-export async function openWalk(browser, size, errors, query = 'test=1') {
-  const touch = size.width < 600;
+/** `before` runs ahead of the page load (routes); `art: false` does not wait for the pictures. */
+export async function openWalk(browser, size, errors, query = 'test=1', { before, art = true, touch = size.width < 600 } = {}) {
   const context = await browser.newContext({
     viewport: { width: size.width, height: size.height },
     deviceScaleFactor: size.dpr,
@@ -58,14 +58,24 @@ export async function openWalk(browser, size, errors, query = 'test=1') {
   page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`));
   page.on('console', (m) => m.type() === 'error' && !m.text().includes('favicon') && errors.push(`console: ${m.text()} ${m.location().url}`));
   page.on('requestfailed', (r) => errors.push(`request failed: ${r.url()}`));
-  await page.goto(`${BASE}walk.html?${query}`);
+  await before?.(page);
+  await page.goto(`${BASE}walk.html?${query}`, before ? { waitUntil: 'domcontentloaded' } : {});
   await ready(page);
+  if (art) await artReady(page);
   return page;
 }
 
 export const state = (page) => page.evaluate(() => window.__walk.state());
 
 export const ready = (page) => page.waitForFunction(() => window.__walk?.state().running && window.__walk.state().frames > 5);
+
+export const artReady = (page) => page.waitForFunction(() => Object.values(window.__walk.state().art).every(Boolean));
+
+/** Walks to a tile (or the nearest the player can stop on) and waits until she stands. */
+export async function goTile(page, x, y) {
+  await page.evaluate((to) => window.__walk.go(...to), [x, y]);
+  await page.waitForFunction(() => !window.__walk.state().moving);
+}
 
 /** Walks to a named spot and waits until she stands there. */
 export async function goTo(page, spot) {
@@ -74,7 +84,7 @@ export async function goTo(page, spot) {
     (name) => {
       const { tile, moving } = window.__walk.state();
       const to = window.__walk.spot(name);
-      return !moving && tile[0] === to[0] && tile[1] === to[1];
+      return !moving && Math.abs(tile[0] - to[0]) + Math.abs(tile[1] - to[1]) <= 1;
     },
     spot,
     { timeout: 30_000 },

@@ -1,14 +1,13 @@
 // The walk loop: feeds taps and keys to the world, steps it in fixed steps, draws between the
 // last two, and moves the bubble. Everything per frame stays out of React.
-import { collisionGrid, walkable } from '../world/grid';
-import { BUBBLES, CAST, createWorld, feet, frame, hit, STREET, tap, tick, TILE, type Dir, type Tap, type Tile, type World } from '../world';
+import { collisionGrid } from '../world/grid';
+import { BUBBLES, CAST, createWorld, feet, frame, free, hit, STREET, tap, tick, TILE, type Dir, type Tap, type Tile, type World } from '../world';
 import { cameraFor, fitScreen, type Screen } from '../render/camera';
 import { draw, loadArt, type Actor, type Art } from '../render/renderer';
-import { SIDEWAYS } from '../ui/rotate';
+import { DESKTOP, SIDEWAYS } from './media';
 import type { Lang } from './strings';
 
 const STEP_MS = 1000 / 60;
-const DESKTOP = '(min-width: 600px) and (min-height: 500px)';
 const KEYS: Record<string, Dir> = {
   ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right',
   KeyW: 'up', KeyS: 'down', KeyA: 'left', KeyD: 'right',
@@ -20,6 +19,8 @@ export interface Parts {
   frame: HTMLElement;
   canvas: HTMLCanvasElement;
   top: HTMLElement;
+  /** Fades once the player has given an order. */
+  hint: HTMLElement;
   bottom: HTMLElement;
   bubble: HTMLElement;
   fps: HTMLElement | null;
@@ -35,7 +36,7 @@ export interface Options {
 }
 
 export function startWalk(parts: Parts, options: Options) {
-  const { stage, frame: box, canvas, top, bottom, bubble } = parts;
+  const { stage, frame: box, canvas, top, hint, bottom, bubble } = parts;
   const ctx = canvas.getContext('2d', { alpha: false })!;
   const grid = collisionGrid(STREET);
   const mapSize: [number, number] = [grid.width * TILE, grid.height * TILE];
@@ -45,7 +46,7 @@ export function startWalk(parts: Parts, options: Options) {
 
   let world: World = fresh();
   let lang = options.lang;
-  let art: Art | null = null;
+  const art: Art = loadArt(STREET.id);
   let screen: Screen | null = null;
   let camera: [number, number] = [0, 0];
   let marker: Tile | null = null;
@@ -103,7 +104,7 @@ export function startWalk(parts: Parts, options: Options) {
   let drawn = new Map<string, [number, number]>();
 
   function render(alpha: number) {
-    if (!screen || !art) return;
+    if (!screen) return;
     drawn = new Map();
     const actors: Actor[] = [world.player, ...world.people].map((walker) => {
       const [x, y] = position(walker.id, feet(walker), alpha);
@@ -129,8 +130,13 @@ export function startWalk(parts: Parts, options: Options) {
   ];
 
   function placeBubble() {
-    const now = world.bubble;
+    let now = world.bubble;
     const at = now && drawn.get(now.who);
+    // A speaker who is off the screen is not heard: the bubble would read as someone else's.
+    if (at) {
+      const [bx, by] = toFrame(at[0], at[1] - 14);
+      if (bx < 0 || bx > box.clientWidth || by < 0 || by > box.clientHeight) now = world.bubble = null;
+    }
     if (!now || !at) {
       bubble.hidden = true;
       said = '';
@@ -149,8 +155,11 @@ export function startWalk(parts: Parts, options: Options) {
     const width = box.clientWidth;
     const [x, head] = toFrame(at[0], at[1] - 36);
     const [, soles] = toFrame(at[0], at[1] + 4);
-    // Above the head; below the feet when the top bar is in the way.
-    const below = head - h - 8 < top.offsetTop + top.offsetHeight + 4;
+    const clearTop = top.offsetTop + (hint.classList.contains('gone') ? hint.offsetTop : top.offsetHeight) + 4;
+    const fitsAbove = head - h - 10 >= clearTop;
+    const fitsBelow = soles + 10 + h <= bottom.offsetTop;
+    // Under the speaker when the player is over their head, or when the top bar is in the way.
+    const below = now.side === 'above' ? fitsBelow || !fitsAbove : !fitsAbove;
     const left = Math.round(Math.min(width - w - 8, Math.max(8, x - w / 2)));
     const topAt = Math.round(below ? soles + 10 : head - h - 10);
     bubble.classList.toggle('below', below);
@@ -160,12 +169,18 @@ export function startWalk(parts: Parts, options: Options) {
 
   // ---------- orders ----------
 
-  /** One order, by tap, key or test: the marker and the first step are in the very next frame. */
-  function order(what: Tap) {
+  /** A new walk ends the conversation, and the hint has done its job. */
+  function walkTo(what: Tap) {
+    world.bubble = null;
+    hint.classList.add('gone');
     tap(world, what);
+  }
+
+  /** One order by tap or test: the marker is in the very next frame. Time is not touched. */
+  function order(what: Tap) {
+    walkTo(what);
     const { player } = world;
     marker = player.path.at(-1) ?? player.next;
-    acc = Math.max(acc, STEP_MS * 1.999);
   }
 
   function talkNearby() {
@@ -186,8 +201,8 @@ export function startWalk(parts: Parts, options: Options) {
     if (!dir || player.path.length || (player.next && player.progress < 0.5)) return;
     const [x, y] = player.next ?? player.tile;
     const to: Tile = [x + DELTA[dir][0], y + DELTA[dir][1]];
-    if (walkable(grid, to)) {
-      tap(world, { kind: 'walk', tile: to });
+    if (free(world, ...to)) {
+      walkTo({ kind: 'walk', tile: to });
       marker = null;
     } else if (!player.next) player.dir = dir;
   }
@@ -226,7 +241,7 @@ export function startWalk(parts: Parts, options: Options) {
 
   const sideways = window.matchMedia(SIDEWAYS);
   function setRunning() {
-    const run = !document.hidden && !sideways.matches && !!art && !disposed;
+    const run = !document.hidden && !sideways.matches && !disposed;
     if (run && !raf) {
       // Time away is not time walked.
       last = performance.now();
@@ -244,7 +259,10 @@ export function startWalk(parts: Parts, options: Options) {
 
   function pointer(e: PointerEvent) {
     e.preventDefault();
-    if (!e.isPrimary || e.button > 0 || !screen || !raf) return;
+    // A button left focused would take the next Space.
+    (document.activeElement as HTMLElement | null)?.blur();
+    // Every finger that lands is a tap, whatever else is resting on the screen.
+    if (e.button > 0 || !screen || !raf) return;
     const rect = canvas.getBoundingClientRect();
     const x = ((e.clientX - rect.left) * screen.dpr + camera[0]) / screen.zoom;
     const y = ((e.clientY - rect.top) * screen.dpr + camera[1]) / screen.zoom;
@@ -256,8 +274,15 @@ export function startWalk(parts: Parts, options: Options) {
     const dir = KEYS[e.code];
     if (dir) {
       e.preventDefault();
+      if (!e.repeat) {
+        // The key takes over from a tap: finish this step, drop the rest.
+        world.player.path.length = 0;
+        world.target = null;
+        marker = null;
+      }
       if (!held.includes(dir)) held.push(dir);
-    } else if ((e.code === 'KeyE' || e.code === 'Space') && !(e.target instanceof HTMLButtonElement)) {
+      // Space belongs to a button reached with Tab; E never does.
+    } else if (e.code === 'KeyE' || (e.code === 'Space' && !(e.target instanceof HTMLButtonElement))) {
       e.preventDefault();
       if (!e.repeat) talkNearby();
     }
@@ -281,10 +306,7 @@ export function startWalk(parts: Parts, options: Options) {
   const observer = new ResizeObserver(layout);
   for (const el of [stage, top, bottom]) observer.observe(el);
 
-  void loadArt(STREET.id).then((loaded) => {
-    art = loaded;
-    setRunning();
-  });
+  setRunning();
 
   if (options.test) {
     const client = (x: number, y: number) => {
@@ -299,13 +321,22 @@ export function startWalk(parts: Parts, options: Options) {
           frames,
           lang,
           zoom: screen?.zoom,
+          /** What the screen shows of the map, in device pixels. */
+          view: screen && {
+            x: camera[0],
+            y: camera[1],
+            width: screen.width,
+            height: screen.height,
+            mapWidth: mapSize[0] * screen.zoom,
+            mapHeight: mapSize[1] * screen.zoom,
+          },
           dpr: screen?.dpr,
           ms: world.ms,
           people: world.people.length,
           tile: world.player.tile,
           moving: !!world.player.next || world.player.path.length > 0,
-          bubble: world.bubble && { who: world.bubble.who, line: world.bubble.line },
-          art: art && { ground: !!art.ground, over: !!art.over, people: !!art.people },
+          bubble: world.bubble && { who: world.bubble.who, line: world.bubble.line, side: world.bubble.side },
+          art: { ground: !!art.ground, over: !!art.over, people: !!art.people },
         }),
         spot: (name: string) => STREET.spots[name],
         tileOf: (id: string) => world.people.find((w) => w.id === id)?.tile,
@@ -327,6 +358,7 @@ export function startWalk(parts: Parts, options: Options) {
       said = '';
     },
     restart() {
+      hint.classList.remove('gone');
       world = fresh();
       before = new Map();
       marker = null;

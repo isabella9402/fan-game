@@ -1,5 +1,5 @@
 // The walk test page: a canvas with the street and a thin HUD over it.
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { startWalk } from './game';
 import { loadLang, saveLang, UI } from './strings';
 
@@ -15,6 +15,7 @@ export function Walk() {
   const frame = useRef<HTMLElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const top = useRef<HTMLElement>(null);
+  const hint = useRef<HTMLParagraphElement>(null);
   const bottom = useRef<HTMLElement>(null);
   const bubble = useRef<HTMLDivElement>(null);
   const fps = useRef<HTMLDivElement>(null);
@@ -29,6 +30,7 @@ export function Walk() {
         frame: frame.current!,
         canvas: canvas.current!,
         top: top.current!,
+        hint: hint.current!,
         bottom: bottom.current!,
         bubble: bubble.current!,
         fps: fps.current,
@@ -49,6 +51,12 @@ export function Walk() {
     setLang(next);
   };
 
+  // A clicked button gives the keys back; one reached with Tab keeps them.
+  const press = (action: () => void) => (e: MouseEvent<HTMLButtonElement>) => {
+    if (e.detail) e.currentTarget.blur();
+    action();
+  };
+
   return (
     <>
       <div className="stage" ref={stage}>
@@ -59,7 +67,7 @@ export function Walk() {
               <span className="tag">{text.tag}</span>
               <h1>{text.title}</h1>
             </div>
-            <p className="panel hint">
+            <p className="panel hint" ref={hint}>
               <span aria-hidden="true">★</span> {keys ? text.hintKeys : text.hint}
             </p>
             {query.get('fps') === '1' && <div className="fps" ref={fps} />}
@@ -68,8 +76,8 @@ export function Walk() {
             <span />
           </div>
           <footer className="bottom" ref={bottom}>
-            <button onClick={() => walk.current?.restart()}>{text.back}</button>
-            <button onClick={other} lang={lang === 'en' ? 'ko' : 'en'}>
+            <button onClick={press(() => walk.current?.restart())}>{text.back}</button>
+            <button onClick={press(other)} lang={lang === 'en' ? 'ko' : 'en'}>
               {text.other}
             </button>
           </footer>
