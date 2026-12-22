@@ -206,18 +206,18 @@ Cơ hội thật kế tiếp là tour mới ở năm hai: [BẠN C] mở sẵn t
 
 #### Săn vé
 
+Mô phỏng quy trình đặt vé thật; luật, số và chữ trong app ở [ticketing.md](ticketing.md).
+
 | | |
 |---|---|
-| Luật | Chọn hạng vé (thường hoặc gần); phải đủ tiền vé cộng đi lại mới chọn được. Đếm ngược, bấm đúng lúc về 0 để lấy chỗ trong hàng chờ; chờ; chọn ghế trống trước khi ghế bị lấy; gõ mã 4 số; ghế bị mất khi đang gõ thì quay lại sơ đồ |
-| Thao tác | Chỉ chạm |
-| Thời lượng | Tối đa 90 giây |
-| Thắng | Giữ được ghế ở hạng đã chọn. Tiền vé và đi lại chỉ trừ khi thắng |
-| Thua | Một tuần sau có đợt "vé nhả": ít ghế hơn, ít người canh. Vẫn trượt là lỡ concert tới năm sau; game chuyển sang đường ở nhà. Không vé cứu, không tiền cứu |
-| Không đủ tiền | Vẫn chơi được: bấm hộ [BẠN C]. Đợt vé nhả là dịp mua cho mình nếu kịp làm thêm |
-| Vòng tuần giúp gì | Tập trước: cửa sổ bấm rộng hơn. Thân [BẠN C] mức 6: thêm một tab (thử lại một lần), ở chung phòng nên đi lại rẻ hơn |
-| Tắt tiếng | Đồng hồ số và vòng tròn thu lại; ghế đổi cả màu lẫn ký hiệu |
-| Thoát giữa chừng | Nhóm hàng chờ được lưu ngay lúc bấm, vào lại không bấm lại được. Sơ đồ ghế tính theo giờ thật và được lưu: tải lại trang hay rời tab thì quay lại đúng lượt đó, thời gian đã trôi vẫn mất ghế, không chọn lại từ đầu được. Vé đã chốt thì cuộc gọi đến không làm mất |
-| Chế độ thong thả | Ghế mất chậm một nửa, cho người thao tác chậm |
+| Luật | Chuẩn bị (đăng nhập, cách thanh toán, đồng hồ server) → bấm đặt đúng giây → hàng chờ có số → ký tự bảo mật → chọn khu, chọn ghế (có thể dính ghế người khác vừa lấy) → thanh toán có giới hạn giờ |
+| Thao tác | Chỉ chạm, không bàn phím điện thoại |
+| Thời lượng | Thường 40–60 giây, tối đa khoảng 2 phút |
+| Thắng / thua | Đặt xong mới trừ tiền vé và đi lại. Trượt thì tuần sau săn vé hủy lúc nửa đêm (취켓팅); vẫn trượt là lỡ concert tới năm sau, chuyển sang đường ở nhà. Không vé cứu, không tiền cứu |
+| Không đủ tiền | Vẫn chơi được: bấm hộ bạn sưu tầm (Tess, tên tạm) |
+| Vòng tuần giúp gì | Tập trước, và thân [BẠN C] mức 6 (máy thứ hai, canh hộ lúc nửa đêm, đi lại rẻ hơn) |
+| Thoát giữa chừng | Tải lại hay đóng trang khi đang xếp hàng hoặc chọn ghế là mất chỗ; không cách nào làm lại lượt. Vé đã đặt xong thì không mất |
+| Tắt tiếng, thong thả | Mọi tín hiệu đều thấy được; chế độ thong thả cho ghế bán chậm một nửa |
 | Tình huống xấu | Tài khoản bán vé giá cao nhắn tới: báo cáo hoặc bỏ qua. Nếu hỏi mua, bạn fandom chặn kịp, không mất tiền, không được gì |
 
 #### Fanchant ở concert
@@ -302,9 +302,7 @@ Cột File: `balance` là một file cấu hình cân bằng duy nhất, tech-le
 | Mục tiêu fandom: mức cảm ơn | 3 và 6 lượt | balance | Một comeback 4–6 tuần: 3 là vừa phải, 6 là hết mình | Cao: thấy mình vô dụng |
 | Săn vé: tỷ lệ đỗ nhắm tới, không chuẩn bị | 40% đợt đầu, gần 60% sau vé nhả | balance | Khó như thật; bỏ qua chuẩn bị thì gần một nửa ở nhà | Thấp hơn: nhiều người bỏ game ở chương 5 |
 | Săn vé: tỷ lệ đỗ, có tập và có tab phụ | 60% đợt đầu, khoảng 80% sau vé nhả | balance | Công bằng: chuẩn bị đổi được kết quả, mà 1 trên 5 vẫn lỡ | Gần 100%: hết chuyện lỡ vé; dưới 70%: chuẩn bị thấy vô ích |
-| Săn vé: cửa sổ bấm đầu / giữa | 0,4 giây / 1,2 giây (tập trước: 0,6 / 1,5) | balance | Người chú ý thường vào nhóm giữa hoặc đầu | Hẹp: máy chậm luôn thua |
-| Săn vé: ghế trống đầu / giữa / cuối | 11 / 7 / 2, mất 2 ghế mỗi giây | balance | Chỉnh bằng bot ngày 22/12/2026 cho khớp tỷ lệ trên (bot ra 36% / 55% không chuẩn bị, 65% / 85% có chuẩn bị). Theo mô hình người bấm của bot, đầu hàng đỗ khoảng 50% (78% khi có tab phụ), giữa hàng 15% (35%); cần đối chiếu với người chơi thật | Nhiều ghế: hết hồi hộp; ít: bấm giỏi vẫn trượt |
-| Săn vé: đợt vé nhả | 4 ghế, mất 1 ghế mỗi giây | balance | Cơ hội có thật nhưng mỏng: cứu khoảng 3–5 trong 10 người đã trượt | Rộng: đợt đầu vô nghĩa |
+| Săn vé: mọi số khác (đồng hồ, hàng chờ, khu, ghế, thanh toán, đợt nửa đêm) | Bảng mục h của [ticketing.md](ticketing.md) | balance | Một chỗ duy nhất, kèm lý do, giả định của bot và thứ tự nút chỉnh | Chép số sang đây thì hai bảng lệch nhau |
 | Fanchant: độ dài / số nhịp | 70 giây / 40 | balance | Một đoạn cao trào, khoảng 1,75 giây một nhịp | Dài: mỏi tay; dày: khó một ngón |
 | Fanchant: sai số chuẩn / chấp nhận | ±150 / ±300 mili giây | balance | Rộng tay vì độ trễ loa và tai nghe điện thoại | Hẹp: thua vì máy, không vì người |
 | Fanchant: mốc sao | dưới 50% / 50–79% / từ 80% | balance | Lần đầu thường được 2 sao | 3 sao quá khó: không ai chơi lại cho vui |
@@ -353,10 +351,10 @@ Mục tiêu: trả lời ba câu hỏi. Xếp lịch tuần có làm người ta
 
 | Có thật | Làm giả |
 |---|---|
-| 7 tuần: dành dụm, mở bán ở tuần 5, vé nhả ở tuần 6, đêm concert ở tuần 7 | Không có 입덕, bias, chương khác |
+| 7 tuần: dành dụm, mở bán ở tuần 5, săn vé hủy lúc nửa đêm ở tuần 6, đêm concert ở tuần 7 | Không có 입덕, bias, chương khác |
 | 3 ô, sức, tiền, thân; đúng số trong bảng cân bằng, trừ tiền ban đầu đặt 90 (phải làm ít nhất 2 ca mới đủ vé thường) | Chỉ một bạn ([BẠN C]), thân bắt đầu ở 3 để kịp chạm mốc 6 |
 | Việc: lướt, nhắn bạn, xem content, nghỉ, làm thêm, tập săn vé (1 ô, -1 sức, chỉ có trong bản thử) | Cày, mục tiêu fandom, dự án: chưa làm |
-| Săn vé đủ đường: thắng, thua, vé nhả, bấm hộ | Sơ đồ ghế là ô vuông màu |
+| Săn vé đủ quy trình: chuẩn bị, giờ server, hàng chờ, bảo mật, chọn ghế, thanh toán, 취켓팅 nửa đêm, bấm hộ (phạm vi ở mục i của [ticketing.md](ticketing.md)) | Sơ đồ ghế là lưới chấm xám; người giành vé chỉ là tốc độ bán; chuỗi tiếng Hàn của app vé là chữ Hàn duy nhất |
 | Đường ở nhà bản ngắn: timeline, cuộc gọi của [BẠN C], lời an ủi, hũ concert. Đường đi concert: một thẻ kết | Chữ tạm, chỉ tiếng Anh; không fanchant |
 | Đo giờ mỗi tuần, tự lưu; nút "giả trượt" chỉ ở bản thử để chủ game chắc chắn thấy đường ở nhà | Không tranh, không giọng, không nhạc; app là khung xám; một tiếng bíp đếm ngược |
 
