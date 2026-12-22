@@ -1,13 +1,14 @@
 # Trạng thái studio: game đu idol (chưa có tên)
 
-**Giai đoạn:** 2 Thiết kế, làm lại (thiết kế mới đã duyệt 22/12/2026; công nghệ đang viết lại) · **Nhánh:** `claude/adoring-brahmagupta-nwprkw` · **Deploy:** bản thử ô xám, chủ game bấm Run workflow ngày 22/12/2026 (commit `7466489` trên `main`), link `https://isabella9402.github.io/fan-game/`
+**Giai đoạn:** 2 Thiết kế, làm lại (thiết kế mới đã duyệt 22/12/2026; công nghệ đã viết lại, chờ duyệt cùng kế hoạch đợt 03) · **Nhánh:** `claude/adoring-brahmagupta-nwprkw` · **Deploy:** bản thử ô xám, chủ game bấm Run workflow ngày 22/12/2026 (commit `7466489` trên `main`), link `https://isabella9402.github.io/fan-game/`
 
 Repo này chỉ chứa game đu idol. Tài liệu được viết ở giai đoạn 1 và 2 trong một repo khác rồi chuyển sang đây ngày 22/12/2026.
 
 ## Đang làm
 - **Thiết kế mới đã được chủ game duyệt ngày 22/12/2026** sau khi xem bốn ảnh ý tưởng (`art/concept/`) và danh sách 8 stage trong `gdd.md`. Chủ game chọn: phong cách pastel ấm; một khu phố liền nhau; fansign năm đầu là sang Hàn, có sảnh fansign. Director lấy mặc định theo đề xuất của game-designer cho hai điểm chưa hỏi: đi tự do trong stage, hội thoại 2 đến 6 hộp (chủ game đổi được).
-- game-designer đang sửa `gdd.md` theo các lựa chọn trên (stage 7 thành fansign ở Hàn). tech-lead đang viết lại `tech.md` cho thế giới đi lại được. Chưa có dòng code nào cho bản mới.
-- Tiếp theo: kế hoạch đợt 03 (bản chơi thử một stage đi lại được, có hình màu; game-designer đề xuất stage 3 "Album và photocard") gửi chủ game duyệt trước khi viết code.
+- `gdd.md` đã sửa theo lựa chọn của chủ game (stage 7 là fansign ở Hàn; năm đầu khoảng 153 phút). `tech.md` đã viết lại: giữ Vite, React, zustand; thế giới vẽ bằng Canvas 2D tự viết trong `src/render/`, luật đi lại thuần TypeScript trong `src/world/`, mọi chữ và giao diện là DOM. Tech-lead đã đo: Canvas 2D thêm khoảng 5–8 KB, PixiJS 176 KB, Phaser 3 308 KB. Chưa ai đo được trên iPhone.
+- **Kế hoạch đợt 03 ([batches/03-walk.md](batches/03-walk.md)): đi được trong khu phố, chờ chủ game duyệt.** Chưa có dòng code nào cho bản mới.
+- Việc director còn nợ: sửa các dòng của `ticketing.md` còn nói về ô lịch tuần và sức (danh sách ở mục "Chuẩn bị săn vé trong thế giới" của `gdd.md`); dòng brief ghi fansign là chương sau; đề xuất sửa ngưỡng chất lượng (mục 10 của `gdd.md`) cần chủ game duyệt ở đợt 04.
 - Kế hoạch đợt 02 cũ ([batches/02-korean-pixel.md](batches/02-korean-pixel.md)) đã dừng, chưa agent nào chạy. Tiếng Hàn và hình pixel sẽ vào kế hoạch mới sau khi thiết kế được duyệt.
 - Bài học: mọi lựa chọn về thể loại và hình phải kèm ảnh minh họa cho chủ game, không chỉ mô tả bằng chữ.
 - **Đợt 01 (bản thử ô xám) đã xong phần làm, chờ chủ game chơi.** Kết quả, số đo và lỗi đã biết ở cuối [batches/01-greybox.md](batches/01-greybox.md). Trò săn vé đã được làm lại thành mô phỏng ticketing thật theo [ticketing.md](ticketing.md).
