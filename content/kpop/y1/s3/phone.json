@@ -1,0 +1,151 @@
+{
+  "posts": [
+    {
+      "id": "kpop.y1.s3.p.trade",
+      "kind": "trade",
+      "account": "me",
+      "text": {
+        "en": "[[wtt|WTT]]: have the extras from 3 albums, want {bias}. Meetup at the album shop only.",
+        "ko": "[[[wtt|교환]]] 3앨 중복 보유 / {bias} 원해요. 앨범샵 직거래만!"
+      },
+      "textPob": {
+        "en": "[[wtt|WTT]]: have my extras, want the {bias} preorder card. Meetup at the album shop only.",
+        "ko": "[[[wtt|교환]]] 중복 포카 보유 / {bias} 특전 원해요. 앨범샵 직거래만!"
+      },
+      "button": {
+        "en": "Post",
+        "ko": "올리기"
+      },
+      "replies": [
+        {
+          "account": "@tess_sleeves",
+          "text": {
+            "en": "@{name} it's me!! i'm at the shop all afternoon. bring proof, bring yourself.",
+            "ko": "@{name} 나야!! 종일 앨범샵. 인증이랑 몸만 와"
+          }
+        }
+      ],
+      "when": {
+        "quest.q3": "done"
+      }
+    },
+    {
+      "id": "kpop.y1.s3.p.1",
+      "kind": "feed",
+      "account": "@half_moon_hana",
+      "text": {
+        "en": "me: one album. also me, at the register: the other two looked scared",
+        "ko": "나: 앨범 한 장만. 계산대 앞 나: 남은 두 장이 눈에 밟힘"
+      }
+    },
+    {
+      "id": "kpop.y1.s3.p.2",
+      "kind": "feed",
+      "account": "@tiny_setlist",
+      "text": {
+        "en": "[[wtt|WTT]] only, no [[wts|WTS]]. he is not for sale, he is for swapping.",
+        "ko": "[[wtt|교환]]만 해요, [[wts|양도]] X. 우리 애는 파는 거 아니고 바꾸는 거임"
+      }
+    },
+    {
+      "id": "kpop.y1.s3.p.3",
+      "kind": "feed",
+      "account": "@spoon_and_moon",
+      "text": {
+        "en": "[[proof]] = card + your handle on paper + today's date. ugly handwriting accepted.",
+        "ko": "[[proof]]은 포카+닉+오늘 날짜 쪽지. 악필 가능"
+      }
+    },
+    {
+      "id": "kpop.y1.s3.p.scam",
+      "kind": "feed",
+      "account": "@dm_me_cards_99",
+      "text": {
+        "en": "selling full set cheap!! pay first today only. no proof sorry",
+        "ko": "풀셋 급처!! 오늘만 선입금. 인증은 어려워요ㅠ"
+      }
+    },
+    {
+      "id": "kpop.y1.s3.p.warn",
+      "kind": "feed",
+      "account": "@paper_moon_club",
+      "text": {
+        "en": "no proof + pay first = block. tell your [[mutual|mutuals]]. love you, stay safe.",
+        "ko": "인증 없이 선입금 = 차단. [[mutual|트친]]들한테도 알려. 조심하자"
+      }
+    }
+  ],
+  "chats": [
+    {
+      "id": "kpop.y1.s3.c.tess",
+      "with": "tess",
+      "when": {
+        "quest.q4": "done"
+      },
+      "messages": [
+        {
+          "id": "1",
+          "who": "tess",
+          "text": {
+            "en": "{name}!! did you pull him",
+            "ko": "{name}!! 최애 뽑음?"
+          }
+        },
+        {
+          "id": "2",
+          "who": "you",
+          "text": {
+            "en": "I pulled a lesson.",
+            "ko": "교훈을 뽑음."
+          },
+          "when": {
+            "pull": "other"
+          }
+        },
+        {
+          "id": "2p",
+          "who": "you",
+          "text": {
+            "en": "Three times. And I'm still not done.",
+            "ko": "세 번 뽑음. 근데 아직 안 끝났어."
+          },
+          "when": {
+            "pull": "bias"
+          }
+        },
+        {
+          "id": "3",
+          "who": "tess",
+          "text": {
+            "en": "ok come trade. finally in person?? after two years??",
+            "ko": "교환하러 와. 드디어 실물?? 2년 만에??"
+          }
+        },
+        {
+          "id": "4",
+          "who": "you",
+          "text": {
+            "en": "You stayed up with me through two comebacks. I can walk to a shop.",
+            "ko": "컴백 두 번을 같이 밤샜는데 매장쯤이야."
+          }
+        },
+        {
+          "id": "5",
+          "who": "tess",
+          "text": {
+            "en": "you stayed up the night i really needed it. don't think i forgot",
+            "ko": "나 진짜 힘들던 밤에 같이 깨 있어 준 거 안 잊었다"
+          }
+        },
+        {
+          "id": "6",
+          "who": "tess",
+          "text": {
+            "en": "orange hair, two buns. pink dress. backpack full of binders",
+            "ko": "주황 만두머리, 분홍 원피스, 빵빵한 백팩"
+          }
+        }
+      ]
+    }
+  ]
+}

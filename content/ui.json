@@ -1,0 +1,182 @@
+{
+  "ui.continue": {
+    "en": "Next",
+    "ko": "다음"
+  },
+  "ui.yes": {
+    "en": "Sure",
+    "ko": "좋아"
+  },
+  "ui.later": {
+    "en": "Later",
+    "ko": "나중에"
+  },
+  "ui.name.ok": {
+    "en": "That's me",
+    "ko": "이걸로"
+  },
+  "ui.name.placeholder": {
+    "en": "Your handle",
+    "ko": "닉네임"
+  },
+  "ui.bias.title": {
+    "en": "Choose your bias",
+    "ko": "최애 고르기"
+  },
+  "ui.bias.ok": {
+    "en": "It's him",
+    "ko": "얘야"
+  },
+  "ui.open": {
+    "en": "Tear the seal",
+    "ko": "뜯기"
+  },
+  "ui.flip": {
+    "en": "Flip",
+    "ko": "뒤집기"
+  },
+  "ui.buy": {
+    "en": "Buy",
+    "ko": "사기"
+  },
+  "ui.cancel": {
+    "en": "Never mind",
+    "ko": "취소"
+  },
+  "ui.trade": {
+    "en": "Trade",
+    "ko": "교환하기"
+  },
+  "ui.walk": {
+    "en": "Keep looking",
+    "ko": "더 둘러보기"
+  },
+  "ui.have": {
+    "en": "HAVE",
+    "ko": "보유"
+  },
+  "ui.want": {
+    "en": "WANT",
+    "ko": "원해요"
+  },
+  "ui.trades.left": {
+    "en": "Trades left: {n}",
+    "ko": "남은 교환: {n}"
+  },
+  "ui.wallet": {
+    "en": "Wallet",
+    "ko": "지갑"
+  },
+  "ui.coins": {
+    "en": "{n} coins",
+    "ko": "{n}코인"
+  },
+  "ui.bag": {
+    "en": "Bag",
+    "ko": "가방"
+  },
+  "ui.binder": {
+    "en": "Binder",
+    "ko": "바인더"
+  },
+  "ui.phone": {
+    "en": "Phone",
+    "ko": "폰"
+  },
+  "ui.feed": {
+    "en": "Timeline",
+    "ko": "타임라인"
+  },
+  "ui.chat": {
+    "en": "Messages",
+    "ko": "메시지"
+  },
+  "ui.post": {
+    "en": "Post",
+    "ko": "올리기"
+  },
+  "ui.talk": {
+    "en": "Talk",
+    "ko": "말 걸기"
+  },
+  "ui.look": {
+    "en": "Look",
+    "ko": "보기"
+  },
+  "ui.map": {
+    "en": "Guide me",
+    "ko": "길 안내"
+  },
+  "ui.language": {
+    "en": "Language",
+    "ko": "언어"
+  },
+  "ui.settings": {
+    "en": "Settings",
+    "ko": "설정"
+  },
+  "ui.replay": {
+    "en": "Play again",
+    "ko": "다시 하기"
+  },
+  "ui.close": {
+    "en": "Close",
+    "ko": "닫기"
+  },
+  "ui.extra": {
+    "en": "Extra",
+    "ko": "중복"
+  },
+  "ui.pob": {
+    "en": "Preorder card",
+    "ko": "특전 포카"
+  },
+  "ui.stageclear": {
+    "en": "STAGE CLEAR",
+    "ko": "STAGE CLEAR"
+  },
+  "name.keeper": {
+    "en": "Shopkeeper",
+    "ko": "사장님"
+  },
+  "name.tess": {
+    "en": "Tess",
+    "ko": "테스"
+  },
+  "name.trader.1": {
+    "en": "Glasses trader",
+    "ko": "안경 교환러"
+  },
+  "name.trader.2": {
+    "en": "Student",
+    "ko": "교복 교환러"
+  },
+  "name.trader.3": {
+    "en": "Lunch-break trader",
+    "ko": "직장인 교환러"
+  },
+  "name.trader.4": {
+    "en": "Beret trader",
+    "ko": "베레모 교환러"
+  },
+  "name.trader.5": {
+    "en": "Little fan",
+    "ko": "꼬마 팬"
+  },
+  "name.trader.6": {
+    "en": "Veteran fan",
+    "ko": "베테랑 팬"
+  },
+  "name.stranger.1": {
+    "en": "Stranger",
+    "ko": "모르는 분"
+  },
+  "name.stranger.2": {
+    "en": "Stranger",
+    "ko": "모르는 분"
+  },
+  "name.stranger.3": {
+    "en": "Stranger",
+    "ko": "모르는 분"
+  }
+}

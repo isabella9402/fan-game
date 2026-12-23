@@ -90,6 +90,7 @@ export const stageSchema = z.strictObject({
         id,
         kind: z.enum(['main', 'side']),
         title: text,
+        titlePob: text.optional(),
         source: said,
         offer: id.optional(),
         reward: z.strictObject({ money: coins }).optional(),
@@ -109,7 +110,7 @@ export const stageSchema = z.strictObject({
     missed: id,
     traders: z.array(z.strictObject({ who: z.enum(TRADERS), talk: id })).length(TRADERS.length),
   }),
-  clear: z.strictObject({ won: text, missed: text, next: text }),
+  clear: z.strictObject({ won: text, wonPob: text.optional(), missed: text, next: text }),
   opens: z.array(id),
 });
 
@@ -120,6 +121,7 @@ export const phoneSchema = z.strictObject({
       kind: z.enum(['trade', 'feed']),
       account: z.string().regex(/^(me|@[a-z0-9_.]+)$/),
       text,
+      textPob: text.optional(),
       button: text.optional(),
       replies: z.array(z.strictObject({ account: z.string().regex(/^@[a-z0-9_.]+$/), text })).optional(),
       when: when.optional(),

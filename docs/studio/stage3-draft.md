@@ -6,37 +6,37 @@ Khoá, người nói, hai bản gốc. `{name}`, `{bias}`, `{have}`, `{want}`, `
 |---|---|---|---|
 | scene.name.1 | narr | Before the album, the important part: what do they call you online? | 앨범보다 중요한 거. 덕질 계정 닉네임 뭐였지? |
 | scene.name.2 | narr | {name}. Three changes later, this one stuck. | {name}. 닉변 세 번 끝에 정착함. |
-| scene.bias.ask.1 | narr | And the bias. Be honest. Your lock screen already is. | 그리고 최애. 솔직하게. 잠금화면은 이미 앎. |
+| scene.bias.ask.1 | narr | And the [[bias]]. Be honest. Your lock screen already is. | 그리고 [[bias]]. 솔직하게. 잠금화면은 이미 앎. |
 | scene.wake.1 | narr | 9:12 a.m. Album day. You woke up before your alarm. Suspicious. | 오전 9시 12분. 앨범 수령일. 알람보다 먼저 깸. 수상함. |
 | scene.wake.2 | you | Preorder paid. Wallet: 60 coins. We live carefully now. | 예약금은 다 냈고 지갑엔 60코인. 이제 아껴 살자. |
-| scene.wake.3 | narr | The binder is already open on the desk. It has been waiting. | 책상 위 바인더는 벌써 펼쳐져 있음. 대기 중. |
+| scene.wake.3 | narr | The [[binder]] is already open on the desk. It has been waiting. | 책상 위 [[binder]]는 벌써 펼쳐져 있음. 대기 중. |
 | scene.wake.4 | you | Okay. Shop. Do not run. ...Walk very fast. | 좋아, 매장. 뛰지 말자. ...빨리 걷자. |
 | scene.street.1 | narr | Three people on this block are hugging a paper bag to their chest. | 이 골목에만 종이백 꼭 안은 사람이 셋. |
 | scene.street.2 | you | We don't know each other. We know. | 서로 모르는 사이. 근데 앎. |
 | scene.street.3 | narr | A shop speaker plays the title track. A stranger mouths the chant. | 가게에서 타이틀곡이 나옴. 옆 사람 입이 응원법을 함. |
-| scene.shop.enter.1 | shopkeeper | Welcome. Preorder pickup? Your name, please. | 어서 오세요. 예약 수령이시죠? 성함이요. |
+| scene.shop.enter.1 | keeper | Welcome. Preorder pickup? Your name, please. | 어서 오세요. 예약 수령이시죠? 성함이요. |
 | scene.shop.enter.2 | you | {name}. ...It's under my account name. Sorry. | 예약자명 {name}. ...닉네임이라 죄송해요. |
-| scene.shop.enter.3 | shopkeeper | No worries. This morning I've called out "moonrice" and "sleepy egg." | 괜찮아요. 오늘 '달밥'님이랑 '졸린계란'님도 불렀어요. |
-| scene.shop.enter.4 | shopkeeper | Three albums, plus the preorder benefit. One per order. | 앨범 세 장이랑 예약 특전 하나 맞으시죠? |
+| scene.shop.enter.3 | keeper | No worries. This morning I've called out "moonrice" and "sleepy egg." | 괜찮아요. 오늘 '달밥'님이랑 '졸린계란'님도 불렀어요. |
+| scene.shop.enter.4 | keeper | Three albums, plus the [[pob\|preorder benefit]]. One per order. | 앨범 세 장이랑 [[pob\|예약 특전]] 하나 맞으시죠? |
 | scene.shop.enter.5 | you | Is it heavy? Say it's heavy. | 묵직해요? 묵직하다고 해 주세요. |
-| scene.shop.enter.6 | shopkeeper | It's three albums. Open them on something clean. | 세 장이라 묵직해요. 깨끗한 데서 뜯으세요. |
+| scene.shop.enter.6 | keeper | It's three albums. Open them on something clean. | 세 장이라 묵직해요. 깨끗한 데서 뜯으세요. |
 | scene.desk.1 | narr | Hands washed. Desk wiped. Camera on, in case of history. | 손 씻음. 책상 닦음. 역사적 순간 대비 카메라 켬. |
 | scene.desk.2 | you | No peeking through the back. We open properly. | 뒷면 비춰 보기 없음. 정석대로 깐다. |
-| scene.desk.3 | narr | The plastic gives. That new-paper smell. Three chances. | 비닐 뜯는 소리. 새 종이 냄새. 기회는 세 번. |
+| scene.desk.3 | narr | The plastic gives. That new-paper smell. Three chances. | 비닐 뜯는 소리. 새 종이 냄새. [[unboxing\|앨깡]] 기회는 세 번. |
 | scene.pulls.same.1 | narr | Three albums. One face. Not {bias}. Statistics hates you personally. | 세 장 다 같은 얼굴. {bias} 없음. 내 뽑기운 뭐야. |
 | scene.pulls.same.2 | you | He's lovely. He's very lovely. He's not {bias}. | 예쁘지. 진짜 예쁜데. {bias} 아니잖아. |
-| scene.pulls.same.3 | narr | The preorder card is one more lovely man who isn't {bias}. | 특전 포카마저 잘생긴 딴 사람. |
+| scene.pulls.same.3 | narr | The preorder card is one more lovely man who isn't {bias}. | 특전마저 {bias} 아닌 잘생긴 사람. |
 | scene.pulls.hit.1 | you | {bias}. Three of him. I used up the whole year. | {bias} 세 장. 올해 운 다 씀. |
 | scene.pulls.hit.2 | narr | One left to want: the {bias} preorder card. Yours came as someone else. | 남은 건 {bias} 특전 포카. 내 특전은 다른 멤버. |
 | scene.pulls.hit.3 | you | Greedy? No. Complete. | 욕심? 아니. 완성. |
-| scene.corners.1 | narr | The humidity is doing something to your corners. | 습기 때문에 포카 모서리가 슬슬 위험함. |
+| scene.corners.1 | narr | The humidity is doing something to your corners. | 습기 때문에 [[photocard\|포카]] 모서리가 슬슬 위험함. |
 | scene.corners.2 | you | Sleeves. Toploader. Now. Nobody breathe on them. | 슬리브, 탑로더. 지금. 다들 숨 쉬지 마. |
-| scene.sleeves.1 | you | Card sleeves, and one toploader, please. | 포카 슬리브랑 탑로더 하나 주세요. |
-| scene.sleeves.2 | shopkeeper | Matte or glossy? People have feelings about this. | 무광, 유광 있어요. 이거 취향 갈리시더라고요. |
+| scene.sleeves.1 | you | Card [[sleeve\|sleeves]], and one [[toploader]], please. | 포카 [[sleeve\|슬리브]]랑 [[toploader]] 하나 주세요. |
+| scene.sleeves.2 | keeper | Matte or glossy? People have feelings about this. | 무광, 유광 있어요. 이거 취향 갈리시더라고요. |
 | scene.sleeves.3 | you | The one that doesn't stick. | 안 들러붙는 걸로요. |
-| scene.sleeves.4 | shopkeeper | {price} coins. Sleeve first, then toploader. ...You knew that. | {price}코인이요. 슬리브 먼저, 그다음 탑로더... 아시겠지만요. |
+| scene.sleeves.4 | keeper | {price} coins. Sleeve first, then toploader. ...You knew that. | {price}코인이요. 슬리브 먼저, 그다음 탑로더... 아시겠지만요. |
 | scene.sleeves.5 | narr | Card in. No dust. You exhale for the first time since 9:12. | 쏙 들어감. 먼지 없음. 9시 12분 이후 첫 숨. |
-| scene.sleeves.short.1 | shopkeeper | You're a little short. I could use a hand with those shelves. | 조금 모자라네요. 선반 정리 좀 도와주실래요? |
+| scene.sleeves.short.1 | keeper | You're a little short. I could use a hand with those shelves. | 조금 모자라네요. 선반 정리 좀 도와주실래요? |
 | scene.sleeves.short.2 | you | Shelves. Sleeves. Deal. | 선반 값이 곧 슬리브 값. 할게요. |
 | scene.chat.tess.1 | tess | {name}!! did you pull him | {name}!! 최애 뽑음? |
 | scene.chat.tess.2 | you | I pulled a lesson. | 교훈을 뽑음. |
@@ -47,11 +47,11 @@ Khoá, người nói, hai bản gốc. `{name}`, `{bias}`, `{have}`, `{want}`, `
 | scene.chat.tess.pob.1 | tess | {name}!! did you pull him | {name}!! 최애 뽑음? |
 | scene.chat.tess.pob.2 | you | Three times. And I'm still not done. | 세 번 뽑음. 근데 아직 안 끝났어. |
 | scene.find.wrong1.1 | you | Two buns... Tess? | 만두머리... 테스? |
-| scene.find.wrong1.2 | stranger | Buns, yes. Backpack, no. I brought one card and pure hope. | 만두는 맞는데 백팩 없죠? 전 포카 한 장 들고 왔어요. |
+| scene.find.wrong1.2 | stranger.1 | Buns, yes. Backpack, no. I brought one card and pure hope. | 만두는 맞는데 백팩 없죠? 전 포카 한 장 들고 왔어요. |
 | scene.find.wrong2.1 | you | Pink dress, backpack... Tess? | 분홍 원피스에 백팩... 테스? |
-| scene.find.wrong2.2 | stranger | Same dress, same bag. Now count my buns. Zero. | 옷이랑 가방은 맞는데, 제 머리에 만두 있어요? |
+| scene.find.wrong2.2 | stranger.2 | Same dress, same bag. Now count my buns. Zero. | 옷이랑 가방은 맞는데, 제 머리에 만두 있어요? |
 | scene.find.wrong3.1 | you | Excuse me, are you waiting for a trade? | 저... 혹시 교환 기다리세요? |
-| scene.find.wrong3.2 | stranger | I'm waiting for my friend to stop crying over a postcard. | 친구가 엽서 보고 우는 거 기다려요. |
+| scene.find.wrong3.2 | stranger.3 | No, I'm holding this postcard so my friend can stop crying. | 아뇨, 친구 그만 울라고 엽서 뺏어 든 거예요. |
 | scene.meet.1 | you | ...Tess? | ...테스? |
 | scene.meet.2 | tess | ...{name}? | ...{name}? |
 | scene.meet.3 | narr | Two years of 3 a.m. messages. You both bow. Why did you bow. | 새벽 톡 2년. 둘 다 꾸벅 인사함. 왜 했지. |
@@ -89,15 +89,15 @@ Khoá, người nói, hai bản gốc. `{name}`, `{bias}`, `{have}`, `{want}`, `
 | scene.room.got.2 | you | Front page. You earned it by existing. | 넌 맨 앞장. 존재가 이유야. |
 | scene.room.miss.1 | narr | You stick the moon on the empty slot. It looks less empty. | 빈칸에 달 스티커 붙임. 좀 덜 허전함. |
 | scene.room.miss.2 | narr | Your phone: tess is already tagging you on a trade post. | 폰 알림. 테스가 벌써 교환글에 나를 태그함. |
-| scene.job.ask.1 | shopkeeper | Are you free a moment? New stock, short on hands. 40 coins. | 시간 괜찮으세요? 신상이 들어와서요. 40코인 드려요. |
+| scene.job.ask.1 | keeper | Are you free a moment? New stock, short on hands. 40 coins. | 시간 괜찮으세요? 신상이 들어와서요. 40코인 드려요. |
 | scene.job.ask.2 | narr | You'd be paid to touch albums. | 돈 받고 앨범을 만질 수 있음. |
 | scene.job.yes.1 | you | I alphabetize for free. For 40, I'll align spines. | 공짜로도 정리해요. 40이면 각 잡아 드림. |
-| scene.job.yes.2 | shopkeeper | Please don't shake them to guess the card. | 흔들어서 포카 맞히시면 안 돼요. |
+| scene.job.yes.2 | keeper | Please don't shake them to guess the card. | 흔들어서 포카 맞히시면 안 돼요. |
 | scene.job.yes.3 | you | ...I wasn't going to. | ...안 하려고 했어요. |
 | scene.job.no.1 | you | Maybe later. My hands are still shaking. | 이따가요. 아직 손이 떨려서요. |
-| scene.job.no.2 | shopkeeper | The boxes aren't going anywhere. | 박스는 어디 안 가요. |
+| scene.job.no.2 | keeper | The boxes aren't going anywhere. | 박스는 어디 안 가요. |
 | scene.job.done.1 | narr | Sixty spines in a row. You turned one poster box logo-out. | 앨범 60장 각 잡음. 포스터 상자도 로고 앞으로. |
-| scene.job.done.2 | shopkeeper | Cleanest shelf this month. 40 coins, and thank you. | 이번 달 제일 깔끔해요. 40코인이요, 감사합니다. |
+| scene.job.done.2 | keeper | Cleanest shelf this month. 40 coins, and thank you. | 이번 달 제일 깔끔해요. 40코인이요, 감사합니다. |
 | pull.seoju.1 | narr | SEOJU. Looking right at you like he has a plan for your day. | 서주. 내 하루 계획 다 짜 줄 눈빛. |
 | pull.seoju.2 | narr | SEOJU again. Okay, leader. Gathering the team, I see. | 또 서주. 리더라고 모임 소집하나 봄. |
 | pull.seoju.3 | narr | Third SEOJU. This is no longer a pull. It's a meeting. | 서주만 셋. 이건 뽑기가 아니라 회의임. |
@@ -133,14 +133,14 @@ Khoá, người nói, hai bản gốc. `{name}`, `{bias}`, `{have}`, `{want}`, `
 | bias.hwimo | narr | HWIMO. He says one word and you write an essay. | 휘모. 걔 한 글자에 난 분석글 씀. |
 | bias.dodam | narr | DODAM. You came for the face and stayed to be fed. | 도담. 얼굴 보고 왔다가 밥 걱정에 눌러앉음. |
 | bias.raon | narr | RAON. Loud, honest, spills things. Your whole heart. | 라온. 시끄럽고 솔직하고 잘 흘림. 내 새끼. |
-| post.trade.mine.pob | me | WTT: have my extras, want the {bias} preorder card. Meetup at the album shop only. | [교환] 중복 포카 보유 / {bias} 특전 원해요. 앨범샵 직거래만! |
-| post.trade.mine | me | WTT: have the extras from 3 albums, want {bias}. Meetup at the album shop only. | [교환] 3앨 중복 보유 / {bias} 원해요. 앨범샵 직거래만! |
-| post.trade.tess | @tess_sleeves | @you it's me!! i'm at the shop all afternoon. bring proof, bring yourself. | @나 나야!! 오후 내내 앨범샵에 있음. 인증이랑 너 자신 챙겨 와 |
+| post.trade.mine.pob | me | [[wtt\|WTT]]: have my extras, want the {bias} preorder card. Meetup at the album shop only. | [[[wtt\|교환]]] 중복 포카 보유 / {bias} 특전 원해요. 앨범샵 직거래만! |
+| post.trade.mine | me | [[wtt\|WTT]]: have the extras from 3 albums, want {bias}. Meetup at the album shop only. | [[[wtt\|교환]]] 3앨 중복 보유 / {bias} 원해요. 앨범샵 직거래만! |
+| post.trade.tess | @tess_sleeves | @you it's me!! i'm at the shop all afternoon. bring proof, bring yourself. | @나 나야!! 종일 앨범샵. 인증이랑 몸만 와 |
 | post.feed.1 | @half_moon_hana | me: one album. also me, at the register: the other two looked scared | 나: 앨범 한 장만. 계산대 앞 나: 남은 두 장이 눈에 밟힘 |
-| post.feed.2 | @tiny_setlist | WTT only, no WTS. he is not for sale, he is for swapping. | 교환만 해요, 양도 X. 우리 애는 파는 거 아니고 바꾸는 거임 |
-| post.feed.3 | @spoon_and_moon | proof = card + your handle on paper + today's date. ugly handwriting accepted. | 인증은 포카+닉+오늘 날짜 쪽지. 악필 가능 |
+| post.feed.2 | @tiny_setlist | [[wtt\|WTT]] only, no [[wts\|WTS]]. he is not for sale, he is for swapping. | [[wtt\|교환]]만 해요, [[wts\|양도]] X. 우리 애는 파는 거 아니고 바꾸는 거임 |
+| post.feed.3 | @spoon_and_moon | [[proof]] = card + your handle on paper + today's date. ugly handwriting accepted. | [[proof]]은 포카+닉+오늘 날짜 쪽지. 악필 가능 |
 | post.feed.scam | @dm_me_cards_99 | selling full set cheap!! pay first today only. no proof sorry | 풀셋 급처!! 오늘만 선입금. 인증은 어려워요ㅠ |
-| post.feed.warn | @paper_moon_club | no proof + pay first = block. tell your mutuals. love you, stay safe. | 인증 없이 선입금 = 차단. 트친들한테도 알려. 조심하자 |
+| post.feed.warn | @paper_moon_club | no proof + pay first = block. tell your [[mutual\|mutuals]]. love you, stay safe. | 인증 없이 선입금 = 차단. [[mutual\|트친]]들한테도 알려. 조심하자 |
 | trader.t1.sign | t1 | HAVE {have}. WANT {want}. See index, page 2. | 보유 {have} / 원해요 {want}. 목차 2쪽. |
 | trader.t1.yes | t1 | Matches my list. I've waited to tick this box. | 리스트에 있던 거예요. 드디어 체크! |
 | trader.t1.no | t1 | Not on the list. The list is law. | 목록에 없어요. 목록은 법이에요. |
@@ -165,6 +165,7 @@ Khoá, người nói, hai bản gốc. `{name}`, `{bias}`, `{have}`, `{want}`, `
 | trader.t6.yes | t6 | Good swap. Mine goes to a good home. | 좋은 교환이네. 잘 데려가요. |
 | trader.t6.no | t6 | Not this time. It'll turn up. They do. | 이번엔 아니네요. 언젠가 나와요, 꼭. |
 | trader.t6.bye | t6 | I once waited a year for one card. Worth it. | 포카 하나 1년 기다린 적 있어요. 할 만했어요. |
+| object.room.desk | Desk | Wiped twice. Today it is an operating table. | 두 번 닦음. 오늘은 수술대임. |
 | object.room.binder | Binder | Nine pockets a page. Some still waiting. | 한 장에 아홉 칸. 몇 칸은 아직 대기. |
 | object.room.poster | Poster | One corner has given up. The five have not. | 한쪽 모서리는 포기함. 다섯 명은 버팀. |
 | object.room.lightstick | Lightstick | Batteries out, like a responsible person. This time. | 건전지 빼 둠. 이번엔 어른답게. |
@@ -227,6 +228,22 @@ Khoá, người nói, hai bản gốc. `{name}`, `{bias}`, `{have}`, `{want}`, `
 | ui.close | - | Close | 닫기 |
 | ui.extra | - | Extra | 중복 |
 | ui.pob | - | Preorder card | 특전 포카 |
+| name.keeper | - | Shopkeeper | 사장님 |
+| name.tess | - | Tess | 테스 |
+| name.trader.1 | - | Glasses trader | 안경 교환러 |
+| name.trader.2 | - | Student | 교복 교환러 |
+| name.trader.3 | - | Lunch-break trader | 직장인 교환러 |
+| name.trader.4 | - | Beret trader | 베레모 교환러 |
+| name.trader.5 | - | Little fan | 꼬마 팬 |
+| name.trader.6 | - | Veteran fan | 베테랑 팬 |
+| name.stranger.1 | - | Stranger | 모르는 분 |
+| name.stranger.2 | - | Stranger | 모르는 분 |
+| name.stranger.3 | - | Stranger | 모르는 분 |
+| item.album | - | Album | 앨범 |
+| item.sleeves | - | Sleeves | 슬리브 |
+| item.toploader | - | Toploader | 탑로더 |
+| item.sticker | - | Moon sticker | 달 스티커 |
+| item.note | - | Handwritten note | 손편지 쪽지 |
 | term.bias | word | bias | 최애 |
 | term.bias.def | def | Your favorite member. The lock screen one. | 가장 좋아하는 멤버. 잠금화면 그 사람. |
 | term.photocard | word | photocard | 포카 |

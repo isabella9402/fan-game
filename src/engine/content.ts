@@ -77,6 +77,8 @@ export interface Quest {
   id: string;
   kind: 'main' | 'side';
   title: Text;
+  /** Used instead of `title` when `pull` is `bias`: the target is the preorder card. */
+  titlePob?: Text;
   source: string;
   /** Side quests: the scene that offers it, and the coins it pays. */
   offer?: string;
@@ -127,7 +129,8 @@ export interface Stage {
     /** `talk` is a scene with the lines `sign`, `yes`, `no`, `bye`. */
     traders: { who: (typeof TRADERS)[number]; talk: string }[];
   };
-  clear: { won: Text; missed: Text; next: Text };
+  /** `wonPob` replaces `won` when `pull` is `bias`. */
+  clear: { won: Text; wonPob?: Text; missed: Text; next: Text };
   opens: string[];
 }
 
@@ -137,6 +140,8 @@ export interface Post {
   /** `me` is the player. */
   account: string;
   text: Text;
+  /** Used instead of `text` when `pull` is `bias`. */
+  textPob?: Text;
   /** A `me` post: the label of the button that sends it. */
   button?: Text;
   replies?: { account: string; text: Text }[];

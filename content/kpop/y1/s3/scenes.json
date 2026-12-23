@@ -1,0 +1,1690 @@
+[
+  {
+    "id": "name.ask",
+    "tone": "funny",
+    "source": "Picking a fan account handle",
+    "lines": [
+      {
+        "id": "1",
+        "who": "narr",
+        "text": {
+          "en": "Before the album, the important part: what do they call you online?",
+          "ko": "앨범보다 중요한 거. 덕질 계정 닉네임 뭐였지?"
+        }
+      }
+    ]
+  },
+  {
+    "id": "name.done",
+    "tone": "funny",
+    "source": "Changing your handle until one sticks",
+    "lines": [
+      {
+        "id": "1",
+        "who": "narr",
+        "text": {
+          "en": "{name}. Three changes later, this one stuck.",
+          "ko": "{name}. 닉변 세 번 끝에 정착함."
+        }
+      }
+    ]
+  },
+  {
+    "id": "bias.ask",
+    "tone": "funny",
+    "source": "The lock screen already tells everyone your bias",
+    "lines": [
+      {
+        "id": "1",
+        "who": "narr",
+        "text": {
+          "en": "And the [[bias]]. Be honest. Your lock screen already is.",
+          "ko": "그리고 [[bias]]. 솔직하게. 잠금화면은 이미 앎."
+        }
+      }
+    ]
+  },
+  {
+    "id": "wake",
+    "tone": "funny",
+    "source": "Waking before the alarm on preorder pickup day",
+    "lines": [
+      {
+        "id": "1",
+        "who": "narr",
+        "text": {
+          "en": "9:12 a.m. Album day. You woke up before your alarm. Suspicious.",
+          "ko": "오전 9시 12분. 앨범 수령일. 알람보다 먼저 깸. 수상함."
+        }
+      },
+      {
+        "id": "2",
+        "who": "you",
+        "text": {
+          "en": "Preorder paid. Wallet: 60 coins. We live carefully now.",
+          "ko": "예약금은 다 냈고 지갑엔 60코인. 이제 아껴 살자."
+        }
+      },
+      {
+        "id": "3",
+        "who": "narr",
+        "text": {
+          "en": "The [[binder]] is already open on the desk. It has been waiting.",
+          "ko": "책상 위 [[binder]]는 벌써 펼쳐져 있음. 대기 중."
+        }
+      },
+      {
+        "id": "4",
+        "who": "you",
+        "text": {
+          "en": "Okay. Shop. Do not run. ...Walk very fast.",
+          "ko": "좋아, 매장. 뛰지 말자. ...빨리 걷자."
+        }
+      }
+    ]
+  },
+  {
+    "id": "pick.seoju",
+    "tone": "funny",
+    "source": "The thing each bias's fans say about themselves",
+    "lines": [
+      {
+        "id": "1",
+        "who": "narr",
+        "text": {
+          "en": "SEOJU. You like someone with a three-step plan.",
+          "ko": "서주. 3단계 계획 있는 남자 좋아함."
+        }
+      }
+    ]
+  },
+  {
+    "id": "pull.seoju",
+    "tone": "funny",
+    "source": "Pulling the same member three times",
+    "lines": [
+      {
+        "id": "1",
+        "who": "narr",
+        "text": {
+          "en": "SEOJU. Looking right at you like he has a plan for your day.",
+          "ko": "서주. 내 하루 계획 다 짜 줄 눈빛."
+        }
+      },
+      {
+        "id": "2",
+        "who": "narr",
+        "text": {
+          "en": "SEOJU again. Okay, leader. Gathering the team, I see.",
+          "ko": "또 서주. 리더라고 모임 소집하나 봄."
+        }
+      },
+      {
+        "id": "3",
+        "who": "narr",
+        "text": {
+          "en": "Third SEOJU. This is no longer a pull. It's a meeting.",
+          "ko": "서주만 셋. 이건 뽑기가 아니라 회의임."
+        }
+      }
+    ]
+  },
+  {
+    "id": "hit.seoju",
+    "tone": "funny",
+    "source": "Pulling your bias and not being normal about it",
+    "lines": [
+      {
+        "id": "1",
+        "who": "narr",
+        "text": {
+          "en": "SEOJU. First album. You put it down to breathe, step one of three.",
+          "ko": "첫 장부터 서주. 1단계: 내려놓고 숨 쉬기."
+        }
+      },
+      {
+        "id": "2",
+        "who": "narr",
+        "text": {
+          "en": "SEOJU twice. He really said: stay organized.",
+          "ko": "서주 두 장. 정리 잘하라는 계시."
+        }
+      },
+      {
+        "id": "3",
+        "who": "narr",
+        "text": {
+          "en": "All three SEOJU. You have been officially managed.",
+          "ko": "셋 다 서주. 나까지 리더가 챙기게 생김."
+        }
+      }
+    ]
+  },
+  {
+    "id": "pick.yeoun",
+    "tone": "funny",
+    "source": "The thing each bias's fans say about themselves",
+    "lines": [
+      {
+        "id": "1",
+        "who": "narr",
+        "text": {
+          "en": "YEOUN. You were always going to fall for the quiet voice.",
+          "ko": "여운. 새벽에 그 목소리 들은 게 잘못."
+        }
+      }
+    ]
+  },
+  {
+    "id": "pull.yeoun",
+    "tone": "funny",
+    "source": "Pulling the same member three times",
+    "lines": [
+      {
+        "id": "1",
+        "who": "narr",
+        "text": {
+          "en": "YEOUN, half asleep by a window. Very soft. Not your bias.",
+          "ko": "창가에서 조는 여운. 말랑함. 최애는 아님."
+        }
+      },
+      {
+        "id": "2",
+        "who": "narr",
+        "text": {
+          "en": "Two YEOUNs. He'd probably give them both names.",
+          "ko": "여운 두 장. 걔라면 둘 다 이름 지어 줌."
+        }
+      },
+      {
+        "id": "3",
+        "who": "narr",
+        "text": {
+          "en": "Three YEOUNs. They have a group chat now. You are not in it.",
+          "ko": "여운 셋. 자기들끼리 단톡 팠음. 난 없음."
+        }
+      }
+    ]
+  },
+  {
+    "id": "hit.yeoun",
+    "tone": "funny",
+    "source": "Pulling your bias and not being normal about it",
+    "lines": [
+      {
+        "id": "1",
+        "who": "narr",
+        "text": {
+          "en": "YEOUN. You say his name like he might wake up.",
+          "ko": "여운... 깰까 봐 이름도 작게 부름."
+        }
+      },
+      {
+        "id": "2",
+        "who": "narr",
+        "text": {
+          "en": "YEOUN again. You whisper thank you to a rectangle.",
+          "ko": "또 여운. 네모난 종이한테 고맙다고 함."
+        }
+      },
+      {
+        "id": "3",
+        "who": "narr",
+        "text": {
+          "en": "Three YEOUNs. You lie on the floor. This is a quiet emergency.",
+          "ko": "셋 다 여운. 바닥에 누움. 조용한 비상사태."
+        }
+      }
+    ]
+  },
+  {
+    "id": "pick.hwimo",
+    "tone": "funny",
+    "source": "The thing each bias's fans say about themselves",
+    "lines": [
+      {
+        "id": "1",
+        "who": "narr",
+        "text": {
+          "en": "HWIMO. He says one word and you write an essay.",
+          "ko": "휘모. 걔 한 글자에 난 분석글 씀."
+        }
+      }
+    ]
+  },
+  {
+    "id": "pull.hwimo",
+    "tone": "funny",
+    "source": "Pulling the same member three times",
+    "lines": [
+      {
+        "id": "1",
+        "who": "narr",
+        "text": {
+          "en": "HWIMO. No smile, one eyebrow. Unfairly good.",
+          "ko": "휘모. 안 웃고 눈썹만. 반칙임."
+        }
+      },
+      {
+        "id": "2",
+        "who": "narr",
+        "text": {
+          "en": "HWIMO twice. Both say nothing. Loudly.",
+          "ko": "휘모 두 장. 둘 다 말이 없는데 시끄러움."
+        }
+      },
+      {
+        "id": "3",
+        "who": "narr",
+        "text": {
+          "en": "Three HWIMOs, one pose. You flip them like a tiny animation.",
+          "ko": "휘모 셋, 포즈 하나. 넘기면 애니메이션 됨."
+        }
+      }
+    ]
+  },
+  {
+    "id": "hit.hwimo",
+    "tone": "funny",
+    "source": "Pulling your bias and not being normal about it",
+    "lines": [
+      {
+        "id": "1",
+        "who": "narr",
+        "text": {
+          "en": "HWIMO. You say \"oh.\" That's all. He'd respect it.",
+          "ko": "휘모. \"어...\"밖에 안 나옴. 걔 화법 옮음."
+        }
+      },
+      {
+        "id": "2",
+        "who": "narr",
+        "text": {
+          "en": "HWIMO again. Ten seconds of silence, then a scream.",
+          "ko": "또 휘모. 10초 정적 후 비명."
+        }
+      },
+      {
+        "id": "3",
+        "who": "narr",
+        "text": {
+          "en": "All HWIMO. You type one letter to your feed and log off.",
+          "ko": "셋 다 휘모. 타임라인에 'ㅎ' 하나 올리고 잠수."
+        }
+      }
+    ]
+  },
+  {
+    "id": "pick.dodam",
+    "tone": "funny",
+    "source": "The thing each bias's fans say about themselves",
+    "lines": [
+      {
+        "id": "1",
+        "who": "narr",
+        "text": {
+          "en": "DODAM. You came for the face and stayed to be fed.",
+          "ko": "도담. 얼굴 보고 왔다가 밥 걱정에 눌러앉음."
+        }
+      }
+    ]
+  },
+  {
+    "id": "pull.dodam",
+    "tone": "funny",
+    "source": "Pulling the same member three times",
+    "lines": [
+      {
+        "id": "1",
+        "who": "narr",
+        "text": {
+          "en": "DODAM, mid-bite, somehow still the visual.",
+          "ko": "먹다 찍힌 도담. 그래도 비주얼."
+        }
+      },
+      {
+        "id": "2",
+        "who": "narr",
+        "text": {
+          "en": "DODAM again. He followed you home and wants lunch.",
+          "ko": "또 도담. 집까지 따라와서 밥 달라는 중."
+        }
+      },
+      {
+        "id": "3",
+        "who": "narr",
+        "text": {
+          "en": "Three DODAMs. Table for three, apparently. You're paying.",
+          "ko": "도담 셋. 3인분 예약임. 계산은 나."
+        }
+      }
+    ]
+  },
+  {
+    "id": "hit.dodam",
+    "tone": "funny",
+    "source": "Pulling your bias and not being normal about it",
+    "lines": [
+      {
+        "id": "1",
+        "who": "narr",
+        "text": {
+          "en": "DODAM, first try. He looks proud of you for this.",
+          "ko": "한 방에 도담. 잘했다는 얼굴임."
+        }
+      },
+      {
+        "id": "2",
+        "who": "narr",
+        "text": {
+          "en": "DODAM again. Your mouth hurts from smiling.",
+          "ko": "또 도담. 광대 아파."
+        }
+      },
+      {
+        "id": "3",
+        "who": "narr",
+        "text": {
+          "en": "Triple DODAM. You consider cooking him a thank-you meal.",
+          "ko": "트리플 도담. 감사의 한 상 차려야 함."
+        }
+      }
+    ]
+  },
+  {
+    "id": "pick.raon",
+    "tone": "funny",
+    "source": "The thing each bias's fans say about themselves",
+    "lines": [
+      {
+        "id": "1",
+        "who": "narr",
+        "text": {
+          "en": "RAON. Loud, honest, spills things. Your whole heart.",
+          "ko": "라온. 시끄럽고 솔직하고 잘 흘림. 내 새끼."
+        }
+      }
+    ]
+  },
+  {
+    "id": "pull.raon",
+    "tone": "funny",
+    "source": "Pulling the same member three times",
+    "lines": [
+      {
+        "id": "1",
+        "who": "narr",
+        "text": {
+          "en": "RAON, finger heart, slightly blurry from enthusiasm.",
+          "ko": "라온 손하트. 신나서 살짝 흔들림."
+        }
+      },
+      {
+        "id": "2",
+        "who": "narr",
+        "text": {
+          "en": "RAON again. You can hear this card.",
+          "ko": "또 라온. 카드에서 소리 남."
+        }
+      },
+      {
+        "id": "3",
+        "who": "narr",
+        "text": {
+          "en": "Three RAONs. Your desk is the loudest place on the street.",
+          "ko": "라온 셋. 내 책상이 동네에서 제일 시끄러움."
+        }
+      }
+    ]
+  },
+  {
+    "id": "hit.raon",
+    "tone": "funny",
+    "source": "Pulling your bias and not being normal about it",
+    "lines": [
+      {
+        "id": "1",
+        "who": "narr",
+        "text": {
+          "en": "RAON!! Your chair rolls back. Your elbow finds the wall.",
+          "ko": "라온!! 의자 밀려나고 팔꿈치 벽에 박음."
+        }
+      },
+      {
+        "id": "2",
+        "who": "narr",
+        "text": {
+          "en": "RAON again!! You are not being normal about this.",
+          "ko": "또 라온!! 지금 제정신 아님."
+        }
+      },
+      {
+        "id": "3",
+        "who": "narr",
+        "text": {
+          "en": "Three RAONs. A family member knocks to ask if you're okay.",
+          "ko": "셋 다 라온. 가족이 괜찮냐고 노크함."
+        }
+      }
+    ]
+  },
+  {
+    "id": "street",
+    "tone": "funny",
+    "source": "Recognizing other fans by their shop bags on release day",
+    "lines": [
+      {
+        "id": "1",
+        "who": "narr",
+        "text": {
+          "en": "Three people on this block are hugging a paper bag to their chest.",
+          "ko": "이 골목에만 종이백 꼭 안은 사람이 셋."
+        }
+      },
+      {
+        "id": "2",
+        "who": "you",
+        "text": {
+          "en": "We don't know each other. We know.",
+          "ko": "서로 모르는 사이. 근데 앎."
+        }
+      },
+      {
+        "id": "3",
+        "who": "narr",
+        "text": {
+          "en": "A shop speaker plays the title track. A stranger mouths the chant.",
+          "ko": "가게에서 타이틀곡이 나옴. 옆 사람 입이 응원법을 함."
+        }
+      }
+    ]
+  },
+  {
+    "id": "shop.enter",
+    "tone": "funny",
+    "source": "Preorder pickup under an account nickname",
+    "lines": [
+      {
+        "id": "1",
+        "who": "keeper",
+        "text": {
+          "en": "Welcome. Preorder pickup? Your name, please.",
+          "ko": "어서 오세요. 예약 수령이시죠? 성함이요."
+        }
+      },
+      {
+        "id": "2",
+        "who": "you",
+        "text": {
+          "en": "{name}. ...It's under my account name. Sorry.",
+          "ko": "예약자명 {name}. ...닉네임이라 죄송해요."
+        }
+      },
+      {
+        "id": "3",
+        "who": "keeper",
+        "text": {
+          "en": "No worries. This morning I've called out \"moonrice\" and \"sleepy egg.\"",
+          "ko": "괜찮아요. 오늘 '달밥'님이랑 '졸린계란'님도 불렀어요."
+        }
+      },
+      {
+        "id": "4",
+        "who": "keeper",
+        "text": {
+          "en": "Three albums, plus the [[pob|preorder benefit]]. One per order.",
+          "ko": "앨범 세 장이랑 [[pob|예약 특전]] 하나 맞으시죠?"
+        }
+      },
+      {
+        "id": "5",
+        "who": "you",
+        "text": {
+          "en": "Is it heavy? Say it's heavy.",
+          "ko": "묵직해요? 묵직하다고 해 주세요."
+        }
+      },
+      {
+        "id": "6",
+        "who": "keeper",
+        "text": {
+          "en": "It's three albums. Open them on something clean.",
+          "ko": "세 장이라 묵직해요. 깨끗한 데서 뜯으세요."
+        }
+      }
+    ]
+  },
+  {
+    "id": "desk",
+    "tone": "funny",
+    "source": "The careful unboxing ritual, camera on",
+    "lines": [
+      {
+        "id": "1",
+        "who": "narr",
+        "text": {
+          "en": "Hands washed. Desk wiped. Camera on, in case of history.",
+          "ko": "손 씻음. 책상 닦음. 역사적 순간 대비 카메라 켬."
+        }
+      },
+      {
+        "id": "2",
+        "who": "you",
+        "text": {
+          "en": "No peeking through the back. We open properly.",
+          "ko": "뒷면 비춰 보기 없음. 정석대로 깐다."
+        }
+      },
+      {
+        "id": "3",
+        "who": "narr",
+        "text": {
+          "en": "The plastic gives. That new-paper smell. Three chances.",
+          "ko": "비닐 뜯는 소리. 새 종이 냄새. [[unboxing|앨깡]] 기회는 세 번."
+        }
+      }
+    ]
+  },
+  {
+    "id": "pulls.same",
+    "tone": "funny",
+    "source": "Three albums, one member, not your bias",
+    "lines": [
+      {
+        "id": "1",
+        "who": "narr",
+        "text": {
+          "en": "Three albums. One face. Not {bias}. Statistics hates you personally.",
+          "ko": "세 장 다 같은 얼굴. {bias} 없음. 내 뽑기운 뭐야."
+        }
+      },
+      {
+        "id": "2",
+        "who": "you",
+        "text": {
+          "en": "He's lovely. He's very lovely. He's not {bias}.",
+          "ko": "예쁘지. 진짜 예쁜데. {bias} 아니잖아."
+        }
+      },
+      {
+        "id": "3",
+        "who": "narr",
+        "text": {
+          "en": "The preorder card is one more lovely man who isn't {bias}.",
+          "ko": "특전마저 {bias} 아닌 잘생긴 사람."
+        }
+      }
+    ]
+  },
+  {
+    "id": "pulls.hit",
+    "tone": "funny",
+    "source": "Pulling your bias and still wanting the preorder card",
+    "lines": [
+      {
+        "id": "1",
+        "who": "you",
+        "text": {
+          "en": "{bias}. Three of him. I used up the whole year.",
+          "ko": "{bias} 세 장. 올해 운 다 씀."
+        }
+      },
+      {
+        "id": "2",
+        "who": "narr",
+        "text": {
+          "en": "One left to want: the {bias} preorder card. Yours came as someone else.",
+          "ko": "남은 건 {bias} 특전 포카. 내 특전은 다른 멤버."
+        }
+      },
+      {
+        "id": "3",
+        "who": "you",
+        "text": {
+          "en": "Greedy? No. Complete.",
+          "ko": "욕심? 아니. 완성."
+        }
+      }
+    ]
+  },
+  {
+    "id": "corners",
+    "tone": "funny",
+    "source": "Panic about humidity bending card corners",
+    "lines": [
+      {
+        "id": "1",
+        "who": "narr",
+        "text": {
+          "en": "The humidity is doing something to your corners.",
+          "ko": "습기 때문에 [[photocard|포카]] 모서리가 슬슬 위험함."
+        }
+      },
+      {
+        "id": "2",
+        "who": "you",
+        "text": {
+          "en": "Sleeves. Toploader. Now. Nobody breathe on them.",
+          "ko": "슬리브, 탑로더. 지금. 다들 숨 쉬지 마."
+        }
+      }
+    ]
+  },
+  {
+    "id": "sleeves",
+    "tone": "plain",
+    "source": "Buying sleeves and a toploader right after unboxing",
+    "lines": [
+      {
+        "id": "1",
+        "who": "you",
+        "text": {
+          "en": "Card [[sleeve|sleeves]], and one [[toploader]], please.",
+          "ko": "포카 [[sleeve|슬리브]]랑 [[toploader]] 하나 주세요."
+        }
+      },
+      {
+        "id": "2",
+        "who": "keeper",
+        "text": {
+          "en": "Matte or glossy? People have feelings about this.",
+          "ko": "무광, 유광 있어요. 이거 취향 갈리시더라고요."
+        }
+      },
+      {
+        "id": "3",
+        "who": "you",
+        "text": {
+          "en": "The one that doesn't stick.",
+          "ko": "안 들러붙는 걸로요."
+        }
+      },
+      {
+        "id": "4",
+        "who": "keeper",
+        "text": {
+          "en": "{price} coins. Sleeve first, then toploader. ...You knew that.",
+          "ko": "{price}코인이요. 슬리브 먼저, 그다음 탑로더... 아시겠지만요."
+        }
+      },
+      {
+        "id": "5",
+        "who": "narr",
+        "text": {
+          "en": "Card in. No dust. You exhale for the first time since 9:12.",
+          "ko": "쏙 들어감. 먼지 없음. 9시 12분 이후 첫 숨."
+        }
+      }
+    ]
+  },
+  {
+    "id": "sleeves.short",
+    "tone": "plain",
+    "source": "Coming up short at the counter",
+    "lines": [
+      {
+        "id": "1",
+        "who": "keeper",
+        "text": {
+          "en": "You're a little short. I could use a hand with those shelves.",
+          "ko": "조금 모자라네요. 선반 정리 좀 도와주실래요?"
+        }
+      },
+      {
+        "id": "2",
+        "who": "you",
+        "text": {
+          "en": "Shelves. Sleeves. Deal.",
+          "ko": "선반 값이 곧 슬리브 값. 할게요."
+        }
+      }
+    ]
+  },
+  {
+    "id": "find.wrong1",
+    "tone": "funny",
+    "source": "Approaching the wrong person when meeting someone from online by their outfit",
+    "lines": [
+      {
+        "id": "1",
+        "who": "you",
+        "text": {
+          "en": "Two buns... Tess?",
+          "ko": "만두머리... 테스?"
+        }
+      },
+      {
+        "id": "2",
+        "who": "stranger.1",
+        "text": {
+          "en": "Buns, yes. Backpack, no. I brought one card and pure hope.",
+          "ko": "만두는 맞는데 백팩 없죠? 전 포카 한 장 들고 왔어요."
+        }
+      }
+    ]
+  },
+  {
+    "id": "find.wrong2",
+    "tone": "funny",
+    "source": "Approaching the wrong person when meeting someone from online by their outfit",
+    "lines": [
+      {
+        "id": "1",
+        "who": "you",
+        "text": {
+          "en": "Pink dress, backpack... Tess?",
+          "ko": "분홍 원피스에 백팩... 테스?"
+        }
+      },
+      {
+        "id": "2",
+        "who": "stranger.2",
+        "text": {
+          "en": "Same dress, same bag. Now count my buns. Zero.",
+          "ko": "옷이랑 가방은 맞는데, 제 머리에 만두 있어요?"
+        }
+      }
+    ]
+  },
+  {
+    "id": "find.wrong3",
+    "tone": "funny",
+    "source": "Approaching the wrong person when meeting someone from online by their outfit",
+    "lines": [
+      {
+        "id": "1",
+        "who": "you",
+        "text": {
+          "en": "Excuse me, are you waiting for a trade?",
+          "ko": "저... 혹시 교환 기다리세요?"
+        }
+      },
+      {
+        "id": "2",
+        "who": "stranger.3",
+        "text": {
+          "en": "No, I'm holding this postcard so my friend can stop crying.",
+          "ko": "아뇨, 친구 그만 울라고 엽서 뺏어 든 거예요."
+        }
+      }
+    ]
+  },
+  {
+    "id": "meet",
+    "tone": "touching",
+    "source": "Meeting a longtime mutual in person, with a handmade extra and a note in the trade",
+    "lines": [
+      {
+        "id": "1",
+        "who": "you",
+        "text": {
+          "en": "...Tess?",
+          "ko": "...테스?"
+        }
+      },
+      {
+        "id": "2",
+        "who": "tess",
+        "text": {
+          "en": "...{name}?",
+          "ko": "...{name}?"
+        }
+      },
+      {
+        "id": "3",
+        "who": "narr",
+        "text": {
+          "en": "Two years of 3 a.m. messages. You both bow. Why did you bow.",
+          "ko": "새벽 톡 2년. 둘 다 꾸벅 인사함. 왜 했지."
+        }
+      },
+      {
+        "id": "4",
+        "who": "tess",
+        "text": {
+          "en": "hi. hello. i type so much better than i talk.",
+          "ko": "안녕... 하세요. 나 톡으로만 말 잘해."
+        }
+      },
+      {
+        "id": "5",
+        "who": "you",
+        "text": {
+          "en": "You're shorter than your caps lock.",
+          "ko": "생각보다 작다. 톡은 완전 컸는데."
+        }
+      },
+      {
+        "id": "6",
+        "who": "tess",
+        "text": {
+          "en": "RUDE. ok. there you are. that's you.",
+          "ko": "너무해!! ...아, 너 맞네. 진짜 너다."
+        }
+      },
+      {
+        "id": "7",
+        "who": "narr",
+        "text": {
+          "en": "Proof checked anyway. Friendship is friendship; corners are corners.",
+          "ko": "그래도 인증은 확인함. 우정은 우정, 모서리는 모서리."
+        }
+      },
+      {
+        "id": "8",
+        "who": "tess",
+        "text": {
+          "en": "here. don't look yet. there's extra in the sleeve.",
+          "ko": "자. 아직 보지 마. 슬리브에 뭐 더 넣었어."
+        }
+      },
+      {
+        "id": "9",
+        "who": "narr",
+        "text": {
+          "en": "A sticker she cut by hand: a tiny moon, a little crooked. And a note.",
+          "ko": "손으로 오린 작은 달 스티커. 살짝 삐뚤. 그리고 쪽지."
+        }
+      },
+      {
+        "id": "10",
+        "who": "narr",
+        "text": {
+          "en": "\"That night you didn't say anything smart. You just stayed. -T\"",
+          "ko": "\"그날 너 대단한 말 안 했어. 그냥 있어 줬어. -T\""
+        }
+      },
+      {
+        "id": "11",
+        "who": "you",
+        "text": {
+          "en": "...You said don't look yet. I looked.",
+          "ko": "...보지 말랬는데 봤어."
+        }
+      },
+      {
+        "id": "12",
+        "who": "tess",
+        "text": {
+          "en": "cool. great. we're crying next to the clearance bin.",
+          "ko": "망했다. 우리 할인 매대 옆에서 울어."
+        }
+      }
+    ]
+  },
+  {
+    "id": "challenge.intro",
+    "tone": "plain",
+    "source": "Chain trading in person on release day",
+    "lines": [
+      {
+        "id": "1",
+        "who": "tess",
+        "text": {
+          "en": "six traders in here. i did a lap. {bias} is in the room.",
+          "ko": "여기 교환러 여섯. 한 바퀴 돌았는데 {bias} 있어."
+        }
+      },
+      {
+        "id": "2",
+        "who": "tess",
+        "text": {
+          "en": "not straight from your extras, though. you'll have to hop.",
+          "ko": "네 중복으로 바로는 안 돼. 몇 다리 건너야 함."
+        }
+      },
+      {
+        "id": "3",
+        "who": "tess",
+        "text": {
+          "en": "three trades, max. no take-backs. read every sign first.",
+          "ko": "교환은 세 번까지. 무르기 없음. 팻말 다 보고 해."
+        }
+      },
+      {
+        "id": "4",
+        "who": "you",
+        "text": {
+          "en": "A chain trade. In person. With my whole face.",
+          "ko": "연쇄 교환을 실물로. 얼굴 들고."
+        }
+      }
+    ]
+  },
+  {
+    "id": "challenge.intro.pob",
+    "tone": "plain",
+    "source": "Hunting the preorder card after already pulling the bias",
+    "lines": [
+      {
+        "id": "1",
+        "who": "tess",
+        "text": {
+          "en": "you pulled three of him and you want the preorder one too.",
+          "ko": "세 장 다 뽑고 특전까지 노려?"
+        }
+      },
+      {
+        "id": "2",
+        "who": "tess",
+        "text": {
+          "en": "respect. it's in the room. three trades, no take-backs.",
+          "ko": "인정. 여기 있어. 세 번 안에, 무르기 없음."
+        }
+      },
+      {
+        "id": "3",
+        "who": "you",
+        "text": {
+          "en": "Read every sign first. Then be brave.",
+          "ko": "팻말 먼저 다 읽고, 그다음 용기."
+        }
+      }
+    ]
+  },
+  {
+    "id": "challenge.confirm",
+    "tone": "plain",
+    "source": "No take-backs once cards change hands",
+    "lines": [
+      {
+        "id": "1",
+        "who": "narr",
+        "text": {
+          "en": "Give {give}, get {get}. No take-backs.",
+          "ko": "{give} 주고 {get} 받기. 무르기 없음."
+        }
+      }
+    ]
+  },
+  {
+    "id": "end.got",
+    "tone": "touching",
+    "source": "Sleeve first, cry second, then a hands-only proof photo",
+    "lines": [
+      {
+        "id": "1",
+        "who": "you",
+        "text": {
+          "en": "It's him. In my hand. Right side up.",
+          "ko": "걔다. 내 손에. 똑바로."
+        },
+        "when": {
+          "pull": "other"
+        }
+      },
+      {
+        "id": "1p",
+        "who": "you",
+        "text": {
+          "en": "The preorder one. That's the whole set.",
+          "ko": "특전까지. 이제 풀세트다."
+        },
+        "when": {
+          "pull": "bias"
+        }
+      },
+      {
+        "id": "2",
+        "who": "tess",
+        "text": {
+          "en": "sleeve!! SLEEVE FIRST, cry second",
+          "ko": "슬리브!! 슬리브 먼저, 눈물은 다음!!"
+        }
+      },
+      {
+        "id": "3",
+        "who": "narr",
+        "text": {
+          "en": "{bias} goes into the slot you left open. It clicks into your week.",
+          "ko": "비워 둔 칸에 {bias} 쏙. 이번 주 완성."
+        },
+        "when": {
+          "pull": "other"
+        }
+      },
+      {
+        "id": "3p",
+        "who": "narr",
+        "text": {
+          "en": "The preorder card slides in next to the other three. A full page.",
+          "ko": "특전이 세 장 옆에 쏙. 한 줄 완성."
+        },
+        "when": {
+          "pull": "bias"
+        }
+      },
+      {
+        "id": "4",
+        "who": "tess",
+        "text": {
+          "en": "ok photo. both of us. hands only, obviously.",
+          "ko": "인증샷 가자. 손만. 당연히."
+        }
+      }
+    ]
+  },
+  {
+    "id": "end.miss",
+    "tone": "touching",
+    "source": "The card you wanted does not turn up and a mutual keeps watch",
+    "lines": [
+      {
+        "id": "1",
+        "who": "narr",
+        "text": {
+          "en": "Three trades used. That slot in the binder stays empty.",
+          "ko": "교환 세 번 끝. 바인더 그 칸은 비어 있음."
+        }
+      },
+      {
+        "id": "2",
+        "who": "you",
+        "text": {
+          "en": "I really wanted that one.",
+          "ko": "아 진짜 갖고 싶었는데..."
+        }
+      },
+      {
+        "id": "3",
+        "who": "tess",
+        "text": {
+          "en": "yeah. it sucks. that was a mean chain.",
+          "ko": "응, 속상하지. 이번 교환길 진짜 너무했어."
+        }
+      },
+      {
+        "id": "4",
+        "who": "tess",
+        "text": {
+          "en": "his slot's going on my list. top line. i'll watch every post.",
+          "ko": "그 칸, 내 장부 맨 윗줄에 적었어. 글 올라오면 내가 볼게."
+        }
+      },
+      {
+        "id": "5",
+        "who": "narr",
+        "text": {
+          "en": "You keep every card you have. She draws a tiny moon on your list.",
+          "ko": "가진 카드는 그대로. 테스가 장부에 작은 달을 그림."
+        }
+      }
+    ]
+  },
+  {
+    "id": "room",
+    "tone": "touching",
+    "source": "Putting the day's cards and keepsakes away at home",
+    "lines": [
+      {
+        "id": "got1",
+        "who": "narr",
+        "text": {
+          "en": "The binder, the shop bag, the moon sticker. And {bias}, facing out.",
+          "ko": "바인더, 종이백, 달 스티커. 그리고 정면의 {bias}."
+        },
+        "when": {
+          "result": "won"
+        }
+      },
+      {
+        "id": "got2",
+        "who": "you",
+        "text": {
+          "en": "Front page. You earned it by existing.",
+          "ko": "넌 맨 앞장. 존재가 이유야."
+        },
+        "when": {
+          "result": "won"
+        }
+      },
+      {
+        "id": "miss1",
+        "who": "narr",
+        "text": {
+          "en": "You stick the moon on the empty slot. It looks less empty.",
+          "ko": "빈칸에 달 스티커 붙임. 좀 덜 허전함."
+        },
+        "when": {
+          "result": "missed"
+        }
+      },
+      {
+        "id": "miss2",
+        "who": "narr",
+        "text": {
+          "en": "Your phone: tess is already tagging you on a trade post.",
+          "ko": "폰 알림. 테스가 벌써 교환글에 나를 태그함."
+        },
+        "when": {
+          "result": "missed"
+        }
+      }
+    ]
+  },
+  {
+    "id": "job.ask",
+    "tone": "funny",
+    "source": "Helping a shop with new stock for pocket money",
+    "lines": [
+      {
+        "id": "1",
+        "who": "keeper",
+        "text": {
+          "en": "Are you free a moment? New stock, short on hands. 40 coins.",
+          "ko": "시간 괜찮으세요? 신상이 들어와서요. 40코인 드려요."
+        }
+      },
+      {
+        "id": "2",
+        "who": "narr",
+        "text": {
+          "en": "You'd be paid to touch albums.",
+          "ko": "돈 받고 앨범을 만질 수 있음."
+        }
+      },
+      {
+        "id": "3",
+        "choices": [
+          {
+            "id": "yes",
+            "text": {
+              "en": "I alphabetize for free. For 40, I'll align spines.",
+              "ko": "공짜로도 정리해요. 40이면 각 잡아 드림."
+            },
+            "effect": {
+              "quest.side": "start"
+            },
+            "reply": [
+              {
+                "id": "r1",
+                "who": "keeper",
+                "text": {
+                  "en": "Please don't shake them to guess the card.",
+                  "ko": "흔들어서 포카 맞히시면 안 돼요."
+                }
+              },
+              {
+                "id": "r2",
+                "who": "you",
+                "text": {
+                  "en": "...I wasn't going to.",
+                  "ko": "...안 하려고 했어요."
+                }
+              }
+            ]
+          },
+          {
+            "id": "no",
+            "text": {
+              "en": "Maybe later. My hands are still shaking.",
+              "ko": "이따가요. 아직 손이 떨려서요."
+            },
+            "reply": [
+              {
+                "id": "r1",
+                "who": "keeper",
+                "text": {
+                  "en": "The boxes aren't going anywhere.",
+                  "ko": "박스는 어디 안 가요."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "job.done",
+    "tone": "funny",
+    "source": "Fans cannot help straightening album spines",
+    "lines": [
+      {
+        "id": "1",
+        "who": "narr",
+        "text": {
+          "en": "Sixty spines in a row. You turned one poster box logo-out.",
+          "ko": "앨범 60장 각 잡음. 포스터 상자도 로고 앞으로."
+        }
+      },
+      {
+        "id": "2",
+        "who": "keeper",
+        "text": {
+          "en": "Cleanest shelf this month. 40 coins, and thank you.",
+          "ko": "이번 달 제일 깔끔해요. 40코인이요, 감사합니다."
+        }
+      }
+    ]
+  },
+  {
+    "id": "obj.room.desk",
+    "tone": "funny",
+    "source": "Things a collector's room and an album shop always have",
+    "lines": [
+      {
+        "id": "1",
+        "who": "narr",
+        "text": {
+          "en": "Wiped twice. Today it is an operating table.",
+          "ko": "두 번 닦음. 오늘은 수술대임."
+        }
+      }
+    ]
+  },
+  {
+    "id": "obj.room.binder",
+    "tone": "funny",
+    "source": "Things a collector's room and an album shop always have",
+    "lines": [
+      {
+        "id": "1",
+        "who": "narr",
+        "text": {
+          "en": "Nine pockets a page. Some still waiting.",
+          "ko": "한 장에 아홉 칸. 몇 칸은 아직 대기."
+        }
+      }
+    ]
+  },
+  {
+    "id": "obj.room.poster",
+    "tone": "funny",
+    "source": "Things a collector's room and an album shop always have",
+    "lines": [
+      {
+        "id": "1",
+        "who": "narr",
+        "text": {
+          "en": "One corner has given up. The five have not.",
+          "ko": "한쪽 모서리는 포기함. 다섯 명은 버팀."
+        }
+      }
+    ]
+  },
+  {
+    "id": "obj.room.lightstick",
+    "tone": "funny",
+    "source": "Things a collector's room and an album shop always have",
+    "lines": [
+      {
+        "id": "1",
+        "who": "narr",
+        "text": {
+          "en": "Batteries out, like a responsible person. This time.",
+          "ko": "건전지 빼 둠. 이번엔 어른답게."
+        }
+      }
+    ]
+  },
+  {
+    "id": "obj.room.albums",
+    "tone": "funny",
+    "source": "Things a collector's room and an album shop always have",
+    "lines": [
+      {
+        "id": "1",
+        "who": "narr",
+        "text": {
+          "en": "Old eras. You can date your haircuts by them.",
+          "ko": "지난 활동 앨범들. 내 머리 역사도 보임."
+        }
+      }
+    ]
+  },
+  {
+    "id": "obj.room.bed",
+    "tone": "funny",
+    "source": "Things a collector's room and an album shop always have",
+    "lines": [
+      {
+        "id": "1",
+        "who": "narr",
+        "text": {
+          "en": "It remembers 4 a.m. It isn't judging.",
+          "ko": "새벽 4시를 다 알지만 말은 안 함."
+        }
+      }
+    ]
+  },
+  {
+    "id": "obj.room.cat",
+    "tone": "funny",
+    "source": "Things a collector's room and an album shop always have",
+    "lines": [
+      {
+        "id": "1",
+        "who": "narr",
+        "text": {
+          "en": "The cat sits on the one clean sheet of packing. Hers now.",
+          "ko": "고양이가 뽁뽁이 점령. 이제 걔 거."
+        }
+      }
+    ]
+  },
+  {
+    "id": "obj.shop.standee",
+    "tone": "funny",
+    "source": "Things a collector's room and an album shop always have",
+    "lines": [
+      {
+        "id": "1",
+        "who": "narr",
+        "text": {
+          "en": "Life size. You measured yourself against him. Again.",
+          "ko": "등신대. 오늘도 키를 재 봄."
+        }
+      }
+    ]
+  },
+  {
+    "id": "obj.shop.tv",
+    "tone": "funny",
+    "source": "Things a collector's room and an album shop always have",
+    "lines": [
+      {
+        "id": "1",
+        "who": "narr",
+        "text": {
+          "en": "The MV loops. The whole shop pauses at the same second.",
+          "ko": "뮤비 무한 재생. 매장 전체가 같은 데서 멈칫."
+        }
+      }
+    ]
+  },
+  {
+    "id": "obj.shop.shelf",
+    "tone": "funny",
+    "source": "Things a collector's room and an album shop always have",
+    "lines": [
+      {
+        "id": "1",
+        "who": "narr",
+        "text": {
+          "en": "Four versions. \"Just one\" is a story people tell.",
+          "ko": "버전 네 개. '하나만'은 전설임."
+        }
+      }
+    ]
+  },
+  {
+    "id": "obj.shop.counter",
+    "tone": "funny",
+    "source": "Things a collector's room and an album shop always have",
+    "lines": [
+      {
+        "id": "1",
+        "who": "narr",
+        "text": {
+          "en": "A sign: no opening at the register. There is a story there.",
+          "ko": "'계산대 개봉 금지'. 사연이 있었겠지."
+        }
+      }
+    ]
+  },
+  {
+    "id": "obj.shop.tradeboard",
+    "tone": "funny",
+    "source": "Things a collector's room and an album shop always have",
+    "lines": [
+      {
+        "id": "1",
+        "who": "narr",
+        "text": {
+          "en": "Paper slips: HAVE, WANT, \"pls\" underlined twice.",
+          "ko": "보유, 원해요, '제발'에 밑줄 두 번."
+        }
+      }
+    ]
+  },
+  {
+    "id": "obj.shop.trashbin",
+    "tone": "funny",
+    "source": "Things a collector's room and an album shop always have",
+    "lines": [
+      {
+        "id": "1",
+        "who": "narr",
+        "text": {
+          "en": "Full of shrink wrap and one very brave sigh.",
+          "ko": "비닐 껍데기랑 누군가의 한숨으로 가득."
+        }
+      }
+    ]
+  },
+  {
+    "id": "trader.1",
+    "tone": "funny",
+    "source": "Kinds of traders met at an in-person card swap",
+    "lines": [
+      {
+        "id": "sign",
+        "who": "trader.1",
+        "text": {
+          "en": "HAVE {have}. WANT {want}. See index, page 2.",
+          "ko": "보유 {have} / 원해요 {want}. 목차 2쪽."
+        }
+      },
+      {
+        "id": "yes",
+        "who": "trader.1",
+        "text": {
+          "en": "Matches my list. I've waited to tick this box.",
+          "ko": "리스트에 있던 거예요. 드디어 체크!"
+        }
+      },
+      {
+        "id": "no",
+        "who": "trader.1",
+        "text": {
+          "en": "Not on the list. The list is law.",
+          "ko": "목록에 없어요. 목록은 법이에요."
+        }
+      },
+      {
+        "id": "bye",
+        "who": "trader.1",
+        "text": {
+          "en": "Page updated. Go, and sleeve well.",
+          "ko": "갱신 완료. 슬리브 잘 챙기세요."
+        }
+      }
+    ]
+  },
+  {
+    "id": "trader.2",
+    "tone": "funny",
+    "source": "Kinds of traders met at an in-person card swap",
+    "lines": [
+      {
+        "id": "sign",
+        "who": "trader.2",
+        "text": {
+          "en": "have {have}!! want {want}!! bus in ten!!",
+          "ko": "{have} 있음!! {want} 구함!! 버스 10분!!"
+        }
+      },
+      {
+        "id": "yes",
+        "who": "trader.2",
+        "text": {
+          "en": "YES. oh my gosh. yes. quick, swap!",
+          "ko": "헐 대박. 완전 가능. 빨리빨리!"
+        }
+      },
+      {
+        "id": "no",
+        "who": "trader.2",
+        "text": {
+          "en": "aw, not that one. sorry!!",
+          "ko": "앗 그건 아니에요ㅠㅠ 죄송!!"
+        }
+      },
+      {
+        "id": "bye",
+        "who": "trader.2",
+        "text": {
+          "en": "that's my bus!! bye, good luck!!",
+          "ko": "버스 왔다!! 화이팅하세요!!"
+        }
+      }
+    ]
+  },
+  {
+    "id": "trader.3",
+    "tone": "funny",
+    "source": "Kinds of traders met at an in-person card swap",
+    "lines": [
+      {
+        "id": "sign",
+        "who": "trader.3",
+        "text": {
+          "en": "HAVE {have} / WANT {want}. On lunch break.",
+          "ko": "보유 {have} / 원해요 {want}. 점심시간 직거래."
+        }
+      },
+      {
+        "id": "yes",
+        "who": "trader.3",
+        "text": {
+          "en": "Lovely. Corners perfect. Deal.",
+          "ko": "좋아요. 모서리 깨끗하네요. 교환해요."
+        }
+      },
+      {
+        "id": "no",
+        "who": "trader.3",
+        "text": {
+          "en": "I'm holding out. Adults can dream too.",
+          "ko": "그건 패스할게요. 어른도 꿈이 있어요."
+        }
+      },
+      {
+        "id": "bye",
+        "who": "trader.3",
+        "text": {
+          "en": "Back to work, pretending I ate.",
+          "ko": "밥 먹은 척하고 복귀할게요."
+        }
+      }
+    ]
+  },
+  {
+    "id": "trader.4",
+    "tone": "funny",
+    "source": "Kinds of traders met at an in-person card swap",
+    "lines": [
+      {
+        "id": "sign",
+        "who": "trader.4",
+        "text": {
+          "en": "HAVE {have}, dressed up. WANT {want}.",
+          "ko": "{have} 꾸며 놨어요. {want} 구해요."
+        }
+      },
+      {
+        "id": "yes",
+        "who": "trader.4",
+        "text": {
+          "en": "Oh, you'll treat him well. Here, decorated.",
+          "ko": "잘 아껴 주실 것 같아요. 꾸민 채로 드려요."
+        }
+      },
+      {
+        "id": "no",
+        "who": "trader.4",
+        "text": {
+          "en": "He doesn't match my theme. Sorry.",
+          "ko": "제 꾸미기 테마랑 안 맞아요. 죄송해요."
+        }
+      },
+      {
+        "id": "bye",
+        "who": "trader.4",
+        "text": {
+          "en": "Wait, take one star sticker. There.",
+          "ko": "잠깐, 별 스티커 하나 붙여 드릴게요. 됐다."
+        }
+      }
+    ]
+  },
+  {
+    "id": "trader.5",
+    "tone": "funny",
+    "source": "Kinds of traders met at an in-person card swap",
+    "lines": [
+      {
+        "id": "sign",
+        "who": "trader.5",
+        "text": {
+          "en": "Have {have}. Want {want}. Mom is holding my bag.",
+          "ko": "{have} 있어요. {want} 찾아요. 가방은 엄마가."
+        }
+      },
+      {
+        "id": "yes",
+        "who": "trader.5",
+        "text": {
+          "en": "Yes please! Mom, look! It happened!",
+          "ko": "네네! 엄마 이거 봐, 구했어!"
+        }
+      },
+      {
+        "id": "no",
+        "who": "trader.5",
+        "text": {
+          "en": "Um, I'm saving this one. Sorry.",
+          "ko": "음, 이건 바꿀 게 따로 있어요. 죄송해요."
+        }
+      },
+      {
+        "id": "bye",
+        "who": "trader.5",
+        "text": {
+          "en": "Mom says say thank you. Thank you!",
+          "ko": "엄마가 인사하래요. 감사합니다!"
+        }
+      }
+    ]
+  },
+  {
+    "id": "trader.6",
+    "tone": "funny",
+    "source": "Kinds of traders met at an in-person card swap",
+    "lines": [
+      {
+        "id": "sign",
+        "who": "trader.6",
+        "text": {
+          "en": "HAVE {have}. WANT {want}. No rush.",
+          "ko": "보유 {have}, 원해요 {want}. 천천히 봐요."
+        }
+      },
+      {
+        "id": "yes",
+        "who": "trader.6",
+        "text": {
+          "en": "Good swap. Mine goes to a good home.",
+          "ko": "좋은 교환이네. 잘 데려가요."
+        }
+      },
+      {
+        "id": "no",
+        "who": "trader.6",
+        "text": {
+          "en": "Not this time. It'll turn up. They do.",
+          "ko": "이번엔 아니네요. 언젠가 나와요, 꼭."
+        }
+      },
+      {
+        "id": "bye",
+        "who": "trader.6",
+        "text": {
+          "en": "I once waited a year for one card. Worth it.",
+          "ko": "포카 하나 1년 기다린 적 있어요. 할 만했어요."
+        }
+      }
+    ]
+  }
+]

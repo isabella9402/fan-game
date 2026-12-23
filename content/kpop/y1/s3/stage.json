@@ -1,0 +1,548 @@
+{
+  "id": "kpop.y1.s3",
+  "status": "draft",
+  "title": {
+    "en": "Album and Photocards",
+    "ko": "앨범과 포카"
+  },
+  "coins": 60,
+  "start": [
+    "home.room",
+    "bed"
+  ],
+  "members": [
+    {
+      "id": "seoju",
+      "name": {
+        "en": "SEOJU",
+        "ko": "서주"
+      },
+      "pick": "pick.seoju",
+      "pull": "pull.seoju",
+      "hit": "hit.seoju"
+    },
+    {
+      "id": "yeoun",
+      "name": {
+        "en": "YEOUN",
+        "ko": "여운"
+      },
+      "pick": "pick.yeoun",
+      "pull": "pull.yeoun",
+      "hit": "hit.yeoun"
+    },
+    {
+      "id": "hwimo",
+      "name": {
+        "en": "HWIMO",
+        "ko": "휘모"
+      },
+      "pick": "pick.hwimo",
+      "pull": "pull.hwimo",
+      "hit": "hit.hwimo"
+    },
+    {
+      "id": "dodam",
+      "name": {
+        "en": "DODAM",
+        "ko": "도담"
+      },
+      "pick": "pick.dodam",
+      "pull": "pull.dodam",
+      "hit": "hit.dodam"
+    },
+    {
+      "id": "raon",
+      "name": {
+        "en": "RAON",
+        "ko": "라온"
+      },
+      "pick": "pick.raon",
+      "pull": "pull.raon",
+      "hit": "hit.raon"
+    }
+  ],
+  "items": [
+    {
+      "id": "album",
+      "name": {
+        "en": "Album",
+        "ko": "앨범"
+      }
+    },
+    {
+      "id": "sleeves",
+      "name": {
+        "en": "Sleeves",
+        "ko": "슬리브"
+      }
+    },
+    {
+      "id": "toploader",
+      "name": {
+        "en": "Toploader",
+        "ko": "탑로더"
+      }
+    },
+    {
+      "id": "sticker",
+      "name": {
+        "en": "Moon sticker",
+        "ko": "달 스티커"
+      }
+    },
+    {
+      "id": "note",
+      "name": {
+        "en": "Handwritten note",
+        "ko": "손편지 쪽지"
+      }
+    }
+  ],
+  "intro": {
+    "askName": "name.ask",
+    "named": "name.done",
+    "askBias": "bias.ask",
+    "wake": "wake"
+  },
+  "cast": [
+    {
+      "who": "keeper",
+      "area": "town.shop",
+      "spot": "keeper",
+      "from": "counter",
+      "facing": "down"
+    },
+    {
+      "who": "tess",
+      "area": "town.shop",
+      "spot": "tess",
+      "when": {
+        "quest.q4": "done"
+      }
+    },
+    {
+      "who": "stranger.1",
+      "area": "town.shop",
+      "spot": "wait.1",
+      "when": {
+        "quest.q5": "active"
+      },
+      "talk": "find.wrong1"
+    },
+    {
+      "who": "stranger.2",
+      "area": "town.shop",
+      "spot": "wait.2",
+      "when": {
+        "quest.q5": "active"
+      },
+      "talk": "find.wrong2"
+    },
+    {
+      "who": "stranger.3",
+      "area": "town.shop",
+      "spot": "wait.3",
+      "when": {
+        "quest.q5": "active"
+      },
+      "talk": "find.wrong3"
+    },
+    {
+      "who": "trader.1",
+      "area": "town.shop",
+      "spot": "trader.1",
+      "when": {
+        "quest.q6": "active"
+      }
+    },
+    {
+      "who": "trader.2",
+      "area": "town.shop",
+      "spot": "trader.2",
+      "when": {
+        "quest.q6": "active"
+      }
+    },
+    {
+      "who": "trader.3",
+      "area": "town.shop",
+      "spot": "trader.3",
+      "when": {
+        "quest.q6": "active"
+      }
+    },
+    {
+      "who": "trader.4",
+      "area": "town.shop",
+      "spot": "trader.4",
+      "when": {
+        "quest.q6": "active"
+      }
+    },
+    {
+      "who": "trader.5",
+      "area": "town.shop",
+      "spot": "trader.5",
+      "when": {
+        "quest.q6": "active"
+      }
+    },
+    {
+      "who": "trader.6",
+      "area": "town.shop",
+      "spot": "trader.6",
+      "when": {
+        "quest.q6": "active"
+      }
+    }
+  ],
+  "crowd": [
+    {
+      "area": "town.shop",
+      "route": "browse",
+      "count": 2
+    }
+  ],
+  "things": [
+    {
+      "id": "room.desk",
+      "name": {
+        "en": "Desk",
+        "ko": "책상"
+      },
+      "scene": "obj.room.desk"
+    },
+    {
+      "id": "room.binder",
+      "name": {
+        "en": "Binder",
+        "ko": "바인더"
+      },
+      "scene": "obj.room.binder"
+    },
+    {
+      "id": "room.poster",
+      "name": {
+        "en": "Poster",
+        "ko": "포스터"
+      },
+      "scene": "obj.room.poster"
+    },
+    {
+      "id": "room.lightstick",
+      "name": {
+        "en": "Lightstick",
+        "ko": "응원봉"
+      },
+      "scene": "obj.room.lightstick"
+    },
+    {
+      "id": "room.albums",
+      "name": {
+        "en": "Old albums",
+        "ko": "옛날 앨범"
+      },
+      "scene": "obj.room.albums"
+    },
+    {
+      "id": "room.bed",
+      "name": {
+        "en": "Bed",
+        "ko": "침대"
+      },
+      "scene": "obj.room.bed"
+    },
+    {
+      "id": "room.cat",
+      "name": {
+        "en": "Cat",
+        "ko": "고양이"
+      },
+      "scene": "obj.room.cat"
+    },
+    {
+      "id": "shop.standee",
+      "name": {
+        "en": "Standee",
+        "ko": "등신대"
+      },
+      "scene": "obj.shop.standee"
+    },
+    {
+      "id": "shop.tv",
+      "name": {
+        "en": "TV",
+        "ko": "TV"
+      },
+      "scene": "obj.shop.tv"
+    },
+    {
+      "id": "shop.shelf",
+      "name": {
+        "en": "Album shelf",
+        "ko": "앨범 진열대"
+      },
+      "scene": "obj.shop.shelf"
+    },
+    {
+      "id": "shop.counter",
+      "name": {
+        "en": "Counter",
+        "ko": "계산대"
+      },
+      "scene": "obj.shop.counter"
+    },
+    {
+      "id": "shop.tradeboard",
+      "name": {
+        "en": "Trade board",
+        "ko": "교환 게시판"
+      },
+      "scene": "obj.shop.tradeboard"
+    },
+    {
+      "id": "shop.trashbin",
+      "name": {
+        "en": "Trash bin",
+        "ko": "휴지통"
+      },
+      "scene": "obj.shop.trashbin"
+    }
+  ],
+  "enter": [
+    {
+      "area": "town.street",
+      "scene": "street",
+      "when": {
+        "quest.q1": "active"
+      }
+    }
+  ],
+  "quests": [
+    {
+      "id": "kpop.y1.s3.q1",
+      "kind": "main",
+      "title": {
+        "en": "Go pick up your preorder",
+        "ko": "예약 앨범 찾으러 가기"
+      },
+      "source": "Preorder pickup at an album shop",
+      "steps": [
+        {
+          "id": "go",
+          "do": "go",
+          "target": "town.shop"
+        },
+        {
+          "id": "pickup",
+          "do": "talk",
+          "target": "keeper",
+          "scene": "shop.enter",
+          "give": {
+            "album": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": "kpop.y1.s3.q2",
+      "kind": "main",
+      "title": {
+        "en": "Open them at your desk",
+        "ko": "책상에서 앨깡하기"
+      },
+      "source": "Unboxing at your own desk",
+      "steps": [
+        {
+          "id": "open",
+          "do": "use",
+          "target": "room.desk",
+          "scene": "desk",
+          "open": "album",
+          "after": "corners"
+        }
+      ]
+    },
+    {
+      "id": "kpop.y1.s3.q3",
+      "kind": "main",
+      "title": {
+        "en": "Get sleeves before the corners bend",
+        "ko": "모서리 휘기 전에 슬리브 사기"
+      },
+      "source": "Protecting new cards right away",
+      "steps": [
+        {
+          "id": "buy",
+          "do": "talk",
+          "target": "keeper",
+          "scene": "sleeves",
+          "cost": 5,
+          "short": "sleeves.short",
+          "give": {
+            "sleeves": 1,
+            "toploader": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "kpop.y1.s3.q4",
+      "kind": "main",
+      "title": {
+        "en": "Answer the trade post",
+        "ko": "교환글 답멘 달기"
+      },
+      "source": "Posting a trade offer on the timeline",
+      "steps": [
+        {
+          "id": "post",
+          "do": "phone",
+          "target": "kpop.y1.s3.p.trade"
+        }
+      ]
+    },
+    {
+      "id": "kpop.y1.s3.q5",
+      "kind": "main",
+      "title": {
+        "en": "Find Tess: orange buns, pink, backpack",
+        "ko": "테스 찾기: 주황 만두머리, 분홍, 백팩"
+      },
+      "source": "Finding a mutual by their outfit",
+      "steps": [
+        {
+          "id": "meet",
+          "do": "talk",
+          "target": "tess",
+          "scene": "meet",
+          "give": {
+            "sticker": 1,
+            "note": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "kpop.y1.s3.q6",
+      "kind": "main",
+      "title": {
+        "en": "Trade your way to {bias}",
+        "ko": "{bias}까지 교환하기"
+      },
+      "titlePob": {
+        "en": "Trade for the {bias} preorder card",
+        "ko": "{bias} 특전까지 교환하기"
+      },
+      "source": "In-person chain trading",
+      "steps": [
+        {
+          "id": "swap",
+          "do": "talk",
+          "target": "tess",
+          "open": "swap"
+        }
+      ]
+    },
+    {
+      "id": "kpop.y1.s3.q7",
+      "kind": "main",
+      "title": {
+        "en": "Head home",
+        "ko": "집에 가기"
+      },
+      "source": "Coming home with the day's haul",
+      "steps": [
+        {
+          "id": "home",
+          "do": "go",
+          "target": "home.room",
+          "scene": "room"
+        }
+      ]
+    },
+    {
+      "id": "kpop.y1.s3.side",
+      "kind": "side",
+      "title": {
+        "en": "Help shelve albums (+40)",
+        "ko": "앨범 진열 돕기 (+40)"
+      },
+      "source": "A small shift at the shop",
+      "offer": "job.ask",
+      "reward": {
+        "money": 40
+      },
+      "steps": [
+        {
+          "id": "shelve",
+          "do": "use",
+          "target": "shop.shelf",
+          "after": "job.done"
+        }
+      ]
+    }
+  ],
+  "album": {
+    "same": "pulls.same",
+    "hit": "pulls.hit"
+  },
+  "challenge": {
+    "id": "kpop.y1.s3.x",
+    "kind": "swap",
+    "swaps": 3,
+    "intro": "challenge.intro",
+    "introPob": "challenge.intro.pob",
+    "confirm": "challenge.confirm",
+    "won": "end.got",
+    "missed": "end.miss",
+    "traders": [
+      {
+        "who": "trader.1",
+        "talk": "trader.1"
+      },
+      {
+        "who": "trader.2",
+        "talk": "trader.2"
+      },
+      {
+        "who": "trader.3",
+        "talk": "trader.3"
+      },
+      {
+        "who": "trader.4",
+        "talk": "trader.4"
+      },
+      {
+        "who": "trader.5",
+        "talk": "trader.5"
+      },
+      {
+        "who": "trader.6",
+        "talk": "trader.6"
+      }
+    ]
+  },
+  "clear": {
+    "won": {
+      "en": "{bias} is home. So is a friend you can spot by two orange buns.",
+      "ko": "{bias} 드디어 내 품에. 만두머리 친구도 생김."
+    },
+    "wonPob": {
+      "en": "The {bias} set is complete. So is one friend with two orange buns.",
+      "ko": "{bias} 풀세트 완성. 만두머리 친구도 생김."
+    },
+    "missed": {
+      "en": "One slot empty, one friend watching it with you.",
+      "ko": "빈칸 하나, 같이 지켜볼 친구 하나."
+    },
+    "next": {
+      "en": "Next: a birthday cafe",
+      "ko": "다음: 생카"
+    }
+  },
+  "opens": [
+    "town.cafe"
+  ]
+}

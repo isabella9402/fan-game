@@ -24,12 +24,30 @@ each but `narr` and `you` needs `name.<who>` in `ui.json`. **Members:** `seoju y
 **Effects** `effect`: `"money": -5`, `"bond.tess": 1`, `"item.note": 1`, `"flag.x": 1`,
 `"memory": "id"`, `"quest.side": "start"`.
 
+**When the albums already gave the bias** (`"pull": "bias"`, the target is then the preorder card): a
+quest may add `titlePob`, `clear` may add `wonPob`, a post may add `textPob`. Lines of the won/missed
+scenes and of chats use `when` instead.
+
 **Steps** `do` → `target`: `go` area, `talk` person, `use` thing, `carry` thing or person (+`item`),
 `phone` post id. `scene` plays on doing it, `after` on finishing, `give` adds items, `open` is
 `album` or `swap`, `cost` with `short` (scene when the wallet is too small).
 
 **Special scenes:** a member's `pull` and `hit` have 3 lines (one per card; `hit` = it is the bias).
 A trader's `talk` has lines `sign` (with `{have}` `{want}`), `yes`, `no`, `bye`.
+
+## How the engine plays it
+
+- Stage start: `intro.askName`, name box, `named`, `askBias`, bias choice, that member's `pick`, `wake`.
+- Talking to someone: the main step waiting on them; else a side quest they offer (they speak the first
+  line of its `offer`, and one choice has `"quest.<x>": "start"`); else their cast `talk`. A thing: the
+  step waiting on it; else its `things` scene.
+- Album step: the step's `scene`, the three card lines, `album.same` or `album.hit`, then `after`.
+- Swap step (`"open": "swap"`): the step's `scene` if any, then the engine itself plays
+  `challenge.intro` (or `introPob`), then the swapping, then `won` or `missed`. `confirm` is the one line
+  shown in the trade panel with `{give}` `{get}`; a trader's `sign/yes/no/bye` are shown there too.
+- `enter` scenes play once each, as soon as the player is in the area and `when` holds.
+- STAGE CLEAR shows when the last main quest is done, after any `enter` scene, so a "head home" quest
+  may follow the swap.
 
 ## Places (for `spot`, `route`, `from`, `things`)
 

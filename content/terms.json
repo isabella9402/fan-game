@@ -1,0 +1,112 @@
+{
+  "bias": {
+    "word": {
+      "en": "bias",
+      "ko": "최애"
+    },
+    "def": {
+      "en": "Your favorite member. The lock screen one.",
+      "ko": "가장 좋아하는 멤버. 잠금화면 그 사람."
+    }
+  },
+  "photocard": {
+    "word": {
+      "en": "photocard",
+      "ko": "포카"
+    },
+    "def": {
+      "en": "A collectible photo inside an album.",
+      "ko": "앨범에 든 수집용 사진 카드."
+    }
+  },
+  "sleeve": {
+    "word": {
+      "en": "sleeve",
+      "ko": "슬리브"
+    },
+    "def": {
+      "en": "A thin clear pocket that keeps a card clean.",
+      "ko": "카드에 씌우는 얇은 투명 비닐."
+    }
+  },
+  "toploader": {
+    "word": {
+      "en": "toploader",
+      "ko": "탑로더"
+    },
+    "def": {
+      "en": "A stiff holder that keeps corners flat.",
+      "ko": "모서리를 지키는 단단한 케이스."
+    }
+  },
+  "binder": {
+    "word": {
+      "en": "binder",
+      "ko": "바인더"
+    },
+    "def": {
+      "en": "A folder of pockets for your card collection.",
+      "ko": "포카를 칸칸이 모으는 파일."
+    }
+  },
+  "pob": {
+    "word": {
+      "en": "preorder benefit",
+      "ko": "특전"
+    },
+    "def": {
+      "en": "An extra item only preorders get.",
+      "ko": "예약 구매자에게만 주는 덤."
+    }
+  },
+  "wtt": {
+    "word": {
+      "en": "WTT",
+      "ko": "교환"
+    },
+    "def": {
+      "en": "\"Want to trade\": card for card, no money.",
+      "ko": "돈 없이 포카끼리 바꾸기."
+    }
+  },
+  "wts": {
+    "word": {
+      "en": "WTS",
+      "ko": "양도"
+    },
+    "def": {
+      "en": "\"Want to sell\": passing a card on for money.",
+      "ko": "돈 받고 넘기기."
+    }
+  },
+  "proof": {
+    "word": {
+      "en": "proof",
+      "ko": "인증"
+    },
+    "def": {
+      "en": "A photo showing the card is really with you.",
+      "ko": "실물을 갖고 있다는 걸 보여 주는 사진."
+    }
+  },
+  "mutual": {
+    "word": {
+      "en": "mutual",
+      "ko": "트친"
+    },
+    "def": {
+      "en": "Someone you follow who follows you back.",
+      "ko": "서로 팔로우하는 사이."
+    }
+  },
+  "unboxing": {
+    "word": {
+      "en": "unboxing",
+      "ko": "앨깡"
+    },
+    "def": {
+      "en": "Opening albums to see what you pulled.",
+      "ko": "앨범 뜯어서 뭐 나왔나 보기."
+    }
+  }
+}
