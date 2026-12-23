@@ -1,6 +1,6 @@
 # Nhật ký thay đổi
 
-## Zoom bằng ngón tay (23/12/2026, chờ phát hành)
+## Zoom bằng ngón tay (đã phát hành 23/12/2026)
 - Chụm hai ngón để nhìn rộng ra, mở hai ngón để nhìn gần lại; game nhớ mức đã chọn. PC dùng phím + và - hoặc lăn chuột.
 - Mặc định nhìn rộng thêm trên iPhone cỡ lớn: khoảng 16 ô ngang.
 
