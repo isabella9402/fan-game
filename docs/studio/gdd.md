@@ -266,7 +266,7 @@ Số ngoài săn vé nằm trong một file `balance`; số săn vé ở [ticket
 | Đêm chốt vote: giờ / cần / tối đa | 90 giây / 50 / 70 vote (6 người) | Cần 4–5 người, được bỏ một người | Cần 70: trượt nhiều; 30: khỏi phải chạy |
 | Mở cửa: món / giờ | 8 / 60 giây | Mỗi món khoảng 5 giây, dư một ít | 90: không thể lỡ; 45: người chậm luôn lỡ |
 | Đổi card: số lần / số người | 3 / 6 | Câu đố giải được bằng cách đi một vòng nhìn bảng | Nhiều: rối; 1 lần: hết đố |
-| Card bias mỗi album | 1/5, không bảo hiểm | Hồi hộp như thật | Tăng: khỏi cần đổi |
+| Card bias ở stage 3 | 1/5, bốc một lần cho cả ba album (ba card cùng một người), không bảo hiểm; card đặt trước luôn là người khác | Hồi hộp như thật | Tăng: khỏi cần đổi |
 | Fansign: trúng theo 1 / 2 / 3 / 4 / 5 suất | 20 / 35 / 50 / 65 / 80% | "Đếm cut" như thật, không ai chắc 100% | 100%: mất hồi hộp; thấp: thấy phí tiền |
 | Fansign: lượt trước [BIAS] / mỗi hành động thêm | 30 giây / khoảng 8 giây | Ngắn đúng kiểu thật: kịp câu chính và một, hai việc nữa | 45: làm được hết; 20: hay đứng hình oan |
 | Fansign: số mảnh câu chính | 3 | Ghép được trong khoảng 5 giây khi đang run | 5: thành bài kiểm tra tiếng; 1: không thể lỡ |
