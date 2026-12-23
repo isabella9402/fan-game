@@ -160,3 +160,12 @@ export interface Phone {
 
 export type Ui = Record<string, Text>;
 export type Terms = Record<string, { word: Text; def: Text }>;
+
+/** One stage's files. */
+export interface Pack {
+  stage: Stage;
+  scenes: Scene[];
+  phone: Phone;
+  ui: Ui;
+  terms: Terms;
+}

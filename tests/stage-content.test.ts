@@ -2,7 +2,8 @@
 // files as soon as they are all there (a missing one is named).
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { problems, type Pack } from '../src/content/stage-schema';
+import { problems } from '../src/content/stage-schema';
+import type { Pack } from '../src/engine/content';
 import room from '../content/areas/home.room.json';
 import shop from '../content/areas/town.shop.json';
 import street from '../content/areas/town.street.json';

@@ -16,6 +16,18 @@ export const SPRITES = [
   'passer.d',
   'passer.e',
   'passer.f',
+  // Stage 3: the shopkeeper, the six traders and four more passers.
+  'keeper',
+  'trader.1',
+  'trader.2',
+  'trader.3',
+  'trader.4',
+  'trader.5',
+  'trader.6',
+  'passer.g',
+  'passer.h',
+  'passer.i',
+  'passer.j',
 ] as const;
 export type SpriteId = (typeof SPRITES)[number];
 
@@ -91,8 +103,15 @@ export interface AreaData {
 export interface Standing {
   id: string;
   sprite: SpriteId;
+  /** Where they stand, or where their route begins. */
   spot: string;
   facing: Dir;
+  /** The loop they walk instead of standing. */
+  route?: string;
+  /** Where the player stands to talk to them, when not beside them (a counter is between). */
+  from?: string;
+  /** No speech bubble: what they say is the game's dialogue. */
+  mute?: boolean;
 }
 
 /** Passers-by are a number of people on a route; their ids follow on from the named ones. */
@@ -105,6 +124,10 @@ export interface CastData {
   area: string;
   /** Where the player starts, a spot name. */
   start: string;
+  /** The exact place, when a saved game puts her there instead. */
+  at?: { tile: Tile; dir: Dir };
+  /** Ids of the props a finger can use. The walk test has none. */
+  things?: string[];
   people: Standing[];
   crowd: Crowd[];
 }
@@ -144,6 +167,8 @@ export interface Walker {
   blockedMs: number;
   /** Time walked, for the step frames. */
   walkMs: number;
+  /** See `Standing.from`. */
+  from?: Tile;
   /** Line ids this person says in turn. */
   lines: string[];
   said: number;
@@ -162,6 +187,8 @@ export interface Bubble {
 /** Everything that moves. It lives beside the store, never in it, and is rebuilt on entry. */
 export interface World {
   area: AreaData;
+  /** See `CastData.things`. */
+  things: string[];
   player: Walker;
   people: Walker[];
   /** The person or thing the player is walking to. */

@@ -1,5 +1,51 @@
 # Engine notes for the UI
 
+## The pixel-world game (stage 3 onward)
+
+The old prototype below is unchanged; the two share nothing, save keys included.
+
+**Store** (`src/stage-store.ts`): `useStage(s => s.save | s.notice | s.locked | s.dispatch | s.restart)`.
+`dispatch` runs `stageStep` and writes the save before anyone re-renders; a refused action changes
+nothing. `notice`: `newer`/`stale` come with `locked` (nothing is written), `corrupt` (the old text is
+kept aside, a new game started), `write-failed` (playing on in memory). `restart` needs a confirm box.
+Content: `STAGE3` from `src/content/stage.ts`; every helper takes it as `game`.
+
+**What to draw** (`engine/stage-view.ts`): `screenOf(save, game).kind` is one of
+
+| kind | show | actions |
+|---|---|---|
+| `roam` | the world, quest strip `questsOf`, pointers `guideOf`, HUD (`save.money`, `items`, `cards`) | `use` `exit` `at` `phone/*` |
+| `name` | text box (max `NAME_MAX`) | `name {name}` |
+| `bias` | the five `members` | `bias {bias}` |
+| `dialogue` | `who`, `speakerName`, `text` or `choices` (`enabled`) | `next`, or `choose {choice}` |
+| `album` | three `cards`, `lines[i]` at flip i, `preorder`, `flipped` | `album/flip` ×3, `album/close` |
+| `swap` | the world plus trades `left`, `target`, a stop button; `at`: the sign panel | see below |
+| `clear` | `title`, `result`, `text`, `next`, `ui.stageclear` | `clear/close` |
+
+All text goes through `say(save, game, text, lang, vars?)`, which returns parts; a part with `term`
+opens `terms[term]` on tap and dispatches `term {id}`. `cardName(game, card, lang)` names a card.
+Quest titles and choice texts carry variables too.
+
+**Swap meet:** walking up to a trader (`use`) sets `at`: `sign` (say it with `at.vars[lang]`), `reply`
+(yes, no or bye), `confirm` + Trade button when `canTrade` (`swap/trade`), Close (`swap/leave`).
+`swap/stop` gives up (ask first). It ends by itself on `swap/leave` once the target is in hand
+(won), or no trade is left or possible (missed). Losing the only chain does not end it early.
+
+**World:** `worldOf(save, game)` gives `{area, cast}` for `createWorld(area, cast, BUBBLES, seed)`;
+rebuild only when `worldKey` changes. On `arrived`: `arrival(save, game, event)` is the action (use,
+exit or null). Dispatch `at {area, x, y, dir}` when she stops, every 2 s while walking, and on
+`visibilitychange` and `pagehide`; do it before the arrival's action. Stop the loop unless `roam` or
+`swap`. A tap on someone with nothing to say does nothing. `guideOf`: `here` gets a "!", `offers` a
+side job mark, `door` is the area to leave for (`doorTile`), `post` is waiting on the phone.
+
+**Phone:** posts `postVisible(save, game, id)`, text is `textPob` when `pullOf(save) === 'bias'`;
+`phone/post {id}` sends the `me` post. `chatState(save, game, id)`: `messages` and the `waiting`
+choice (`phone/choose {chat, line, choice}`). `phone/seen {id}` clears an unread mark (`save.seen`).
+
+---
+
+# The grey-box prototype
+
 State: `useGame(s => s.save | s.notice | s.locked | s.dispatch | s.newGame)` from `src/store.ts`.
 `dispatch(action)` runs `step` and autosaves. An illegal action changes nothing.
 `notice === 'stale'` (with `locked`): another tab saved since this one loaded. Nothing more is

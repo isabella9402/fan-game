@@ -45,6 +45,7 @@ A trader's `talk` has lines `sign` (with `{have}` `{want}`), `yes`, `no`, `bye`.
 - Swap step (`"open": "swap"`): the step's `scene` if any, then the engine itself plays
   `challenge.intro` (or `introPob`), then the swapping, then `won` or `missed`. `confirm` is the one line
   shown in the trade panel with `{give}` `{get}`; a trader's `sign/yes/no/bye` are shown there too.
+- A choice line needs one choice with no `when` and no cost. A `go` step cannot have a `cost`.
 - `enter` scenes play once each, as soon as the player is in the area and `when` holds.
 - STAGE CLEAR shows when the last main quest is done, after any `enter` scene, so a "head home" quest
   may follow the swap.

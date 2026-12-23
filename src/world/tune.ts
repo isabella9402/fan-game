@@ -24,7 +24,7 @@ export const MARGIN_CSS = { side: 0, head: 10 } as const; // vì sao: mô phỏn
 
 type Box = [left: number, right: number, top: number];
 export const BODY_HALF_MAX = 10; // vì sao: chóp tóc và đồ cầm tay xa hơn mức này không phải chỗ người ta chạm vào; mô phỏng: rộng hơn thì ô sàn bên cạnh thành nói chuyện
-export const BODY_BOTTOM = 2; // vì sao: viền giày thò 2 điểm tranh dưới gót ở mọi nhân vật
+export const BODY_BOTTOM = 2; // vì sao: viền giày thò 2 điểm tranh dưới gót ở mọi nhân vật (binder, túi xách thò thêm 1 thì bỏ qua)
 // vì sao: khung thấy được của từng nhân vật khi nhìn xuống, sang phải, lên (điểm tranh quanh gót), đo từ
 // src/assets/chars/street.png; test đọc lại ảnh và báo khi hai bên lệch nhau
 export const BODIES: Record<SpriteId, [down: Box, side: Box, up: Box]> = {
@@ -38,4 +38,15 @@ export const BODIES: Record<SpriteId, [down: Box, side: Box, up: Box]> = {
   'passer.d': [[-12, 13, -28], [-12, 9, -29], [-12, 12, -28]],
   'passer.e': [[-10, 11, -34], [-9, 9, -35], [-10, 11, -34]],
   'passer.f': [[-9, 13, -30], [-11, 8, -31], [-9, 11, -30]],
+  keeper: [[-10, 12, -29], [-8, 8, -30], [-12, 10, -29]],
+  'trader.1': [[-9, 10, -28], [-8, 10, -29], [-11, 9, -28]],
+  'trader.2': [[-12, 12, -32], [-13, 8, -33], [-10, 10, -32]],
+  'trader.3': [[-12, 9, -29], [-8, 10, -30], [-9, 13, -29]],
+  'trader.4': [[-9, 13, -32], [-10, 13, -33], [-13, 10, -32]],
+  'trader.5': [[-11, 11, -23], [-8, 8, -24], [-11, 11, -23]],
+  'trader.6': [[-13, 10, -27], [-10, 9, -28], [-9, 13, -27]],
+  'passer.g': [[-11, 11, -28], [-8, 8, -30], [-11, 11, -28]],
+  'passer.h': [[-11, 11, -27], [-11, 8, -28], [-9, 9, -27]],
+  'passer.i': [[-9, 9, -33], [-8, 10, -34], [-9, 9, -33]],
+  'passer.j': [[-13, 10, -29], [-9, 8, -30], [-10, 13, -29]],
 };

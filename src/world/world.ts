@@ -116,7 +116,8 @@ export function createWorld(area: AreaData, cast: CastData, lines: BubbleLine[],
   const passerLines = linesOf('passer');
   const world: World = {
     area,
-    player: person(PLAYER, 'you', spotOf(area, cast.start), 'down', [], 0),
+    things: cast.things ?? [],
+    player: person(PLAYER, 'you', cast.at?.tile ?? spotOf(area, cast.start), cast.at?.dir ?? 'down', [], 0),
     people: [],
     target: null,
     bubble: null,
@@ -129,8 +130,11 @@ export function createWorld(area: AreaData, cast: CastData, lines: BubbleLine[],
   let passers = 0;
   for (const p of cast.people) {
     const own = linesOf(p.id);
-    const walker = person(p.id, p.sprite, spotOf(area, p.spot), p.facing, own.length ? own : passerLines, own.length ? 0 : passers);
+    const says = p.mute ? [] : own.length ? own : passerLines;
+    const walker = person(p.id, p.sprite, spotOf(area, p.spot), p.facing, says, own.length ? 0 : passers);
     if (p.id.startsWith('passer.')) passers++;
+    if (p.from) walker.from = spotOf(area, p.from);
+    if (p.route) walker.route = p.route;
     world.people.push(walker);
     // Only the front of a queue keeps time.
     if (p.spot === 'queue-1') walker.waitMs = between(world, C.QUEUE_MS);
@@ -138,7 +142,8 @@ export function createWorld(area: AreaData, cast: CastData, lines: BubbleLine[],
 
   const own = cast.crowd.reduce((n, c) => n + c.count, 0);
   const counts = share(cast, crowd === undefined ? own : Math.max(0, Math.round(crowd) - cast.people.length));
-  const looks = SPRITES.filter((s) => s.startsWith('passer.'));
+  // A look already worn by someone named is not handed to the crowd as well.
+  const looks = SPRITES.filter((s) => s.startsWith('passer.') && !cast.people.some((p) => p.id !== s && p.sprite === s && !p.id.startsWith('passer.')));
   cast.crowd.forEach(({ route }, r) => {
     const loop = loopTiles(area, route);
     const offset = random(world);
@@ -248,11 +253,18 @@ function approach(world: World, [x, y]: Tile): Tile {
   );
 }
 
+/** Their own place to be talked to from, if they have one and it is free; else next to them. */
+function approachTo(world: World, other: Walker): Tile {
+  const from = other.from;
+  if (from && free(world, from[0], from[1])) return from;
+  return from ? nearestFree(world, from[0] + 0.5, from[1] + 0.5) : approach(world, resting(other));
+}
+
 /** What the player asked for with a tap. */
 export function tap(world: World, hit: Tap): void {
   if (hit.kind === 'person') {
     const other = world.people.find((w) => w.id === hit.id);
-    if (other) order(world, approach(world, resting(other)), other.id);
+    if (other) order(world, approachTo(world, other), other.id);
     return;
   }
   if (hit.kind === 'prop') {
@@ -313,11 +325,15 @@ function movePlayer(world: World, events: WorldEvent[]) {
   // Somebody has come to stand here since the order was given: move on to a free tile.
   const [x, y] = player.tile;
   if (!free(world, x, y)) {
-    order(world, other ? approach(world, other.tile) : nearestFree(world, x + 0.5, y + 0.5), world.target);
+    const thing = world.area.props.find((p) => p.id === world.target);
+    if (thing) tap(world, { kind: 'prop', id: thing.id });
+    else order(world, other ? approachTo(world, other) : nearestFree(world, x + 0.5, y + 0.5), world.target);
     return;
   }
   player.waitMs = 0;
   events.push({ type: 'arrived', tile: [player.tile[0], player.tile[1]], target: world.target });
+  const used = world.area.props.find((p) => p.id === world.target);
+  if (used) player.dir = facing(player.tile, used.at, player.dir);
   world.target = null;
   if (!other) return;
   player.dir = facing(player.tile, other.tile, player.dir);
@@ -464,6 +480,31 @@ export function body(walker: Walker): { left: number; right: number; top: number
 }
 
 /**
+ * The usable prop at or near a finger. `on`: on its footprint, or on the picture standing above it
+ * where nobody could walk anyway. Otherwise within a thumb of the footprint.
+ */
+function thingAt(world: World, xPx: number, yPx: number, reach: number): { id: string; on: boolean } | null {
+  let near: { id: string; on: boolean } | null = null;
+  let best = Infinity;
+  for (const prop of world.area.props) {
+    if (!world.things.includes(prop.id)) continue;
+    const [w, h] = prop.solid ?? [1, 1];
+    const [left, top] = [prop.at[0] * TILE, prop.at[1] * TILE];
+    const [right, bottom] = [left + w * TILE, top + h * TILE];
+    const tile: Tile = [Math.floor(xPx / TILE), Math.floor(yPx / TILE)];
+    const within = xPx >= left && xPx < right && yPx < bottom;
+    if (within && (yPx >= top || (yPx >= top - TILE && !free(world, ...tile)))) return { id: prop.id, on: true };
+    const dx = Math.abs(xPx - (left + right) / 2);
+    const dy = Math.abs(yPx - (top + bottom) / 2);
+    const d = Math.hypot(dx, dy);
+    if (dx <= Math.max((right - left) / 2, reach) && dy <= Math.max((bottom - top) / 2, reach) && d < best) {
+      [near, best] = [{ id: prop.id, on: false }, d];
+    }
+  }
+  return near;
+}
+
+/**
  * What is under a finger at world art pixel (x, y). In order: a body that is under it (the one
  * drawn in front wins); a body just beside or above it; and, only where the player could not stand
  * anyway (wall, road, somebody's tile), anybody within a thumb (44 CSS px). Otherwise it is a walk
@@ -497,7 +538,12 @@ export function hit(world: World, xPx: number, yPx: number, cssPerPx: number = C
     const d = Math.hypot(dx, dy);
     if (its > rank || row > front || (row === front && d < distance)) [found, rank, front, distance] = [w.id, its, row, d];
   }
-  if (found && (rank > 0 || !free(world, ...tile))) return { kind: 'person', id: found };
-  // Nothing in the walk test can be used, so props are walked to like any other place.
+  if (found && rank > 0) return { kind: 'person', id: found };
+  const thing = thingAt(world, xPx, yPx, reach);
+  if (thing?.on) return { kind: 'prop', id: thing.id };
+  const open = free(world, ...tile);
+  if (found && !open) return { kind: 'person', id: found };
+  if (thing && !open) return { kind: 'prop', id: thing.id };
+  // Other props are walked to like any other place.
   return { kind: 'walk', tile };
 }

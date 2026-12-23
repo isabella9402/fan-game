@@ -60,7 +60,8 @@ describe('body boxes', () => {
             bottom = Math.max(bottom, y + 1 - SPRITE.feet);
           }
         }
-        expect(bottom).toBe(C.BODY_BOTTOM);
+        // Something carried low (a binder, a tote) may hang one pixel below the shoes.
+        expect([C.BODY_BOTTOM, C.BODY_BOTTOM + 1]).toContain(bottom);
         return [left, right, top];
       }),
     );

@@ -202,7 +202,15 @@
       "area": "town.shop",
       "route": "browse",
       "count": 2
-    }
+    },
+    { "area": "town.street", "route": "street-north", "count": 3 },
+    { "area": "town.street", "route": "street-south", "count": 3 },
+    { "area": "town.street", "route": "cross-west", "count": 2 },
+    { "area": "town.street", "route": "cross-east", "count": 2 },
+    { "area": "town.street", "route": "residential", "count": 3 },
+    { "area": "town.street", "route": "fan-plaza", "count": 4 },
+    { "area": "town.street", "route": "food-street", "count": 3 },
+    { "area": "town.street", "route": "park", "count": 2 }
   ],
   "things": [
     {

@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { NAME_MAX } from '../engine/balance';
 import {
   CARD_IDS, ITEMS, MEMBERS, PEOPLE, SPEAKERS, TRADERS,
-  type Phone, type Scene, type Stage, type Terms, type Ui,
+  type Pack, type Scene,
 } from '../engine/content';
 import { PARTICLES, parts, TOKEN, VARS, type Lang, type Text } from '../engine/text';
 import type { AreaData } from '../world/types';
@@ -133,14 +133,6 @@ export const phoneSchema = z.strictObject({
 export const uiSchema = z.record(z.string().regex(/^(ui|name)\.[a-z0-9.-]+$/), text);
 export const termsSchema = z.record(id, z.strictObject({ word: text, def: text }));
 
-export interface Pack {
-  stage: Stage;
-  scenes: Scene[];
-  phone: Phone;
-  ui: Ui;
-  terms: Terms;
-}
-
 /** Everything wrong with a stage's files, one sentence each; empty when they are good. */
 export function problems(pack: Pack, areas: readonly AreaData[]): string[] {
   const out: string[] = [];
@@ -228,6 +220,8 @@ export function problems(pack: Pack, areas: readonly AreaData[]): string[] {
         if (item !== undefined && !itemIds.has(item)) out.push(`${where}: no item ${item}`);
       }
       if ((s.cost === undefined) !== (s.short === undefined)) out.push(`${where}: cost and short go together`);
+      // A step taken by walking in would repeat its `short` scene for ever.
+      if (s.cost !== undefined && s.do === 'go') out.push(`${where}: a go step cannot cost coins`);
     }
   }
 
@@ -263,6 +257,7 @@ export function problems(pack: Pack, areas: readonly AreaData[]): string[] {
         continue;
       }
       unique(where, l.choices.map((c) => c.id));
+      if (!l.choices.some((c) => !c.when && !(Number(c.effect?.money) < 0))) out.push(`${where}: one choice must always be open and free`);
       for (const c of l.choices) {
         conditions(where, c.when);
         for (const [key, value] of Object.entries(c.effect ?? {})) {

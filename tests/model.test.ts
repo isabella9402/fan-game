@@ -13,7 +13,7 @@ describe('the new game save', () => {
 
   it('starts at version 1 with the wallet of the stage, and survives a JSON round trip', () => {
     const save = make();
-    expect([save.v, save.money, save.bias, save.draw, save.stage]).toEqual([1, 60, null, null, { id: stage.id, phase: 'play' }]);
+    expect([save.v, save.money, save.bias, save.draw, save.stage, save.queue]).toEqual([1, 60, null, null, { id: stage.id, phase: 'play' }, []]);
     expect(JSON.parse(JSON.stringify(save))).toStrictEqual(save);
   });
 
