@@ -147,29 +147,32 @@ MEMBERS = ("seoju", "yeoun", "hwimo", "dodam", "raon")
 def s3_cards(assets):
     out = Image.new("RGBA", BIG, (243, 226, 232, 255))
     ink = "#4a2c44"
-    label(out, 645, 0, "Card lớn (lúc mở album): 5 thành viên, mỗi người 2 bản", 60, ink, True)
+    label(out, 16, 0, "Card album (trái) và card đặt trước (phải)", 56, ink)
     for row, m in enumerate(MEMBERS):
         for col, v in enumerate(("std", "pob")):
-            img = big(atlas_frame(assets, "cards.large", f"card.{m}.{v}")[0], 4)
-            out.alpha_composite(img, (40 + col * 340, 74 + row * 484))
-        label(out, 370, 74 + row * 484 + 440, m.upper(), 44, ink, True)
-    for row, (name, text) in enumerate((("back", "mặt sau"), ("empty", "ô trống"))):
-        img = big(atlas_frame(assets, "cards.large", name)[0], 4)
-        out.alpha_composite(img, (760, 74 + row * 484))
-        label(out, 1120, 74 + row * 484 + 190, text, 52, ink)
-    for row, (name, text) in enumerate((("sleeve", "có sleeve"), ("toploader", "trong toploader"))):
+            img = big(atlas_frame(assets, "cards.large", f"card.{m}.{v}")[0], 2)
+            out.alpha_composite(img, (16 + col * 332, 74 + row * 466))
+
+    def framed(name):
         card = atlas_frame(assets, "cards.large", "card.yeoun.std")[0]
         cover, info = atlas_frame(assets, "covers.large", name)
         dx, dy = info["offset"][name]
         both = Image.new("RGBA", (max(card.width - dx, cover.width), max(card.height - dy, cover.height)), (0, 0, 0, 0))
         both.alpha_composite(card, (-dx, -dy))
         both.alpha_composite(cover, (0, 0))
-        out.alpha_composite(big(both, 4), (735 if name == "toploader" else 752, 1020 + row * 490))
-        label(out, 1105, 1020 + row * 490 + 190, text.split()[0], 48, ink)
-        label(out, 1105, 1020 + row * 490 + 232, " ".join(text.split()[1:]), 48, ink)
-    label(out, 645, 2506, "Card nhỏ (trong binder), cỡ 3 lần", 52, ink, True)
-    for i, (m, v) in enumerate((m, v) for m in MEMBERS for v in ("std", "pob")):
-        out.alpha_composite(big(atlas_frame(assets, "cards.small", f"card.{m}.{v}")[0], 3), (22 + i * 125, 2580))
+        return both
+
+    for i, (img, text) in enumerate(((atlas_frame(assets, "cards.large", "back")[0], "mặt sau"),
+                                     (atlas_frame(assets, "cards.large", "empty")[0], "ô trống"),
+                                     (framed("sleeve"), "có sleeve"), (framed("toploader"), "trong toploader"))):
+        x, y = 690 + (i % 2) * 300, 74 + (i // 2) * 540
+        out.alpha_composite(big(img, 1) if i < 2 else img, (x + 30, y + 40))
+        label(out, x + 120, y + 300, text, 52, ink, True)
+    label(out, 990, 1150, "Card nhỏ (trong binder)", 52, ink, True)
+    for row, m in enumerate(MEMBERS):
+        for col, v in enumerate(("std", "pob")):
+            out.alpha_composite(big(atlas_frame(assets, "cards.small", f"card.{m}.{v}")[0], 2),
+                                (810 + col * 200, 1230 + row * 250))
     return out
 
 
@@ -185,18 +188,17 @@ def s3_album(assets):
     for i, name in enumerate(("bag", "binder", "phone", "coin", "quest", "album", "sleeves", "toploader", "sticker", "note")):
         out.alpha_composite(big(atlas_frame(assets, "icons", name)[0], 5), (740 + (i % 4) * 110, 1370 + (i // 4) * 110))
     page, info = atlas_frame(assets, "binder", "page")
+    shown = big(page, 2)                                         # trang và card nhỏ cùng độ mịn
     for member, at in info["slots"].items():
         if member == "extra":
-            art = atlas_frame(assets, "icons", "sticker")[0].resize((32, 32), Image.NEAREST)
-            page.alpha_composite(art, (at[0] + 4, at[1] + 12))
             continue
         have = {"seoju": "std", "hwimo": "pob", "raon": "std"}.get(member)
         name = f"card.{member}.{have}" if have else "empty"
-        page.alpha_composite(atlas_frame(assets, "cards.small", name)[0], tuple(at))
-    out.alpha_composite(big(page, 4), (60, 1900))
-    label(out, 560, 2100, "trang binder (cỡ 4 lần):", 60, ink)
+        shown.alpha_composite(big(atlas_frame(assets, "cards.small", name)[0], 2), (at[0] * 2, at[1] * 2))
+    out.alpha_composite(shown, (60, 1900))
+    label(out, 560, 2100, "trang binder:", 60, ink)
     label(out, 560, 2160, "5 ô cho 5 thành viên,", 60, ink)
-    label(out, 560, 2220, "ô thứ 6 cho sticker và thư", 60, ink)
+    label(out, 560, 2220, "ô thứ 6 cho bản card thứ hai", 60, ink)
     return out
 
 
@@ -233,14 +235,15 @@ def s3_people(assets):
 def s3_clear(assets):
     out = Image.new("RGBA", BIG, NIGHT)
     at = atlas_frame(assets, "clear", "got")[1]["cardAt"]
-    got = atlas_frame(assets, "clear", "got")[0]
-    got.alpha_composite(atlas_frame(assets, "cards.large", "card.yeoun.std")[0], tuple(at))
-    got.alpha_composite(atlas_frame(assets, "clear", "got.front")[0])
-    miss = atlas_frame(assets, "clear", "miss")[0]
+    front = big(atlas_frame(assets, "clear", "got.front")[0], 3)
     y = 90
-    for img, text in ((got, "Có card (chữ do game viết lên dải băng)"), (miss, "Lỡ: ô trống, sticker và thư của Tess")):
+    for frame, card, text in (("got", "card.yeoun.std", "Có card (chữ do game viết lên dải băng)"),
+                              ("miss", None, "Lỡ: ô trống, sticker và thư của Tess")):
         label(out, 645, y - 75, text, 60, centre=True)
-        part = big(img, 6)
+        part = big(atlas_frame(assets, "clear", frame)[0], 3)          # đúng cỡ trên iPhone 430 @3
+        if card:
+            part.alpha_composite(big(atlas_frame(assets, "cards.large", card)[0], 3), (at[0] * 3, at[1] * 3))
+            part.alpha_composite(front)
         out.alpha_composite(part, ((BIG[0] - part.width) // 2, y))
         y += part.height + 130
     return out

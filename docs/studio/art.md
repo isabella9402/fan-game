@@ -32,15 +32,25 @@ Tên khung và toạ độ `[x, y, rộng, cao]` nằm trong `index.json`. Khôn
 
 | File | Nội dung |
 |---|---|
-| `cards.large.png` / `cards.small.png` | 80 × 112 / 40 × 56: `card.<thành viên>.std|pob`, `back`, `empty`. `pob` là bản tặng kèm (góc vàng) |
-| `covers.*.png` | `sleeve`, `toploader`: đặt lên card, lệch theo `offset` |
+| `cards.large.png` / `cards.small.png` | 160 × 224 / 80 × 112: `card.<thành viên>.std|pob`, `back`, `empty`. `std` là card album (chibi bán thân, khung màu thành viên); `pob` là card đặt trước (cả người, trang phục khác, khung ánh cầu vồng viền vàng, vương miện) |
+| `covers.large.png` / `covers.small.png` | `sleeve` 168 × 232 / 84 × 116, `toploader` 184 × 248 / 92 × 124: đặt lên card, lệch theo `offset` (−4, −12 / −2, −6) |
 | `album.png` | `sealed`, `tear1`, `tear2`, `torn`, `open` (112 × 112) |
-| `binder.png` | trang 112 × 200; `slots` là chỗ đặt card nhỏ, ô `extra` cho sticker và thư |
-| `clear.png` | `got` (đặt card lớn ở `cardAt`, rồi phủ `got.front`) và `miss`; dải băng trống để giao diện viết chữ |
+| `binder.png` | trang 224 × 400, một điểm bằng một điểm của card nhỏ; `slots` là chỗ đặt card nhỏ, ô `extra` cho bản card thứ hai |
+| `clear.png` | `got` (đặt card lớn ở `cardAt` [64, 112], rồi phủ `got.front`) và `miss`; khung 288 × 400, một điểm bằng một điểm của card lớn; dải băng trống để giao diện viết chữ |
 | `icons.png` | 16 px: túi, binder, điện thoại, xu, nhiệm vụ và 5 món đồ; `strip` là nền dải nhiệm vụ (cắt 9 mảnh, mép `stripSlice`) |
-| `room.png` + `room.json` | đồ mới trong phòng: `albums`, `frame.<thành viên>`, `sticker`, `sticker.binder`, `note`; `at` là chỗ đặt trong phòng; `aboveOver` thì vẽ sau lớp che, còn lại vẽ trước người |
+| `room.png` + `room.json` | đồ mới trong phòng: `albums`, `frame.<thành viên>`, `sticker`, `sticker.binder`, `note` (`frame.*` cỡ 18 × 18); `at` là chỗ đặt trong phòng; `aboveOver` thì vẽ sau lớp che, còn lại vẽ trước người |
 
-Năm thành viên: SEOJU tóc đen vuốt, xanh navy; YEOUN tóc nâu dài gợn, tím; HWIMO tóc xanh dương phủ một mắt, xanh ngọc; DODAM tóc vàng xù, hồng; RAON tóc đỏ cam chỉa, cam.
+Năm thành viên là chibi kiểu C2 (chủ game chọn), không dựa trên người thật; `pob` theo kiểu C3. Dáng đầu thấp và tròn, không ai cao vống lên:
+
+| Ai | Tóc và màu | Mắt, biểu cảm | `std` / `pob` |
+|---|---|---|---|
+| SEOJU | đen tím, mềm, rẽ ngôi lệch, mái rủ qua một bên mày, đuôi xếp lớp cạnh tai; xanh navy | xanh, hiền | áo cổ lọ kem, xoè tay / vest xanh đêm, ôm tim |
+| YEOUN | nâu gợn ngắn, vén tai; tím | tím, ngái mà ngọt | cardigan, ôm gối mây / đồ trắng, hát |
+| HWIMO | xanh dương phủ một mắt, một khuyên tai; xanh ngọc | lim dim, lạnh mà vẫn đáng yêu | áo da, tim tay / đồ nhảy |
+| DODAM | vàng xù; hồng | tròn, má phúng phính | ôm bánh cá / đầu bếp, bánh kem |
+| RAON | đỏ cam tỉa lớp, một lọn dựng; cam | nháy mắt, răng khểnh | áo sân khấu, chữ V / áo bóng chày, nhảy cẫng |
+
+Đầu tí hon (`mini`) cho đồ trong phòng, áp phích, tấm bìa và màn hình; đầu thu nhỏ từ card (`peek`) cho khung STAGE CLEAR. Cả hai nằm trong `cards.py`.
 
 ## Mỗi quận một nền, một điểm nhận ra
 
@@ -72,7 +82,7 @@ Kiểm xem tranh có cũ so với nguồn không: `python art\build.py --check` 
 | `font.py` | cắt Galmuri11 (tiếng Anh) và Dongle (tiếng Hàn, chủ game chọn, cỡ 24 px, giãn dòng bong bóng 1,05) theo chữ trong `content/walk/bubbles.json` và `src/walk/strings.ts` |
 | `preview.py` | ảnh xem thử ở `art/preview/`: `town_*.png` và sáu khung `s3_*.png` cỡ 430×932 @3 |
 
-Kết quả trong `src/assets/`: `area/` (nền và lớp che của phố, phòng, tiệm), `chars/street.png` (21 hàng × 9 khung 26×40, thứ tự hàng theo `SPRITES` trong `src/world/types.ts`), `s3/`, `fonts/`. Tổng khoảng 350 KB.
+Kết quả trong `src/assets/`: `area/` (nền và lớp che của phố, phòng, tiệm), `chars/street.png` (21 hàng × 9 khung 26×40, thứ tự hàng theo `SPRITES` trong `src/world/types.ts`), `s3/`, `fonts/`. Tổng khoảng 550 KB.
 
 - **Lớp che** chỉ chứa phần có thể che người đứng phía sau và không đè người đứng phía trước. Cả lớp che để trong (độ đậm tối đa 100/255; màn hình, bảng tin, poster còn 65–75; `SEE_THROUGH` và `THINNER` trong `build.py`), nên đứng sau bất cứ thứ gì vẫn thấy rõ mình; không ai đứng sau thì nhìn như đặc. Dây đèn, đèn lồng, dây sleeve luôn ở trên đầu người.
 - **Đồ trong bản đồ:** ảnh canh mép trái ở `at`, đáy ở hàng cuối của móng. Cây, vòng gạch, bàn, dù, chòi, poster đứng canh giữa. Đồ thêm cho đỡ trống đều không chặn đường.

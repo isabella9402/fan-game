@@ -6,7 +6,7 @@ thu ngân che đặc.
 """
 import random
 
-from PIL import Image
+from PIL import Image, ImageFilter
 
 import cards
 import chars
@@ -78,18 +78,23 @@ def draw_room(c, area):
         c.round(x, 164, 6, 9, 2, "#b79cf0", LN)
 
 
+def head(c, who, x, y):
+    """Đầu chibi 14 x 11 có viền, góc trên trái của đầu ở (x, y)."""
+    big = Image.new("RGBA", (16, 13), (0, 0, 0, 0))
+    big.paste(cards.mini(who), (1, 1))
+    c.paste(outline(big, LN), x - 1, y - 1)
+
+
 def room_poster():
-    c = Canvas(32, 28)
-    c.box(0, 0, 32, 26, "#2b2f5e", LN)
-    cards.fermata(c.img, 16, 7, 14, "#ffe39a")
-    looks = [("#221c2a", "#f6c9a0", "#5a78c8"), ("#8a6a5e", "#ffe0c6", "#a78be0"), ("#2b4a9a", "#e5ab7e", "#35a0ad"),
-             ("#e8b354", "#ffd9b8", "#ff8fa3"), ("#d9502f", "#f2bf97", "#ff8a4c")]
-    for i, (hair, skin, col) in enumerate(looks):
-        x = 2 + i * 6 - (i // 4)
-        y = 14 - (2 if i == 2 else i % 2)
-        c.rect(x, y, 5, 6, hair); c.rect(x + 1, y + 2, 3, 4, skin)
-        c.rect(x, y + 6, 5, 25 - y - 6, col)
-    c.rect(2, 1, 3, 2, "#fff6e8"); c.rect(27, 1, 3, 2, "#fff6e8")       # băng dính
+    """Áp phích nhóm: năm đầu chibi xếp so le."""
+    c = Canvas(32, 32)
+    c.box(0, 0, 32, 31, "#3d4488", LN)
+    for y in range(2, 30, 4):
+        c.rect(1, y, 30, 1, "#4a529a")
+    for who, x, y in (("seoju", 2, 3), ("yeoun", 16, 3), ("hwimo", 2, 19), ("raon", 16, 19), ("dodam", 9, 11)):
+        c.ellipse(x - 1, y - 1, 16, 13, mix(cards.COLOR[who], "#ffffff", 0.45))
+        head(c, who, x, y)
+    c.rect(1, 1, 3, 2, "#fff6e8"); c.rect(28, 1, 3, 2, "#fff6e8")       # băng dính
     return item(c, flat=True)
 
 
@@ -170,10 +175,6 @@ def room_albums():
 
 
 # ---------- đồ mới sau stage (không nằm trong nền) ----------
-MINI = {"seoju": ("#221c2a", "#f6c9a0"), "yeoun": ("#8a6a5e", "#ffe0c6"), "hwimo": ("#2b4a9a", "#e5ab7e"),
-        "dodam": ("#e8b354", "#ffd9b8"), "raon": ("#d9502f", "#f2bf97")}
-
-
 def new_albums():
     c = Canvas(12, 12)
     for i, x in enumerate((0, 4, 8)):
@@ -183,14 +184,11 @@ def new_albums():
 
 
 def new_frame(member):
-    hair, skin = MINI[member]
-    c = Canvas(14, 17)
-    c.rect(1, 1, 12, 15, "#ffd66b"); c.rect(3, 3, 8, 11, cards.COLOR[member])
-    c.rect(4, 5, 6, 3, hair); c.rect(4, 7, 1, 3, hair); c.rect(9, 7, 1, 3, hair)
-    c.rect(5, 7, 4, 4, skin); c.rect(5, 8, 1, 1, LN); c.rect(8, 8, 1, 1, LN)
-    c.rect(4, 11, 6, 3, "#fff6ee")
-    if member == "raon":
-        c.rect(4, 4, 1, 1, hair); c.rect(7, 4, 1, 1, hair); c.rect(9, 4, 1, 1, hair)
+    """Card đóng khung vàng: đúng đầu chibi của thành viên trên card."""
+    c = Canvas(18, 18)
+    c.rect(1, 1, 16, 16, "#ffd66b"); c.rect(2, 2, 14, 14, mix(cards.COLOR[member], "#ffffff", 0.5))
+    c.rect(4, 13, 10, 3, cards.OUTFIT[member]); c.rect(5, 12, 8, 1, cards.OUTFIT[member])
+    c.paste(cards.mini(member), 2, 2)
     return outline(c.img, LN)
 
 
@@ -215,7 +213,7 @@ def room_new():
     """(tên, ảnh, chỗ đặt [x, y] theo điểm tranh của phòng). Vẽ sau nền, trước người; riêng tên trong
     ABOVE (mặt trước kệ) vẽ sau lớp che để không bị nhạt."""
     out = [("albums", new_albums(), (114, 118))]
-    out += [(f"frame.{m}", new_frame(m), (96, 3)) for m in cards.MEMBERS]
+    out += [(f"frame.{m}", new_frame(m), (95, 1)) for m in cards.MEMBERS]
     out += [("sticker", new_sticker(), (114, 6)), ("sticker.binder", new_sticker(), (23, 122)),
             ("note", new_note(), (110, 33))]
     return out
@@ -253,16 +251,19 @@ def draw_shop(c, area):
                     c.rect(x + bw // 2 - 1, y + 4, 2, 2, "#fff6e8")
                 x += bw
             c.rect(x0 - 2, y + 11, x1 - x0 + 4, 2, WOOD)
-    # poster: xoè ba card, card giữa phát sáng
-    c.box(58, 1, 44, 28, "#6a55a8", LN)
-    for x in range(60, 100, 9):
-        c.poly([(80, 18), (x, 2), (x + 4, 2)], "#7d68bd")
-    c.rect(58, 29, 44, 1, LN)
-    for x, y, col in ((63, 9, "#ff8fa3"), (85, 9, "#8fd1b8")):
-        c.box(x, y, 12, 17, "#fffaf2", LN); c.rect(x + 2, y + 2, 8, 13, col)
-    c.box(73, 4, 14, 21, "#ffd66b", LN); c.rect(75, 6, 10, 17, "#fff1c4")
-    cards.fermata(c.img, 80, 13, 10, "#6a55a8")
-    for x, y in ((66, 4), (95, 5), (98, 24), (61, 25)):
+    # poster: xoè ba card có hình thành viên, card giữa phát sáng
+    c.box(61, 1, 43, 28, "#6a55a8", LN)
+    for x in range(63, 102, 9):
+        c.poly([(82, 18), (x, 2), (x + 4, 2)], "#7d68bd")
+    c.rect(61, 29, 43, 1, LN)
+    for x, who in ((63, "yeoun"), (87, "raon")):
+        c.box(x, 9, 15, 19, "#fffaf2", LN); c.rect(x + 1, 10, 13, 17, mix(cards.COLOR[who], "#ffffff", 0.45))
+        c.rect(x + 3, 23, 9, 4, cards.OUTFIT[who])
+        head(c, who, x, 12)
+    c.box(75, 3, 15, 24, "#ffd66b", LN); c.rect(77, 5, 11, 20, "#fff1c4")
+    c.rect(78, 19, 9, 6, cards.OUTFIT["seoju"]); c.rect(81, 19, 2, 3, "#5a78c8")
+    head(c, "seoju", 75, 8)
+    for x, y in ((68, 4), (97, 5), (101, 25), (64, 25)):
         c.rect(x, y - 2, 1, 5, "#fff1c4"); c.rect(x - 2, y, 5, 1, "#fff1c4")
     walls(c, area, "#5f8f86", "#8fc0b4")
 
@@ -294,27 +295,42 @@ def shop_sign():
 
 
 def shop_standee():
-    """Tấm bìa hình một thành viên: viền trắng cắt theo dáng và chân đế cho khỏi nhầm với người."""
-    look = chars.spec(style="fluffy", skin="d", hair="#e8b354", outfit="tee", top="#ff8fa3", top2="#ffffff",
-                      bottom="#3d3a52", shoes="#ffffff", tall=2)
-    body = chars.sprite(look, "down", 0, "#ffffff")
-    body = outline(body, "#ffffff")
-    body = outline(body, LN)
+    """Tấm bìa DODAM ôm bánh cá (như card album): viền trắng cắt theo dáng, có chân đế."""
+    body = Canvas(22, 36)
+    # áo nỉ hồng, hai tay ôm bánh, quần, giày
+    body.rect(6, 17, 10, 10, "#ff9cb4"); body.rect(4, 18, 2, 7, "#ff9cb4"); body.rect(16, 18, 2, 7, "#ff9cb4")
+    body.rect(6, 26, 10, 1, "#e8728e")
+    body.rect(7, 20, 7, 4, "#f0ab4c"); body.rect(14, 21, 2, 2, "#f0ab4c"); body.rect(8, 21, 1, 1, "#4a2414")
+    body.rect(11, 21, 1, 2, "#cf7e2c")
+    body.rect(5, 22, 2, 2, "#ffe6d2"); body.rect(14, 23, 2, 2, "#ffe6d2")
+    body.rect(7, 27, 3, 4, "#8a5a78"); body.rect(12, 27, 3, 4, "#8a5a78")
+    body.rect(6, 31, 4, 2, "#fbf0dc"); body.rect(12, 31, 4, 2, "#fbf0dc")
+    big = Image.new("RGBA", (16, 13), (0, 0, 0, 0))
+    big.paste(cards.mini("dodam"), (1, 1))
+    body.img.alpha_composite(outline(big, LN), (3, 5))
+    # viền bìa: nới hai điểm rồi co một, lấp các khe của tóc xù cho đường cắt liền
+    shape = body.img.getchannel("A").point(lambda v: 255 if v else 0)
+    shape = shape.filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.MinFilter(3))
+    board = Image.new("RGBA", body.img.size, (0, 0, 0, 0))
+    board.paste(Image.new("RGBA", body.img.size, (255, 255, 255, 255)), (0, 0), shape)
+    board.alpha_composite(body.img)
+    cut = outline(board, LN)
     c = Canvas(26, 42)
     c.rect(5, 37, 16, 4, "#8a6a5e"); c.rect(5, 37, 16, 1, "#b98c74"); c.rect(5, 40, 16, 1, LN)
-    c.paste(body, 0, 0)
+    c.paste(cut, 2, 3)
     for x, y in ((3, 6), (23, 12)):
         c.rect(x, y - 2, 1, 5, "#ffd66b"); c.rect(x - 2, y, 5, 1, "#ffd66b")
     return item(c, shadow=(18, 5), center=True)
 
 
 def shop_tv():
+    """Màn hình chiếu HWIMO đang diễn."""
     c = Canvas(20, 32)
     c.rect(9, 20, 3, 9, "#4a4668"); c.box(3, 28, 14, 4, "#4a4668", LN)
     c.box(0, 1, 20, 20, "#2f2a44", LN, 2)
-    c.rect(2, 3, 16, 16, "#5a78c8"); c.rect(2, 13, 16, 6, "#7a94d8")
-    c.rect(6, 5, 8, 4, "#2b4a9a"); c.rect(5, 7, 2, 7, "#2b4a9a")
-    c.rect(7, 8, 6, 6, "#e5ab7e"); c.rect(8, 10, 1, 2, LN); c.rect(11, 10, 1, 2, LN); c.rect(5, 15, 10, 4, "#24222e")
+    c.rect(2, 3, 16, 16, "#35a0ad"); c.rect(2, 3, 16, 5, "#2a7f94")
+    c.rect(4, 15, 12, 4, "#33303f"); c.rect(8, 15, 4, 3, "#35b4b8")
+    c.paste(cards.mini("hwimo"), 3, 4)
     c.rect(15, 4, 2, 2, "#ffe39a")
     return item(c, shadow=(18, 5), center=True)
 

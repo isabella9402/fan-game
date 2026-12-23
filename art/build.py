@@ -141,7 +141,7 @@ def sources():
     areas = sorted((ROOT / "content" / "areas").glob("*.json"))
     inputs = sorted(p for p in (ROOT / "art").glob("*.py") if p.name != "preview.py")
     inputs += sorted((ROOT / "art" / "fonts").glob("*")) + areas
-    inputs += [p for p in (ROOT / "content" / "walk" / "bubbles.json", ROOT / font.UI_SOURCE) if p.exists()]
+    inputs += [p for p in font.text_files(ROOT) if p not in inputs]
     return areas, inputs
 
 

@@ -1,9 +1,10 @@
 """Đồ của stage 3: album (nguyên seal, xé seal, mở), trang binder, khung STAGE CLEAR hai kết quả,
 biểu tượng túi, binder, điện thoại, xu, nhiệm vụ. Không có chữ trong tranh (game hai thứ tiếng).
 """
+import math
 import random
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageChops, ImageDraw
 
 import cards
 from pixel import Canvas, dark, light, mix, outline, rgb
@@ -125,7 +126,11 @@ def album_open():
     c.rect(20, 54, 3, 36, "#6a55a8")
     # card úp và tấm gấp
     c.rect(72, 58, 22, 30, "#d6cff2")
-    c.paste(cards.back(0.5).resize((24, 34), Image.NEAREST), 62, 56)
+    c.rect(61, 55, 26, 36, LINE); c.rect(62, 56, 24, 34, "#fffaf2"); c.rect(64, 58, 20, 30, "#5a4a98")
+    c.ellipse(67, 66, 14, 14, "#fffaf2"); c.ellipse(68, 67, 12, 12, "#4c3c88")
+    cards.fermata(c.img, 74, 73, 8, cards.GOLD)
+    for x, y in ((67, 61), (80, 62), (68, 84), (79, 83)):
+        c.rect(x, y - 1, 1, 3, "#a894e0"); c.rect(x - 1, y, 3, 1, "#a894e0")
     for x, y in ((8, 30), (100, 22), (104, 60)):
         c.rect(x, y - 2, 2, 6, "#ffe39a"); c.rect(x - 2, y, 6, 2, "#ffe39a")
     return outline(c.img, LINE)
@@ -140,127 +145,179 @@ def albums():
 
 
 # ---------- trang binder ----------
-POCKET = (44, 60)
+# một điểm của trang = một điểm của card nhỏ (80 x 112), giao diện đặt card theo đúng cỡ đó
+BW, BH = 224, 400
+POCKET = (88, 120)
 
 
 def binder():
-    """Hai cột ba hàng; năm ô cho năm thành viên, ô thứ sáu để sticker và thư."""
-    w, h = 112, 200
-    c = Canvas(w, h)
-    c.round(0, 0, w, h, 6, "#7a5ea8", LINE)
-    c.round(8, 4, w - 12, h - 8, 4, "#fbf6ff", "#5a4488")
-    for y in (20, 60, 100, 140, 180):
-        c.ellipse(2, y - 3, 10, 7, "#d8d4ea", LINE)
-        c.rect(5, y - 1, 4, 2, "#6a6488")
-    slots = []
-    for i in range(6):
-        x, y = 14 + (i % 2) * 48, 7 + (i // 2) * 63
-        c.rect(x, y, *POCKET, "#ece4fb")
-        c.rect(x, y, POCKET[0], 1, "#c9bcea"); c.rect(x, y, 1, POCKET[1], "#c9bcea")
-        c.rect(x + POCKET[0] - 1, y, 1, POCKET[1], "#c9bcea"); c.rect(x, y + POCKET[1] - 1, POCKET[0], 1, "#a996d8")
-        slots.append([x + 2, y + 2])
+    """Hai cột ba hàng; năm ô cho năm thành viên (viền màu riêng, bóng chờ), ô thứ sáu cho bản card thứ hai."""
+    c = Canvas(BW, BH)
+    c.round(0, 0, BW, BH, 12, "#7a5ea8", LINE)
+    c.round(3, 3, BW - 6, BH - 6, 10, "#8c6fba")
+    c.round(16, 8, BW - 24, BH - 16, 8, "#fbf6ff", "#5a4488")
+    for x in range(22, BW - 16, 7):                              # đường chỉ may
+        c.rect(x, 11, 4, 1, "#d8ccf2"); c.rect(x, BH - 12, 4, 1, "#d8ccf2")
+    for y in (40, 120, 200, 280, 360):                           # khuyên kim loại
+        c.ellipse(16, y - 4, 9, 9, "#c9bcea")
+        c.round(4, y - 4, 19, 9, 4, "#e6e2f4", LINE)
+        c.rect(7, y - 2, 13, 2, "#ffffff"); c.rect(7, y + 2, 13, 1, "#a9a4c4")
     names = list(cards.MEMBERS) + ["extra"]
-    return c.img, {"page": [0, 0, w, h]}, dict(zip(names, slots))
+    slots = []
+    for i, name in enumerate(names):
+        x, y = 28 + (i % 2) * 96, 14 + (i // 2) * 126
+        col = cards.COLOR.get(name, "#f2b84b")
+        right, low = x + POCKET[0] - 1, y + POCKET[1] - 1
+        c.round(x, y, *POCKET, 4, mix(col, "#ffffff", 0.72), mix(col, "#ffffff", 0.2))
+        if name in cards.MEMBERS:                                # chưa có card thì thấy bóng chờ
+            c.paste(cards.empty_slot(cards.SMALL), x + 4, y + 4)
+        else:
+            c.ellipse(x + 24, y + 40, 40, 40, "#ffffff", mix(col, "#ffffff", 0.3))
+            c.poly(cards.star_shape(x + 44, y + 60, 14), mix(col, "#ffffff", 0.25))
+        for cx, cy, dx, dy in ((x, y, 1, 1), (right, y, -1, 1), (x, low, 1, -1), (right, low, -1, -1)):
+            for i2 in range(12):                                 # góc ghim màu thành viên, ló ra quanh card
+                for j2 in range(12 - i2):
+                    if i2 + j2 > 0:
+                        c.px(cx + dx * i2, cy + dy * j2, col if i2 + j2 < 10 else mix(col, "#ffffff", 0.35))
+        c.line(x + 12, low - 6, right - 6, y + 12, (255, 255, 255, 110))
+        c.rect(x + 6, low, POCKET[0] - 12, 1, col)
+        slots.append([x + 4, y + 4])
+    return c.img, {"page": [0, 0, BW, BH]}, dict(zip(names, slots))
 
 
 # ---------- STAGE CLEAR ----------
-CW, CH = 144, 200
-CARD_AT = (32, 56)                        # card cỡ lớn 80 x 112 đặt ở đây
+CW, CH = 288, 400                          # một điểm của khung = một điểm của card lớn (160 x 224)
+CARD_AT = (64, 112)
 
 
 def clear_frame(sky_top, sky_bottom, banner, banner_dark):
     """Khung ảnh kỷ niệm, dải băng trống ở trên cho giao diện viết chữ."""
     c = Canvas(CW, CH)
-    c.round(0, 6, CW, CH - 6, 8, "#fffaf2", LINE)
-    c.round(3, 9, CW - 6, CH - 12, 6, "#fffaf2", "#ffd66b")
-    for i in range(12):
-        c.rect(8, 40 + i * 12, CW - 16, 12, mix(sky_top, sky_bottom, i / 11))
+    c.round(0, 12, CW, CH - 12, 16, "#fffaf2", LINE)
+    c.round(6, 18, CW - 12, CH - 24, 12, "#fffaf2", "#ffd66b")
+    c.round(9, 21, CW - 18, CH - 30, 10, "#fffaf2", "#ffe9a8")
+    for i in range(24):
+        c.rect(16, 80 + i * 12, CW - 32, 12, mix(sky_top, sky_bottom, i / 23))
     # dải băng
-    for x, flip in ((0, 1), (CW - 20, -1)):
-        pts = [(x, 12), (x + 20, 12), (x + 20, 34), (x, 34), (x + 7 if flip == 1 else x + 13, 23)]
-        if flip == -1:
-            pts = [(x, 12), (x + 20, 12), (x + 13, 23), (x + 20, 34), (x, 34)]
+    for pts in ([(0, 24), (40, 24), (40, 68), (0, 68), (15, 46)], [(CW - 40, 24), (CW, 24), (CW - 15, 46),
+                                                                   (CW, 68), (CW - 40, 68)]):
         c.poly(pts, banner_dark, LINE)
-    c.round(12, 2, CW - 24, 30, 5, banner, LINE)
-    c.rect(16, 5, CW - 32, 2, light(banner, 0.4))
+    c.round(24, 4, CW - 48, 60, 10, banner, LINE)
+    c.round(28, 8, CW - 56, 52, 8, banner, mix(banner, "#ffffff", 0.45))
+    c.rect(36, 11, CW - 72, 2, light(banner, 0.4))
     return c
 
 
-def sparkle(c, x, y, col, r=3):
-    c.rect(x, y - r, 2, 2 * r + 2, col); c.rect(x - r, y, 2 * r + 2, 2, col)
+def holo_frame(c):
+    """Dải ánh cầu vồng quanh ảnh, cùng kiểu với card đặt trước."""
+    for y in range(80, 368):
+        for x in range(16, CW - 16):
+            if x < 22 or x >= CW - 22 or y < 86 or y >= 362:
+                c.px(x, y, cards.holo_at(x, y, 2))
+
+
+def sparkle(c, x, y, col, r=8, rim=None):
+    if rim:
+        c.poly(cards.star_shape(x, y, r + 2), rim)
+    c.poly(cards.star_shape(x, y, r), col)
 
 
 def letter(c, x, y):
-    c.rect(x, y, 30, 20, "#fff6e4")
-    c.line(x, y, x + 15, y + 11, "#d9b98c"); c.line(x + 29, y, x + 15, y + 11, "#d9b98c")
-    c.rect(x, y, 30, 1, "#d9b98c"); c.rect(x, y + 19, 30, 1, "#d9b98c")
-    c.ellipse(x + 11, y + 7, 8, 8, "#ff8fa3")
+    c.round(x, y, 60, 40, 3, "#fff6e4")
+    for dy in (0, 1):
+        c.line(x + 1, y + dy, x + 30, y + 22 + dy, "#d9b98c"); c.line(x + 58, y + dy, x + 30, y + 22 + dy, "#d9b98c")
+    c.rect(x + 2, y + 38, 56, 1, "#e8d0a8")
+    c.ellipse(x + 22, y + 14, 17, 17, "#ff8fa3", "#d9607a")
+    c.poly(cards.spline(cards.heart_shape(x + 30, y + 23, 5)), "#fff0f2")
 
 
 def sticker(c, x, y):
     """Sticker trăng tự cắt tay, hơi lệch."""
-    c.ellipse(x, y, 22, 22, "#ffffff", "#c9bcea")
-    cards.fermata(c.img, x + 11, y + 10, 16, "#f2b84b")
-    c.rect(x + 15, y + 14, 2, 2, "#ff8fa3")
+    c.ellipse(x, y, 44, 44, "#ffffff", "#c9bcea")
+    cards.fermata(c.img, x + 22, y + 20, 32, "#f2b84b")
+    c.poly(cards.spline(cards.heart_shape(x + 32, y + 31, 5)), "#ff8fa3")
+
+
+def peeks(c, closed=False):
+    """Năm thành viên ló đầu sau card: ba người giữa đứng cao hơn để thấy đủ mặt."""
+    for i, name in enumerate(cards.MEMBERS):
+        img = cards.peek(name, closed)
+        low = (124, 111, 109, 111, 124)[i] - (6 if closed else 0)
+        c.img.alpha_composite(img, (52 + i * 46 - img.width // 2, low - img.height))
 
 
 def clear_got():
     c = clear_frame("#ffe9c8", "#ffc4d0", "#ff8fa3", "#d9607a")
+    rays = Image.new("RGBA", (CW, CH), (0, 0, 0, 0))
+    d = ImageDraw.Draw(rays)
+    for i in range(10):                                          # tia sáng toả sau card
+        a = i / 10 * 6.2832 + 0.2
+        d.polygon([(144, 224)] + [(144 + 260 * math.cos(a + e), 224 + 260 * math.sin(a + e)) for e in (-0.13, 0.13)],
+                  fill=(255, 250, 220, 96))
+    sky = Image.new("L", (CW, CH), 0)
+    ImageDraw.Draw(sky).rectangle([16, 80, CW - 17, 367], fill=255)
+    rays.putalpha(ImageChops.multiply(rays.getchannel("A"), sky))
+    c.img.alpha_composite(rays)
     rng = random.Random(5)
-    for _ in range(46):
-        x, y = rng.randrange(10, CW - 13), rng.randrange(42, 180)
-        c.rect(x, y, rng.choice((2, 3)), rng.choice((2, 3)), rng.choice(("#ffd66b", "#8fd1b8", "#b79cf0", "#ff6f86")))
-    for x, y in ((18, 56), (122, 66), (20, 120), (124, 128), (72, 46)):
-        sparkle(c, x, y, "#ffffff", 4)
+    for _ in range(70):
+        x, y = rng.randrange(26, CW - 32), rng.randrange(92, 352)
+        col = rng.choice(("#ffd66b", "#8fd1b8", "#b79cf0", "#ff6f86", "#ffffff"))
+        if rng.random() < 0.5:
+            c.rect(x, y, rng.choice((3, 4)), rng.choice((3, 4)), col)
+        else:
+            c.poly([(x, y), (x + 3, y - 3), (x + 7, y + 1), (x + 4, y + 4)], col)
+    for x, y, r in ((40, 140, 13), (250, 168, 15), (42, 256, 10), (246, 268, 11), (34, 108, 7), (256, 106, 7)):
+        sparkle(c, x, y, "#fff3a8", r, "#d9a03c")
+    for x, y in ((40, 200), (248, 218)):
+        c.poly(cards.spline(cards.heart_shape(x, y, 13)), "#ff6f8e", LINE)
+        c.ellipse(x - 8, y - 8, 6, 5, "#ffc2cc")
     glow = Canvas(CW, CH)
-    for i, a in enumerate((60, 80, 110)):
-        glow.round(CARD_AT[0] - 9 + i * 3, CARD_AT[1] - 9 + i * 3, 98 - i * 6, 130 - i * 6, 10, (255, 255, 255, a))
+    for i, a in enumerate((60, 90, 130)):
+        glow.round(CARD_AT[0] - 12 + i * 4, CARD_AT[1] - 12 + i * 4, 184 - i * 8, 248 - i * 8, 16, (255, 255, 255, a))
     c.paste(glow.img, 0, 0)
+    holo_frame(c)
+    peeks(c)
     return c.img
 
 
 def clear_got_front():
-    """Hai bàn tay (mình tay áo tím, Tess tay áo hồng) đặt đè lên hai góc dưới của card."""
-    c = Canvas(CW, CH)
-    skin, sd = "#ffd9b8", "#e0aa88"
-    m = 8                                          # hai tay nhích vào trong, che trọn góc dưới card
-    # tay mình bên trái
-    c.poly([(8 + m, 198), (8 + m, 178), (22 + m, 162), (40 + m, 174), (34 + m, 198)], "#b79cf0")
-    c.round(20 + m, 150, 22, 24, 8, skin)
-    c.round(28 + m, 146, 20, 10, 5, skin); c.rect(30 + m, 155, 14, 1, sd)
-    for y in (160, 167):
-        c.rect(22 + m, y, 12, 1, sd)
-    # tay Tess bên phải
-    c.poly([(136 - m, 198), (136 - m, 178), (122 - m, 162), (104 - m, 174), (110 - m, 198)], "#f59ab0")
-    c.round(102 - m, 150, 22, 24, 8, skin)
-    c.round(96 - m, 146, 20, 10, 5, skin); c.rect(100 - m, 155, 14, 1, sd)
-    for y in (160, 167):
-        c.rect(110 - m, y, 12, 1, sd)
-    out = outline(c.img, LINE)
+    """Hai bàn tay chibi (mình tay áo tím, Tess tay áo hồng) giữ hai góc dưới của card."""
+    f = cards.Fig("seoju", "std", 2, size=(CW // 2, CH // 2))    # toạ độ bằng nửa khung, nét mịn như card
+    for side, sleeve in ((1, cards.LILAC), (-1, cards.PINK)):
+        def X(x, side=side):
+            return x if side > 0 else CW // 2 - x
+
+        f.cloth(cards.capsule((X(12), 198), (X(30), 178), 11, 8.5), sleeve)
+        f.cloth(cards.capsule((X(27), 181), (X(32), 176), 9.5), sleeve, rim=(1, 1))
+        cards.mitten(f, (X(33), 165), 10, thumb=((X(35), 164), (X(43), 153)))
+    out = outline(f.img, LINE)
     deco = Canvas(CW, CH)
-    sticker(deco, 10, 40)
-    letter(deco, 57, 174)
+    sticker(deco, 16, 272)
+    letter(deco, 114, 346)
     out.alpha_composite(outline(deco.img, LINE))
     return out
 
 
 def clear_miss():
     c = clear_frame("#4b4f8c", "#b79cf0", "#b79cf0", "#8a6fc0")
-    for x, y in ((18, 54), (30, 76), (122, 50), (126, 92), (16, 110)):
-        sparkle(c, x, y, "#fff1c4", 2)
-    cards.fermata(c.img, 127, 70, 14, "#ffe39a")
-    c.glow(20, 168, 56, "#ffe39a", 0.55)
+    for x, y, r in ((36, 134, 8), (54, 182, 6), (248, 128, 7), (254, 200, 8), (30, 240, 6), (262, 262, 5)):
+        sparkle(c, x, y, "#fff1c4", r)
+    cards.fermata(c.img, 252, 156, 26, "#ffe39a")
+    c.glow(40, 336, 112, "#ffe39a", 0.55)
+    peeks(c, closed=True)
     # trang binder với ô trống
-    c.round(CARD_AT[0] - 7, CARD_AT[1] - 7, 94, 126, 5, "#fbf6ff", LINE)
-    c.paste(cards.empty_slot(1), *CARD_AT)
+    c.round(CARD_AT[0] - 8, CARD_AT[1] - 6, 176, 236, 10, "#fbf6ff", LINE)
+    c.paste(cards.empty_slot(cards.LARGE), *CARD_AT)
     out = c.img
     deco = Canvas(CW, CH)
-    sticker(deco, 86, 134)
-    letter(deco, 100, 170)
+    sticker(deco, 188, 278)
+    letter(deco, 204, 342)
     # đèn bàn nhỏ: còn sáng, còn chờ
-    deco.rect(20, 160, 3, 28, "#c9c4e8"); deco.rect(13, 188, 18, 4, "#c9c4e8")
-    deco.poly([(10, 164), (18, 148), (30, 154), (31, 164)], "#ff8fa3")
-    deco.rect(14, 164, 16, 3, "#fff1c4")
+    deco.rect(40, 320, 5, 56, "#c9c4e8"); deco.rect(41, 320, 2, 56, "#ece8ff")
+    deco.round(26, 374, 36, 8, 3, "#c9c4e8")
+    deco.poly([(18, 330), (24, 308), (34, 298), (48, 298), (60, 308), (66, 330)], "#ff8fa3")
+    deco.line(26, 312, 36, 302, "#ffc2cc")
+    deco.round(28, 327, 30, 7, 3, "#fff1c4")
     out.alpha_composite(outline(deco.img, LINE))
     return out
 
@@ -367,11 +424,11 @@ def build(assets):
         outputs.append(path)
         index[name] = {"file": f"{name}.png", "frames": frames, **more}
 
-    save("cards.large", *cards.sheet(1))
-    save("cards.small", *cards.sheet(0.5))
-    img, frames, offset = cards.covers(1)
+    save("cards.large", *cards.sheet(cards.LARGE))
+    save("cards.small", *cards.sheet(cards.SMALL))
+    img, frames, offset = cards.covers(cards.LARGE)
     save("covers.large", img, frames, offset=offset)
-    img, frames, offset = cards.covers(0.5)
+    img, frames, offset = cards.covers(cards.SMALL)
     save("covers.small", img, frames, offset=offset)
     save("album", *albums())
     img, frames, slots = binder()
