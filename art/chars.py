@@ -15,7 +15,7 @@ SKIN = {"a": "#ffd9b8", "b": "#f2bf97", "c": "#d99a6c", "d": "#ffe4cc", "e": "#b
 
 def spec(**kw):
     base = dict(skin="a", hair="#4a2f33", style="bob", top="#f08aa0", top2=None, outfit="tee",
-                bottom="#4d5578", legs="pants", shoes="#ffffff", acc=(), tall=0, hold=None)
+                bottom="#4d5578", legs="pants", shoes="#ffffff", acc=(), tall=0, hold=None, wide=0, cut=0, packc="#e9a23b", vestc="#4f78b0")
     base.update(kw)
     return base
 
@@ -117,7 +117,8 @@ class Figure:
         td = dark(t, 0.2)
         o = s["outfit"]
         side = self.dir in ("right", "left")
-        x, w = (9, 8) if side else (7, 12)
+        wd = s["wide"]
+        x, w = (9 - wd, 8 + 2 * wd) if side else (7 - wd, 12 + 2 * wd)
         self.r(x, y, w, 8, t)
         self.r(x, y, w, 1, td)
         if not side:
@@ -178,7 +179,7 @@ class Figure:
     def arms(self):
         s, y = self.s, self.torso_y
         t = dark(self.top, 0.08)
-        wide = 1 if s["outfit"] == "puffy" else 0
+        wide = 1 if s["outfit"] == "puffy" else s["wide"]
         hold = s["hold"]
         if self.dir in ("down", "up"):
             for i, x in enumerate((5 - wide, 19 + wide)):
@@ -470,7 +471,7 @@ class Figure:
             self.r(x + 3, y + 5, 2, 4, "#7a5ea8")
             self.r(x + 2, y + 6, 4, 2, "#7a5ea8")
         if "bigpack" in acc:
-            c = rgb("#e9a23b")
+            c = rgb(self.s["packc"])
             if d == "down":
                 for x in (2, 19):
                     self.c.round(x, y - 3, 5, 13, 2, c)
@@ -544,6 +545,188 @@ class Figure:
             self.r(x, hy - 3, 2, 4, "#e8e4f4")
             lightstick_head(self.c, x - 2, hy - 8)
 
+    # ---------- đồ riêng của người ở tiệm album ----------
+    def shop_gear(self):
+        acc, y, f, d = self.s["acc"], self.torso_y, self.face_y, self.dir
+        side = d in ("right", "left")
+        front = d == "down"
+        if "pencil" in acc:                           # bút chì giắt sau tai, ló lên khỏi đầu
+            pts = ({"down": (20, 1), "up": (4, -1), "right": (10, 1)}).get(d, (10, 1))
+            x, step = pts[0], 1 if d == "down" else -1
+            for k in range(8):
+                col = "#ff8fa3" if k > 5 else "#4a2f33" if k == 0 else "#ffd04f"
+                self.r(x + step * (k // 3), f + 4 - k, 2, 1, col)
+        if "roundglasses" in acc and d != "up":
+            g = "#4a3a6a"
+            for x in ((7, 14) if front else (14,)):
+                self.r(x + 1, f + 4, 3, 1, g); self.r(x + 1, f + 8, 3, 1, g)
+                self.r(x, f + 5, 1, 3, g); self.r(x + 4, f + 5, 1, 3, g)
+            self.r(12 if front else 11, f + 5, 2 if front else 3, 1, g)
+        if "vest" in acc:
+            c = rgb(self.s["vestc"])
+            if front:
+                for x in (7, 15):
+                    self.r(x, y, 4, 8, c); self.r(x, y + 5, 4, 1, light(c, 0.3))
+                self.r(10, y, 1, 8, dark(c, 0.25)); self.r(15, y, 1, 8, dark(c, 0.25))
+            elif d == "up":
+                self.r(7, y, 12, 8, c); self.r(7, y + 2, 12, 1, light(c, 0.3))
+            else:
+                self.r(9, y, 8, 8, c); self.r(9, y + 5, 8, 1, light(c, 0.3))
+        if "shopapron" in acc and d != "up":
+            c, m = rgb("#33406e"), rgb("#ffe39a")
+            if front:
+                self.r(9, y, 1, 3, c); self.r(16, y, 1, 3, c)
+                self.r(7, y + 3, 12, 8, c); self.r(7, y + 10, 12, 1, dark(c, 0.3))
+                self.r(11, y + 4, 4, 1, m); self.r(10, y + 5, 6, 2, m)      # huy hiệu nửa trăng
+                self.r(12, y + 6, 2, 1, c)
+            else:
+                self.r(13, y + 3, 5, 8, c); self.r(13, y + 10, 5, 1, dark(c, 0.3))
+        if "shopapron" in acc and d == "up":
+            self.r(7, y + 4, 12, 1, "#33406e"); self.r(12, y + 3, 2, 5, "#33406e")
+        if "tie" in acc and d != "up":
+            x = 12 if front else 16
+            self.r(x - (1 if front else 0), y, 4 if front else 2, 2, "#fff6ee")
+            self.r(x, y + 1, 2, 5, "#d6455a")
+            self.r(x, y + 3, 2, 1, "#ffd66b")
+        if "satchel" in acc:                          # cặp đi học đeo lệch hông
+            c = rgb("#7a4a34")
+            if d == "down":
+                for k in range(8):
+                    self.r(17 - k, y + k, 2, 1, dark(c, 0.15))
+                x, by = 2, y + 6
+            elif d == "up":
+                for k in range(8):
+                    self.r(8 + k, y + k, 2, 1, dark(c, 0.15))
+                x, by = 17, y + 6
+            else:
+                self.r(11, y, 2, 6, dark(c, 0.15))
+                x, by = 5, y + 4
+            self.r(x, by, 8, 6, c); self.r(x, by, 8, 2, light(c, 0.25)); self.r(x + 3, by + 2, 2, 2, "#ffd66b")
+        if "lanyard" in acc and d != "up":
+            c = rgb("#2f7fd0")
+            if front:
+                for k in range(4):
+                    self.r(10 + k // 2, y + k, 1, 1, c); self.r(15 - k // 2, y + k, 1, 1, c)
+                self.r(11, y + 4, 4, 4, "#ffffff"); self.r(11, y + 4, 4, 1, c); self.r(12, y + 6, 2, 1, "#7a7192")
+            else:
+                self.r(15, y, 1, 4, c); self.r(14, y + 4, 3, 4, "#ffffff"); self.r(14, y + 4, 3, 1, c)
+        if "coffee" in acc:                           # ly cà phê đá mang theo giờ nghỉ trưa
+            x = {"down": 2, "up": 20}.get(d, 17)
+            self.r(x + 2, y - 2, 1, 3, "#d6455a")
+            self.r(x, y + 1, 5, 2, "#f4f1ff")
+            self.r(x, y + 3, 5, 5, "#b9825a"); self.r(x, y + 4, 5, 2, "#f6efe0"); self.r(x + 1, y + 8, 3, 1, "#8a5a44")
+        if "tabbinder" in acc:                        # binder có tai mục lục nhiều màu
+            c = rgb("#3f8f86")
+            tabs = ("#ff6f86", "#ffd66b", "#7fa8ff", "#b79cf0")
+            if front:
+                self.r(7, y + 2, 11, 9, c); self.r(8, y + 3, 9, 7, light(c, 0.2))
+                self.r(9, y + 4, 7, 3, "#fff6ee"); self.r(10, y + 5, 5, 1, "#7a7192")
+                for i, t in enumerate(tabs):
+                    self.r(18, y + 2 + 2 * i, 4, 2, t)
+                self.r(6, y + 6, 2, 2, self.skin); self.r(17, y + 9, 2, 2, self.skin)
+            elif side:
+                self.r(15, y + 1, 4, 9, c); self.r(15, y + 1, 1, 9, light(c, 0.3))
+                for i, t in enumerate(tabs):
+                    self.r(19, y + 1 + 2 * i, 3, 2, t)
+            else:
+                for i, t in enumerate(tabs):
+                    self.r(3, y + 2 + 2 * i, 3, 2, t)
+        if "beret" in acc:                            # mũ nồi hồng lệch một bên
+            c = rgb("#ff7fb0")
+            dx = 0 if not side else -1
+            self.r(9 + dx, f - 7, 10, 1, c); self.r(6 + dx, f - 6, 16, 2, c); self.r(5 + dx, f - 4, 17, 2, c)
+            self.r(8 + dx, f - 2, 12, 1, dark(c, 0.3)); self.r(13 + dx, f - 9, 2, 2, c)
+            self.r(8 + dx, f - 6, 4, 1, light(c, 0.45))
+        if "hairties" in acc:                         # hai chỏm tóc nhỏ buộc dây màu
+            hc = self.hair
+            for x in ((3, 19) if not side else (6,)):
+                self.r(x + 1, f - 4, 2, 1, hc); self.r(x, f - 3, 4, 4, hc)
+                self.r(x, f + 1, 4, 2, "#ff5f7e")
+        if "postcard" in acc and d != "up":           # bưu thiếp cầm trước ngực, to hơn card
+            x = 8 if front else 15
+            w = 10 if front else 7
+            self.r(x, y + 1, w, 7, "#4a2c44"); self.r(x + 1, y + 2, w - 2, 5, "#fff6e4")
+            self.r(x + 2, y + 3, (w - 4) // 2 + 1, 3, "#8fd1b8"); self.r(x + w - 3, y + 3, 1, 1, "#d6455a")
+            if front:
+                self.r(x - 1, y + 5, 2, 2, self.skin); self.r(x + w - 1, y + 5, 2, 2, self.skin)
+        if "badgetote" in acc:                        # túi vải to gắn đầy huy hiệu
+            c = rgb("#f2e6cc")
+            x = {"down": 1, "up": 15}.get(d, 5)
+            self.r(x + 2, y, 1, 4, dark(c, 0.35)); self.r(x + 7, y, 1, 4, dark(c, 0.35))
+            self.r(x, y + 3, 10, 11, c); self.r(x, y + 13, 10, 1, dark(c, 0.25))
+            cols = ("#ff6f86", "#ffd66b", "#7fa8ff", "#8fd1b8", "#b79cf0", "#e5533d")
+            for i in range(6):
+                self.r(x + 1 + (i % 3) * 3, y + 5 + (i // 3) * 4, 2, 3, cols[i])
+        if "starclips" in acc and d != "up":
+            for x, yy, col in (((4, f - 4, "#ffd66b"), (19, f - 1, "#ff6f86"), (18, f - 5, "#7fd6c8"))
+                               if front else ((7, f - 4, "#ffd66b"), (12, f - 6, "#ff6f86"))):
+                self.r(x + 1, yy - 1, 1, 1, col); self.r(x, yy, 3, 1, col); self.r(x + 1, yy + 1, 1, 1, col)
+                self.r(x + 1, yy, 1, 1, "#ffffff")
+        if "starclips" in acc and d == "up":
+            for x, yy, col in ((6, f - 3, "#ffd66b"), (17, f - 4, "#ff6f86")):
+                self.r(x + 1, yy - 1, 1, 1, col); self.r(x, yy, 3, 1, col); self.r(x + 1, yy + 1, 1, 1, col)
+        if "stickers" in acc and d != "up":           # huy hiệu, miếng dán trên áo
+            spots = ((8, y + 2, "#ffd66b"), (16, y + 1, "#ff6f86"), (8, y + 5, "#7fa8ff"), (17, y + 5, "#7fd6c8"))
+            for x, yy, col in (spots if front else spots[:1]):
+                self.r(x + (2 if side else 0), yy, 2, 2, col)
+        if "holder" in acc:                           # toploader trang trí giơ trên tay
+            x = {"down": 18, "up": 1}.get(d, 17)
+            yy = y - 3
+            self.r(x, yy, 8, 11, "#bfe6ff"); self.r(x + 1, yy + 1, 6, 9, "#f4fbff")
+            if d != "up":
+                self.r(x + 2, yy + 2, 4, 7, "#b79cf0"); self.r(x + 3, yy + 3, 2, 2, "#ffd9b8")
+            for dx, dy, col in ((0, 0, "#ff6f86"), (6, 1, "#ffd66b"), (0, 9, "#7fd6c8"), (6, 8, "#ff6f86"),
+                                (-1, 4, "#ffd66b"), (7, 5, "#8fd1b8"), (3, -1, "#ff6f86")):
+                self.r(x + dx, yy + dy, 2, 2, col)
+            self.r(x + 2, yy + 10, 3, 2, self.skin)
+        if "wornbinder" in acc:                       # binder cũ sờn góc kẹp bên hông
+            c, patch = rgb("#a9713f"), rgb("#e8d9b4")
+            x = {"down": 1, "up": 17}.get(d, 12)
+            w = 8 if d in ("down", "up") else 9
+            self.r(x, y + 1, w, 11, c); self.r(x, y + 1, 1, 11, dark(c, 0.3))
+            self.r(x + w - 2, y + 1, 2, 2, patch); self.r(x + w - 2, y + 10, 2, 2, patch)
+            self.r(x + 2, y + 5, 4, 2, patch); self.r(x + 1, y + 8, 1, 1, patch)
+            self.r(x + 3, y + 12, 3, 2, self.skin)
+        if "headband" in acc:
+            c = rgb("#d9a03b")
+            if side:
+                self.r(9, f - 3, 11, 2, c)
+            else:
+                self.r(6, f - 2, 14, 2, c); self.r(7, f - 3, 12, 1, c)
+        if "flatcap" in acc:
+            c = rgb("#6d7a5c")
+            self.r(8, f - 5, 10, 2, c); self.r(6, f - 3, 14, 3, c); self.r(6, f - 1, 14, 1, dark(c, 0.3))
+            if side:
+                self.r(17, f - 1, 5, 2, dark(c, 0.15))
+            elif front:
+                self.r(8, f, 10, 1, dark(c, 0.3))
+            self.r(9, f - 4, 4, 1, light(c, 0.35))
+        if "cane" in acc:
+            x = {"down": 22, "up": 2}.get(d, 19)
+            self.r(x, y + 4, 2, FEET - y - 3, "#8a5a44"); self.r(x - 2, y + 3, 4, 2, "#8a5a44")
+        if "guitar" in acc:                           # hộp đàn đeo lưng
+            c = rgb("#2f2a44")
+            if d == "down":
+                self.r(19, f - 4, 3, 8, c); self.r(18, f - 6, 5, 3, c)
+                self.r(20, f + 4, 5, 10, c); self.r(21, y + 3, 5, 9, c)
+                for k in range(8):
+                    self.r(17 - k, y + k, 2, 1, "#d6455a")
+            else:
+                x = 9 if d == "up" else 3
+                self.r(x + 3, f - 6, 4, 3, c); self.r(x + 4, f - 3, 2, 10, c)
+                self.c.round(x + 1, f + 7, 8, 9, 3, c); self.c.round(x - 1, f + 13, 12, 13, 4, c)
+                self.r(x + 2, f + 16, 6, 2, "#d6455a"); self.r(x + 1, f + 19, 2, 2, "#ffd66b")
+        if "kidcard" in acc and d != "up":            # ôm card bằng hai tay trước ngực
+            x = 10 if front else 16
+            self.r(x, y + 2, 6 if front else 4, 6, "#ffffff")
+            self.r(x + 1, y + 3, 4 if front else 2, 4, "#7fa8ff")
+            self.r(x + 2, y + 3, 2 if front else 1, 2, "#ffd9b8")
+            if front:
+                self.r(x - 1, y + 5, 2, 2, self.skin); self.r(x + 5, y + 5, 2, 2, self.skin)
+        if "phonehand" in acc and d != "up":
+            x = 3 if front else 17
+            self.r(x, y + 2, 3, 5, "#2f2a44"); self.r(x + 1, y + 3, 1, 2, "#9fd8ff")
+
     def build(self):
         self.hair_behind()
         if self.dir == "up":
@@ -551,7 +734,19 @@ class Figure:
         else:
             self.legs(); self.torso(); self.arms(); self.head(); self.face(); self.hair_front()
             self.extras(); self.gear()
-        return self.c.img
+        self.shop_gear()
+        return self.cut_rows(self.c.img)
+
+    def cut_rows(self, img):
+        """Trẻ con: bỏ vài hàng ở thân rồi hạ đầu xuống, chân vẫn đứng đúng hàng đế giày."""
+        n = self.s["cut"]
+        if not n:
+            return img
+        at = self.torso_y + 3
+        out = Image.new("RGBA", img.size, (0, 0, 0, 0))
+        out.paste(img.crop((0, at + n, CW, CH)), (0, at + n))
+        out.paste(img.crop((0, 0, CW, at)), (0, n))
+        return out
 
 
 def lightstick_head(c, x, y):
@@ -612,8 +807,53 @@ PASSERS = [
          bottom="#2f2a44", shoes="#e9e4f4", acc=("glasses", "tube"), tall=3),
 ]
 
-SHEET = [("you", PLAYER), ("jo", JO), ("tess", TESS), ("leti", LETI)] + [
-    ("passer." + "abcdef"[i], s) for i, s in enumerate(PASSERS)]
+# Người ở tiệm album: mỗi người một điểm dễ tả, theo bảng "Who the artist draws" trong content/README.md.
+# Chỉ Tess có đủ tóc cam hai búi, váy hồng và balo.
+# keeper: tạp dề, bút chì giắt sau tai
+KEEPER = spec(style="crop", skin="b", hair="#3a2a30", outfit="tee", top="#f2e3c6", top2="#f2e3c6",
+              bottom="#56566e", shoes="#4a2f33", acc=("shopapron", "pencil"), tall=2, wide=1)
+
+TRADERS = [
+    # 1: kính tròn, binder có tai mục lục nhiều màu
+    spec(style="bob", skin="a", hair="#221c30", outfit="tee", top="#f4f1ff", top2="#f4f1ff",
+         bottom="#3d4a7a", shoes="#3d3550", acc=("roundglasses", "tabbinder"), tall=1),
+    # 2: đồng phục học sinh, balo to
+    spec(style="sprout", skin="a", hair="#2b2030", outfit="jacket", top="#2f3f73", top2="#fff6ee",
+         bottom="#8b8ba0", shoes="#2f2a44", acc=("tie", "bigpack"), packc="#8a3a3a"),
+    # 3: blazer be, dây đeo thẻ, ly cà phê
+    spec(style="long", skin="b", hair="#6a4030", outfit="jacket", top="#d9bd8c", top2="#ffffff",
+         bottom="#4a4458", shoes="#4a2f33", acc=("lanyard", "coffee"), tall=2),
+    # 4: mũ nồi hồng, toploader dán đầy sticker
+    spec(style="pixie", skin="d", hair="#2f7f78", outfit="hoodie", top="#7fa8ff", top2="#fff0d8",
+         bottom="#56566e", shoes="#ffffff", acc=("beret", "holder")),
+    # 5: em nhỏ, hoodie vàng, buộc hai chỏm
+    spec(style="bob", skin="b", hair="#2a1c24", outfit="hoodie", top="#ffd04f", top2="#fff6e8",
+         bottom="#3f6f9e", legs="shorts", shoes="#e5533d", acc=("hairties", "kidcard"), tall=-1, cut=3),
+    # 6: đuôi tóc bạc, áo gi-lê jeans, binder sờn
+    spec(style="lowpony", skin="c", hair="#c9c4d6", outfit="tee", top="#f2e3c6", top2="#f2e3c6",
+         bottom="#6a4a5e", shoes="#8a5a44", acc=("vest", "wornbinder"), vestc="#4f78b0"),
+]
+
+PASSERS += [
+    # g: hai búi nhưng không balo (nhìn xa hơi giống Tess)
+    spec(style="buns", skin="b", hair="#a85a3c", outfit="tee", top="#9fd8c4", top2="#ffffff",
+         bottom="#4a5a8c", shoes="#ffffff", acc=("phonehand",)),
+    # h: váy hồng, balo nhưng tóc đen dài (nhìn xa hơi giống Tess)
+    spec(style="long", skin="a", hair="#2a2238", outfit="dress", top="#f59ab0", top2="#fff0d8",
+         legs="skirt", shoes="#c4546c", acc=("backpack",)),
+    # i: áo khoác jeans, cầm tấm bưu thiếp
+    spec(style="quiff", skin="d", hair="#e4d3a1", outfit="jacket", top="#4f78b0", top2="#f4f1ff",
+         bottom="#3d3a52", shoes="#d6455a", acc=("postcard",), tall=3),
+    # j: túi vải gắn đầy huy hiệu
+    spec(style="curly", skin="c", hair="#3a2a50", outfit="tee", top="#f08a5a", top2="#fff0d8",
+         bottom="#4a5a6c", shoes="#ffffff", acc=("badgetote",), tall=1),
+]
+
+# hàng mới nối sau hàng cũ: số hàng của người đã có không đổi
+SHEET = [("you", PLAYER), ("jo", JO), ("tess", TESS), ("leti", LETI)]
+SHEET += [("passer." + "abcdef"[i], s) for i, s in enumerate(PASSERS[:6])]
+SHEET += [("keeper", KEEPER)] + [(f"trader.{i + 1}", s) for i, s in enumerate(TRADERS)]
+SHEET += [("passer." + "ghij"[i], s) for i, s in enumerate(PASSERS[6:])]
 
 
 def silhouette(img, color="#14101c"):

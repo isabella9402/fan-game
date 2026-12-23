@@ -25,19 +25,20 @@ THINNER = {"ad_screen": 65, "big_screen": 75, "notice_board": 75, "banner_stand"
 
 def load_drawing():
     """Nạp Pillow và các file vẽ; để riêng cho --check chạy được trên máy không có Pillow."""
-    global Image, chars, Canvas, draw_ground, T, FRONTS, PROPS, VARIANTS
+    global Image, chars, Canvas, draw_ground, T, FRONTS, PROPS, VARIANTS, interiors
     from PIL import Image
 
     import chars
     from fronts import FRONTS as OLD_FRONTS
     from fronts_town import FRONTS_TOWN
     from ground import T, draw_ground
+    import interiors
     from pixel import Canvas
     from props import PROPS as OLD_PROPS
     from props_town import NEW, VARIANTS
 
     FRONTS = {**{name: [f] for name, f in OLD_FRONTS.items()}, **FRONTS_TOWN}
-    PROPS = {**OLD_PROPS, **NEW}
+    PROPS = {**OLD_PROPS, **NEW, **interiors.PROPS}
 
 
 def people_sheet():
@@ -70,7 +71,7 @@ def bake(area, head_row):
     """
     width, height = len(area["rows"][0]) * T, len(area["rows"]) * T
     base = Canvas(width, height)
-    draw_ground(base, area)
+    interiors.GROUNDS.get(area["id"], draw_ground)(base, area)
     over = Image.new("RGBA", (width, height), (0, 0, 0, 0))
     open_tiles = walkable_tiles(area)
 
@@ -171,6 +172,7 @@ def main():
 
     load_drawing()
     import font
+    import items
     import preview
 
     for d in (ASSETS / "area", ASSETS / "chars", ASSETS / "fonts", PREVIEW):
@@ -191,6 +193,9 @@ def main():
             outputs.append(ASSETS / "area" / name)
         preview.make(area, base, over, sheet)
 
+    outputs.extend(items.build(ASSETS))
+    outputs.extend(interiors.build(ASSETS))
+    preview.stage3(ASSETS)
     outputs.extend(font.build(ROOT, ASSETS))
 
     manifest = {

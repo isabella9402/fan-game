@@ -73,3 +73,195 @@ def make(area, base, over, sheet):
     full.convert("RGB").save(PREVIEW / "town_full.png", optimize=True)
     for name, (tx, ty) in SHOTS.items():
         crop(full, tx, ty).convert("RGB").save(PREVIEW / f"{name}.png", optimize=True)
+
+
+# ---------- stage 3: sáu ảnh ở cỡ iPhone 14 Pro Max (430x932 @3) ----------
+BIG = (1290, 2796)
+S3_ZOOM = 5                               # tầm nhìn mặc định của game trên máy này
+NIGHT = (43, 34, 56, 255)
+
+
+def label(img, x, y, text, size=56, color="#fff6e8", centre=False):
+    """Chữ chú thích của ảnh xem thử (không nằm trong game): Dongle, có đủ dấu tiếng Việt."""
+    from PIL import ImageFont
+
+    font = ImageFont.truetype(str(ROOT / "art" / "fonts" / "Dongle-Regular.ttf"), size)
+    d = ImageDraw.Draw(img)
+    if centre:
+        x -= int(d.textlength(text, font=font)) // 2
+    d.text((x, y), text, font=font, fill=color)
+
+
+def big(img, zoom):
+    return img.resize((img.width * zoom, img.height * zoom), Image.NEAREST)
+
+
+def s3_scene(assets, area, people, new=()):
+    """Một phòng như game vẽ: nền, đồ mới, người, lớp che, đồ mới ở mặt trước kệ."""
+    base = Image.open(assets / "area" / f"{area}.png").convert("RGBA")
+    rows = dict(chars.SHEET)
+    atlas = Image.open(assets / "s3" / "room.png").convert("RGBA")
+    meta = json.loads((assets / "s3" / "room.json").read_text(encoding="utf-8"))
+
+    def put(name):
+        x, y, w, h = meta[name]["frame"]
+        base.alpha_composite(atlas.crop((x, y, x + w, y + h)), tuple(meta[name]["at"]))
+
+    for name in new:
+        if not meta[name]["aboveOver"]:
+            put(name)
+    for who, (tx, ty), facing in sorted(people, key=lambda a: a[1][1]):
+        cx, feet = tx * T + 8, ty * T + 13
+        shade = Image.new("RGBA", (16, 5), (0, 0, 0, 0))
+        ImageDraw.Draw(shade).ellipse([0, 0, 15, 4], fill=(40, 25, 55, 56))
+        base.alpha_composite(shade, (cx - 8, feet - 2))
+        base.alpha_composite(chars.sprite(rows[who], facing, 0), (cx - chars.CX, feet - chars.FEET))
+    base.alpha_composite(Image.open(assets / "area" / f"{area}.over.png").convert("RGBA"))
+    for name in new:
+        if meta[name]["aboveOver"]:
+            put(name)
+    return base
+
+
+def two_screens(top, bottom, names):
+    """Hai cảnh trong một khung máy, mỗi điểm tranh phóng đúng như trong game."""
+    out = Image.new("RGBA", BIG, NIGHT)
+    y = 120
+    for img, name in zip((top, bottom), names):
+        label(out, BIG[0] // 2, y - 70, name, 64, centre=True)
+        part = big(img, S3_ZOOM)
+        out.alpha_composite(part, ((BIG[0] - part.width) // 2, y + 10))
+        y += part.height + 150
+    return out
+
+
+def atlas_frame(assets, sheet, name):
+    index = json.loads((assets / "s3" / "index.json").read_text(encoding="utf-8"))
+    x, y, w, h = index[sheet]["frames"][name]
+    return Image.open(assets / "s3" / index[sheet]["file"]).convert("RGBA").crop((x, y, x + w, y + h)), index[sheet]
+
+
+MEMBERS = ("seoju", "yeoun", "hwimo", "dodam", "raon")
+
+
+def s3_cards(assets):
+    out = Image.new("RGBA", BIG, (243, 226, 232, 255))
+    ink = "#4a2c44"
+    label(out, 645, 0, "Card lớn (lúc mở album): 5 thành viên, mỗi người 2 bản", 60, ink, True)
+    for row, m in enumerate(MEMBERS):
+        for col, v in enumerate(("std", "pob")):
+            img = big(atlas_frame(assets, "cards.large", f"card.{m}.{v}")[0], 4)
+            out.alpha_composite(img, (40 + col * 340, 74 + row * 484))
+        label(out, 370, 74 + row * 484 + 440, m.upper(), 44, ink, True)
+    for row, (name, text) in enumerate((("back", "mặt sau"), ("empty", "ô trống"))):
+        img = big(atlas_frame(assets, "cards.large", name)[0], 4)
+        out.alpha_composite(img, (760, 74 + row * 484))
+        label(out, 1120, 74 + row * 484 + 190, text, 52, ink)
+    for row, (name, text) in enumerate((("sleeve", "có sleeve"), ("toploader", "trong toploader"))):
+        card = atlas_frame(assets, "cards.large", "card.yeoun.std")[0]
+        cover, info = atlas_frame(assets, "covers.large", name)
+        dx, dy = info["offset"][name]
+        both = Image.new("RGBA", (max(card.width - dx, cover.width), max(card.height - dy, cover.height)), (0, 0, 0, 0))
+        both.alpha_composite(card, (-dx, -dy))
+        both.alpha_composite(cover, (0, 0))
+        out.alpha_composite(big(both, 4), (735 if name == "toploader" else 752, 1020 + row * 490))
+        label(out, 1105, 1020 + row * 490 + 190, text.split()[0], 48, ink)
+        label(out, 1105, 1020 + row * 490 + 232, " ".join(text.split()[1:]), 48, ink)
+    label(out, 645, 2506, "Card nhỏ (trong binder), cỡ 3 lần", 52, ink, True)
+    for i, (m, v) in enumerate((m, v) for m in MEMBERS for v in ("std", "pob")):
+        out.alpha_composite(big(atlas_frame(assets, "cards.small", f"card.{m}.{v}")[0], 3), (22 + i * 125, 2580))
+    return out
+
+
+def s3_album(assets):
+    out = Image.new("RGBA", BIG, (214, 198, 226, 255))
+    ink = "#4a2c44"
+    names = (("sealed", "còn seal"), ("tear1", "xé 1"), ("tear2", "xé 2"), ("torn", "xé xong"), ("open", "mở nắp"))
+    for i, (name, text) in enumerate(names):
+        x, y = 60 + (i % 2) * 610, 30 + (i // 2) * 610
+        out.alpha_composite(big(atlas_frame(assets, "album", name)[0], 5), (x, y))
+        label(out, x + 280, y + 548, text, 56, ink, True)
+    label(out, 950, 1290, "biểu tượng", 56, ink, True)
+    for i, name in enumerate(("bag", "binder", "phone", "coin", "quest", "album", "sleeves", "toploader", "sticker", "note")):
+        out.alpha_composite(big(atlas_frame(assets, "icons", name)[0], 5), (740 + (i % 4) * 110, 1370 + (i // 4) * 110))
+    page, info = atlas_frame(assets, "binder", "page")
+    for member, at in info["slots"].items():
+        if member == "extra":
+            art = atlas_frame(assets, "icons", "sticker")[0].resize((32, 32), Image.NEAREST)
+            page.alpha_composite(art, (at[0] + 4, at[1] + 12))
+            continue
+        have = {"seoju": "std", "hwimo": "pob", "raon": "std"}.get(member)
+        name = f"card.{member}.{have}" if have else "empty"
+        page.alpha_composite(atlas_frame(assets, "cards.small", name)[0], tuple(at))
+    out.alpha_composite(big(page, 4), (60, 1900))
+    label(out, 560, 2100, "trang binder (cỡ 4 lần):", 60, ink)
+    label(out, 560, 2160, "5 ô cho 5 thành viên,", 60, ink)
+    label(out, 560, 2220, "ô thứ 6 cho sticker và thư", 60, ink)
+    return out
+
+
+def s3_people(assets):
+    out = Image.new("RGBA", BIG, (233, 214, 200, 255))
+    ink = "#4a2c44"
+    sheet = Image.open(assets / "chars" / "street.png").convert("RGBA")
+    order = [n for n, _ in chars.SHEET]
+    who = [("tess", "Tess (giữ nguyên)"), ("keeper", "chủ tiệm"), ("trader.1", "đổi card 1"),
+           ("trader.2", "đổi card 2"), ("trader.3", "đổi card 3"), ("trader.4", "đổi card 4"),
+           ("trader.5", "đổi card 5"), ("trader.6", "đổi card 6"), ("passer.g", "qua đường g"),
+           ("passer.h", "qua đường h"), ("passer.i", "qua đường i"), ("passer.j", "qua đường j")]
+
+    def frame(name, col):
+        y = order.index(name) * chars.CH
+        return sheet.crop((col * chars.CW, y, (col + 1) * chars.CW, y + chars.CH))
+
+    for i, (name, text) in enumerate(who):
+        x, y = 20 + (i % 4) * 315, 40 + (i // 4) * 330
+        out.alpha_composite(big(frame(name, 0), 7), (x + 60, y - 20))
+        label(out, x + 150, y + 250, text, 52, ink, True)
+    label(out, 645, 1070, "Cỡ thật trong game (xuống, ngang, lên):", 56, ink, True)
+    for i, (name, _) in enumerate(who):
+        x, y = 40 + (i % 3) * 420, 1150 + (i // 3) * 220
+        for k, col in enumerate((0, 3, 6)):
+            out.alpha_composite(big(frame(name, col), S3_ZOOM), (x + k * 130, y))
+    label(out, 645, 2060, "Bóng đen (phân biệt bằng dáng):", 56, ink, True)
+    for i, (name, _) in enumerate(who):
+        x, y = 40 + (i % 6) * 210, 2150 + (i // 6) * 240
+        out.alpha_composite(big(chars.silhouette(frame(name, 0)), S3_ZOOM), (x + 30, y))
+    return out
+
+
+def s3_clear(assets):
+    out = Image.new("RGBA", BIG, NIGHT)
+    at = atlas_frame(assets, "clear", "got")[1]["cardAt"]
+    got = atlas_frame(assets, "clear", "got")[0]
+    got.alpha_composite(atlas_frame(assets, "cards.large", "card.yeoun.std")[0], tuple(at))
+    got.alpha_composite(atlas_frame(assets, "clear", "got.front")[0])
+    miss = atlas_frame(assets, "clear", "miss")[0]
+    y = 90
+    for img, text in ((got, "Có card (chữ do game viết lên dải băng)"), (miss, "Lỡ: ô trống, sticker và thư của Tess")):
+        label(out, 645, y - 75, text, 60, centre=True)
+        part = big(img, 6)
+        out.alpha_composite(part, ((BIG[0] - part.width) // 2, y))
+        y += part.height + 130
+    return out
+
+
+def small(img, name):
+    """Lưu bằng bảng 256 màu, không rải hạt: tranh ít màu nên nhìn y nguyên mà nhẹ hơn nhiều."""
+    img.convert("RGB").quantize(colors=256, dither=Image.Dither.NONE).save(PREVIEW / f"{name}.png", optimize=True)
+
+
+def stage3(assets):
+    you = "you"
+    before = s3_scene(assets, "home.room", [(you, (3, 4), "down")])
+    after = s3_scene(assets, "home.room", [(you, (6, 3), "up")], ("albums", "frame.hwimo", "sticker", "note"))
+    small(two_screens(before, after, ("Phòng lúc thức dậy", "Sau stage: kệ có album, card đóng khung, sticker, thư")),
+          "s3_room")
+    staff = [("keeper", (3, 2), "down")]
+    first = s3_scene(assets, "town.shop", staff + [(you, (3, 4), "up"), ("tess", (2, 12), "up")])
+    crowd = [("trader.1", (3, 6), "down"), ("trader.2", (6, 6), "down"), ("trader.3", (3, 8), "right"),
+             ("trader.4", (6, 8), "left"), ("trader.5", (3, 10), "down"), ("trader.6", (6, 10), "down")]
+    trade = s3_scene(assets, "town.shop", staff + crowd + [(you, (5, 7), "left")])
+    small(two_screens(first, trade, ("Tiệm album: nhận hàng", "Buổi đổi card: sáu người")), "s3_shop")
+    for name, make_one in (("cards", s3_cards), ("album", s3_album), ("people", s3_people), ("clear", s3_clear)):
+        small(make_one(assets), f"s3_{name}")

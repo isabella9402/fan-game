@@ -16,6 +16,32 @@
 | `passer.a` / `b` / `c` | tóc đen dài, nơ hồng / tóc tím, balo cam to / đuôi ngựa, váy hồng |
 | `passer.d` / `e` / `f` | cô hàng xóm tóc uốn xám, túi đi chợ / mũ len quả bông, tóc tết / anh cao, kính, ống poster |
 
+### Người ở tiệm album (stage 3)
+Mỗi người một điểm dễ tả; danh sách gốc ở mục "Who the artist draws" của `content/README.md`. Chỉ Tess có đủ tóc cam hai búi, váy hồng và balo.
+
+| Ai | Dấu nhận ra |
+|---|---|
+| `keeper` | tạp dề xanh đậm, bút chì sau tai |
+| `trader.1` / `2` / `3` | kính tròn, binder tai mục lục / đồng phục, balo đỏ rượu to / blazer be, dây thẻ, cà phê |
+| `trader.4` / `5` / `6` | mũ nồi hồng, toploader dán sticker / em nhỏ, hoodie vàng, hai chỏm tóc / đuôi tóc bạc, gi-lê jeans, binder sờn |
+| `passer.g` / `h` (cố ý hơi giống Tess) | hai búi, không balo / váy hồng, balo, tóc đen dài |
+| `passer.i` / `j` | áo khoác jeans, cầm bưu thiếp / túi vải đầy huy hiệu |
+
+## Đồ của stage 3 (`src/assets/s3/`)
+Tên khung và toạ độ `[x, y, rộng, cao]` nằm trong `index.json`. Không tranh nào có chữ; chỉ phóng số nguyên.
+
+| File | Nội dung |
+|---|---|
+| `cards.large.png` / `cards.small.png` | 80 × 112 / 40 × 56: `card.<thành viên>.std|pob`, `back`, `empty`. `pob` là bản tặng kèm (góc vàng) |
+| `covers.*.png` | `sleeve`, `toploader`: đặt lên card, lệch theo `offset` |
+| `album.png` | `sealed`, `tear1`, `tear2`, `torn`, `open` (112 × 112) |
+| `binder.png` | trang 112 × 200; `slots` là chỗ đặt card nhỏ, ô `extra` cho sticker và thư |
+| `clear.png` | `got` (đặt card lớn ở `cardAt`, rồi phủ `got.front`) và `miss`; dải băng trống để giao diện viết chữ |
+| `icons.png` | 16 px: túi, binder, điện thoại, xu, nhiệm vụ và 5 món đồ; `strip` là nền dải nhiệm vụ (cắt 9 mảnh, mép `stripSlice`) |
+| `room.png` + `room.json` | đồ mới trong phòng: `albums`, `frame.<thành viên>`, `sticker`, `sticker.binder`, `note`; `at` là chỗ đặt trong phòng; `aboveOver` thì vẽ sau lớp che, còn lại vẽ trước người |
+
+Năm thành viên: SEOJU tóc đen vuốt, xanh navy; YEOUN tóc nâu dài gợn, tím; HWIMO tóc xanh dương phủ một mắt, xanh ngọc; DODAM tóc vàng xù, hồng; RAON tóc đỏ cam chỉa, cam.
+
 ## Mỗi quận một nền, một điểm nhận ra
 
 | Quận | Nền | Nhận ra bằng |
@@ -40,11 +66,13 @@ Kiểm xem tranh có cũ so với nguồn không: `python art\build.py --check` 
 | `ground.py` | nền theo ô và theo quận, vạch đường, hình vẽ trên đất |
 | `fronts.py`, `fronts_town.py` | mặt tiền (đợt trước / khu mới) |
 | `props.py`, `props_town.py` | đồ trên phố (tên hàm là `art` trong bản đồ); `VARIANTS` đổi màu lần xuất hiện sau cho đỡ lặp |
+| `interiors.py` | phòng của fan và trong tiệm album: nền, tường, đồ đạc, đồ mới sau stage |
+| `cards.py`, `items.py` | photocard, sleeve, toploader / album, binder, khung STAGE CLEAR, biểu tượng |
 | `chars.py`, `pixel.py` | nhân vật, đồ nghề vẽ |
 | `font.py` | cắt Galmuri11 (tiếng Anh) và Dongle (tiếng Hàn, chủ game chọn, cỡ 24 px, giãn dòng bong bóng 1,05) theo chữ trong `content/walk/bubbles.json` và `src/walk/strings.ts` |
-| `preview.py` | ảnh xem thử ở `art/preview/`: `town_full.png` và bốn khung điện thoại `town_*.png` |
+| `preview.py` | ảnh xem thử ở `art/preview/`: `town_*.png` và sáu khung `s3_*.png` cỡ 430×932 @3 |
 
-Kết quả trong `src/assets/`: `area/town.street.png` (1024 × 1152), `area/town.street.over.png`, `chars/street.png` (10 hàng × 9 khung 26×40), `fonts/galmuri11-walk.woff2`, `fonts/dongle-walk.woff2`. Tổng khoảng 265 KB.
+Kết quả trong `src/assets/`: `area/` (nền và lớp che của phố, phòng, tiệm), `chars/street.png` (21 hàng × 9 khung 26×40, thứ tự hàng theo `SPRITES` trong `src/world/types.ts`), `s3/`, `fonts/`. Tổng khoảng 350 KB.
 
 - **Lớp che** chỉ chứa phần có thể che người đứng phía sau và không đè người đứng phía trước. Cả lớp che để trong (độ đậm tối đa 100/255; màn hình, bảng tin, poster còn 65–75; `SEE_THROUGH` và `THINNER` trong `build.py`), nên đứng sau bất cứ thứ gì vẫn thấy rõ mình; không ai đứng sau thì nhìn như đặc. Dây đèn, đèn lồng, dây sleeve luôn ở trên đầu người.
 - **Đồ trong bản đồ:** ảnh canh mép trái ở `at`, đáy ở hàng cuối của móng. Cây, vòng gạch, bàn, dù, chòi, poster đứng canh giữa. Đồ thêm cho đỡ trống đều không chặn đường.
@@ -52,5 +80,5 @@ Kết quả trong `src/assets/`: `area/town.street.png` (1024 × 1152), `area/to
 
 ## Còn để sau
 - Chưa có hoạt ảnh môi trường (đèn, cờ đứng yên, đỡ tốn pin).
-- 53 người qua đường dùng chung 6 mẫu, nên đôi khi thấy hai người giống nhau đứng gần nhau.
+- Người qua đường trên phố còn dùng chung ít mẫu; bốn mẫu mới (`passer.g`–`j`) chỉ xuất hiện ở nơi stage đặt vào.
 - Người chơi chưa có mẫu ngoại hình để chọn (đề xuất: 4 kiểu tóc, 4 màu da, 6 màu áo).
