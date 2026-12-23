@@ -53,3 +53,12 @@
 - Chữ Hàn của 18 câu thoại và 3 dòng giao diện chờ chủ game soát. Đổi font Hàn phải cắt lại mẩu font 3 chữ của nút "한국어" trong `walk.css`.
 - `python3 art/build.py` cần fontTools và brotli; máy chưa có thì cài vào môi trường riêng ngoài repo.
 - File gốc `art/fonts/Dongle-Regular.ttf` nặng 4,4 MB nằm trong repo, không vào bản phát hành.
+
+## Bổ sung ngày 23/12/2026 (chủ game thử bản rộng trên iPhone 14 Pro Max)
+
+Chủ game nói "mở rộng thêm 1 xíu nữa", rồi yêu cầu thêm zoom, **chỉ bằng chụm và mở ngón tay, không có nút + và −**.
+- Mặc định nhắm 16 ô ngang (430@3 từ 13,4 lên 16,1 ô; các cỡ khác không đổi).
+- Zoom theo nấc nguyên, khoảng 8 đến 27 ô ở 430@3; máy 320 px tối đa 20 ô. Nhớ mức đã chọn (`fangame.walk.zoom`). PC: phím `+`, `-` và lăn chuột. Code: `src/walk/touch.ts`, `src/walk/zoom.ts`.
+- Đổi hành vi: chạm nhanh khi một ngón khác đang tì chỉ thành lệnh đi lúc nhấc ngón.
+- Director tự chạy: 255 test, `smoke-walk.mjs` 0 lỗi (giờ dài hơn 10 phút, chạy nền), 65 ảnh 0 vi phạm, bản thử cũ đạt, tải 340 KB. Thêm 1 lượt ui-ux; qa không soát phần zoom.
+- Chưa thử chụm tay trên iPhone thật.

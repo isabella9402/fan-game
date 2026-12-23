@@ -47,6 +47,19 @@ export function zoomFor(across: number, view: number): number {
   return off(low + 1) < off(low) ? low + 1 : low;
 }
 
+/** How close and how far the player may go: about 8 and about 28 tiles across. */
+const CLOSEST_VIEW = 8 * 16;
+const FARTHEST_VIEW = 28 * 16;
+
+/** The lowest and highest zoom: whole numbers whose visible widths are nearest to those two. */
+export function zoomRange(across: number): [number, number] {
+  const nearest = (view: number) => {
+    const low = Math.max(1, Math.floor(across / view));
+    return Math.abs(across / (low + 1) - view) < Math.abs(across / low - view) ? low + 1 : low;
+  };
+  return [nearest(FARTHEST_VIEW), nearest(CLOSEST_VIEW)];
+}
+
 export function fitScreen(frameW: number, frameH: number, dpr: number, viewArtPx: number, insets: Insets): Screen {
   const zoom = zoomFor(frameW * dpr, viewArtPx);
   return {

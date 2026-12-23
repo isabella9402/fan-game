@@ -109,6 +109,18 @@ async function run(size) {
   await talkTo(page, 'leti');
   await shot(page, 'ko-bubble');
   await page.context().close();
+  // The farthest and closest levels, reached by the keys (nothing on screen does this).
+  page = await openWalk(browser, size, errors);
+  for (const [name, key] of [['widest', '-'], ['closest', '+']]) {
+    for (let i = 0; i < 12; i++) await page.keyboard.press(key);
+    console.log(`${tag} ${name}: zoom ${(await state(page)).zoom}, ${(await tilesAcross(page)).toFixed(1)} tiles`);
+    await shot(page, name);
+    await talkTo(page, 'tess');
+    await shot(page, `${name}-bubble`);
+    await page.evaluate(() => window.__walk.go(...window.__walk.spot('start')));
+    await page.waitForFunction(() => !window.__walk.state().moving, undefined, { timeout: 90_000 });
+  }
+  await page.context().close();
   // The first build's view, to compare.
   page = await openWalk(browser, size, errors, 'test=1&view=128');
   await shot(page, 'view-128');

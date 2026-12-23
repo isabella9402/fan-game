@@ -4,6 +4,7 @@ import { VIEW_ART_PX } from '../render/camera';
 import { askFont } from './font';
 import { startWalk } from './game';
 import { loadLang, saveLang, UI } from './strings';
+import { loadView, saveView } from './zoom';
 
 const query = new URLSearchParams(location.search);
 const number = (name: string) => {
@@ -26,6 +27,8 @@ export function Walk() {
   const keys = window.matchMedia('(pointer: fine)').matches;
 
   useEffect(() => {
+    // A view asked in the address is for this visit only: nothing is written over the player's own.
+    const asked = number('view');
     walk.current = startWalk(
       {
         stage: stage.current!,
@@ -37,7 +40,13 @@ export function Walk() {
         bubble: bubble.current!,
         fps: fps.current,
       },
-      { lang: loadLang(), view: number('view') ?? VIEW_ART_PX, crowd: number('crowd'), test: query.get('test') === '1' },
+      {
+        lang: loadLang(),
+        view: asked ?? loadView() ?? VIEW_ART_PX,
+        keep: asked ? undefined : saveView,
+        crowd: number('crowd'),
+        test: query.get('test') === '1',
+      },
     );
     return () => walk.current?.dispose();
   }, []);

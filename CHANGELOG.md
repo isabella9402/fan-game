@@ -1,6 +1,10 @@
 # Nhật ký thay đổi
 
-## Bản đi thử, nhìn rộng hơn (22/12/2026, chờ phát hành)
+## Zoom bằng ngón tay (23/12/2026, chờ phát hành)
+- Chụm hai ngón để nhìn rộng ra, mở hai ngón để nhìn gần lại; game nhớ mức đã chọn. PC dùng phím + và - hoặc lăn chuột.
+- Mặc định nhìn rộng thêm trên iPhone cỡ lớn: khoảng 16 ô ngang.
+
+## Bản đi thử, nhìn rộng hơn (đã phát hành 23/12/2026)
 - Nhìn rộng gần gấp đôi: khoảng 14 ô ngang thay vì 8.
 - Khu phố rộng gấp 4: phố nhà ở, phố quán ăn, quảng trường của fan, công viên có hồ, bến xe; 61 người.
 - Tiếng Hàn dùng font Dongle.

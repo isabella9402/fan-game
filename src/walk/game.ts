@@ -2,11 +2,12 @@
 // last two, and moves the bubble. Everything per frame stays out of React.
 import { collisionGrid } from '../world/grid';
 import { BUBBLES, CAST, createWorld, feet, frame, free, hit, STREET, tap, tick, TILE, type Dir, type Tap, type Tile, type World } from '../world';
-import { cameraFor, fitScreen, type Screen } from '../render/camera';
+import { cameraFor, fitScreen, zoomRange, type Screen } from '../render/camera';
 import { draw, loadArt, type Actor, type Art } from '../render/renderer';
 import { fontPending } from './font';
 import { DESKTOP, SIDEWAYS } from './media';
 import type { Lang } from './strings';
+import { fingers } from './touch';
 
 const STEP_MS = 1000 / 60;
 const KEYS: Record<string, Dir> = {
@@ -34,6 +35,8 @@ export interface Options {
   /** People besides the player; undefined: the cast's own count. */
   crowd: number | undefined;
   test: boolean;
+  /** Told of the view each time the player zooms. */
+  keep?: (view: number) => void;
 }
 
 export function startWalk(parts: Parts, options: Options) {
@@ -49,6 +52,10 @@ export function startWalk(parts: Parts, options: Options) {
   let lang = options.lang;
   const art: Art = loadArt(STREET);
   let screen: Screen | null = null;
+  /** Art pixels asked across; the player's zoom changes it. */
+  let view = options.view;
+  /** Device pixels across the frame. */
+  let across = 0;
   let camera: [number, number] = [0, 0];
   let marker: Tile | null = null;
   /** Where everyone was one step ago. */
@@ -81,7 +88,8 @@ export function startWalk(parts: Parts, options: Options) {
       height: `${h}px`,
     });
     box.classList.toggle('desktop', desktop);
-    screen = fitScreen(w, h, dpr, options.view, {
+    across = w * dpr;
+    screen = fitScreen(w, h, dpr, view, {
       top: top.offsetTop + top.offsetHeight,
       bottom: h - bottom.offsetTop,
     });
@@ -90,7 +98,25 @@ export function startWalk(parts: Parts, options: Options) {
     canvas.style.width = `${screen.width / dpr}px`;
     canvas.style.height = `${screen.height / dpr}px`;
     said = '';
-    render(1);
+    // Between the same two steps as the last frame: nobody hops when the size changes.
+    render(Math.min(1, acc / STEP_MS));
+  }
+
+  /** The levels of this screen, and wherever `?view=` has put it. */
+  function levels(): [number, number] {
+    const [low, high] = zoomRange(across);
+    return [Math.min(low, screen!.zoom), Math.max(high, screen!.zoom)];
+  }
+
+  function step(by: 1 | -1): boolean {
+    if (!screen) return false;
+    const [low, high] = levels();
+    const zoom = screen.zoom + by;
+    if (zoom < low || zoom > high) return false;
+    view = across / zoom;
+    options.keep?.(view);
+    layout();
+    return true;
   }
 
   // ---------- drawing ----------
@@ -178,11 +204,34 @@ export function startWalk(parts: Parts, options: Options) {
     tap(world, what);
   }
 
-  /** One order by tap or test: the marker is in the very next frame. Time is not touched. */
-  function order(what: Tap) {
-    walkTo(what);
+  /**
+   * One order by tap or test: the marker is in the very next frame. Time is not touched. Returns
+   * the way back, for the finger that turns out to be half of a pinch: an earlier walk goes on,
+   * a player who was standing stops after the step she is in.
+   */
+  function order(what: Tap): () => void {
+    const walked = world;
     const { player } = world;
+    const was = {
+      to: player.path.at(-1) ?? player.next,
+      target: world.target,
+      marker,
+      bubble: world.bubble,
+      gone: hint.classList.contains('gone'),
+    };
+    walkTo(what);
     marker = player.path.at(-1) ?? player.next;
+    return () => {
+      if (world !== walked) return;
+      if (was.to) tap(world, was.target ? { kind: 'person', id: was.target } : { kind: 'walk', tile: was.to });
+      else {
+        player.path.length = 0;
+        world.target = null;
+      }
+      marker = was.to ? was.marker : null;
+      world.bubble = was.bubble;
+      hint.classList.toggle('gone', was.gone);
+    };
   }
 
   function talkNearby() {
@@ -254,25 +303,29 @@ export function startWalk(parts: Parts, options: Options) {
       cancelAnimationFrame(raf);
       raf = 0;
       held.length = 0;
+      touch.letGo();
     }
   }
 
   // ---------- input ----------
 
-  function pointer(e: PointerEvent) {
-    e.preventDefault();
-    // A button left focused would take the next Space.
-    (document.activeElement as HTMLElement | null)?.blur();
-    // Every finger that lands is a tap, whatever else is resting on the screen.
-    if (e.button > 0 || !screen || !raf) return;
+  /** A place on the page, as an order. */
+  function aim(clientX: number, clientY: number): Tap | undefined {
+    if (!screen || !raf) return;
     const rect = canvas.getBoundingClientRect();
-    const x = ((e.clientX - rect.left) * screen.dpr + camera[0]) / screen.zoom;
-    const y = ((e.clientY - rect.top) * screen.dpr + camera[1]) / screen.zoom;
-    order(hit(world, x, y, screen.zoom / screen.dpr));
+    const x = ((clientX - rect.left) * screen.dpr + camera[0]) / screen.zoom;
+    const y = ((clientY - rect.top) * screen.dpr + camera[1]) / screen.zoom;
+    return hit(world, x, y, screen.zoom / screen.dpr);
   }
+  const touch = fingers(canvas, { aim, order, zoom: () => screen?.zoom ?? 1, step });
 
   function keydown(e: KeyboardEvent) {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === '+' || e.key === '=' || e.key === '-' || e.key === '_') {
+      e.preventDefault();
+      step(e.key === '+' || e.key === '=' ? 1 : -1);
+      return;
+    }
     const dir = KEYS[e.code];
     if (dir) {
       e.preventDefault();
@@ -294,14 +347,12 @@ export function startWalk(parts: Parts, options: Options) {
     if (at >= 0) held.splice(at, 1);
   }
   const letGo = () => (held.length = 0);
-  // iOS still pinches and drags the page without these.
+  // iOS still drags the page without this.
   const still = (e: Event) => e.preventDefault();
 
-  canvas.addEventListener('pointerdown', pointer);
   window.addEventListener('keydown', keydown);
   window.addEventListener('keyup', keyup);
   window.addEventListener('blur', letGo);
-  document.addEventListener('gesturestart', still);
   stage.addEventListener('touchmove', still, { passive: false });
   document.addEventListener('visibilitychange', setRunning);
   sideways.addEventListener('change', setRunning);
@@ -326,6 +377,7 @@ export function startWalk(parts: Parts, options: Options) {
           frames,
           lang,
           zoom: screen?.zoom,
+          levels: screen && levels(),
           /** What the screen shows of the map, in device pixels. */
           view: screen && {
             x: camera[0],
@@ -345,6 +397,15 @@ export function startWalk(parts: Parts, options: Options) {
           bubble: world.bubble && { who: world.bubble.who, line: world.bubble.line, side: world.bubble.side },
           art: { ground: !!art.ground, over: !!art.over, people: !!art.people },
         }),
+        /** Average cost of drawing one frame, the pixels read back so the work is really done. */
+        drawMs: (times: number) => {
+          const from = performance.now();
+          for (let i = 0; i < times; i++) {
+            render(1);
+            ctx.getImageData(0, 0, 1, 1);
+          }
+          return (performance.now() - from) / times;
+        },
         spot: (name: string) => STREET.spots[name],
         spots: () => STREET.spots,
         cast: () => world.people.map((w) => w.id),
@@ -378,11 +439,10 @@ export function startWalk(parts: Parts, options: Options) {
       setRunning();
       observer.disconnect();
       document.fonts.removeEventListener('loadingdone', resize);
-      canvas.removeEventListener('pointerdown', pointer);
+      touch.dispose();
       window.removeEventListener('keydown', keydown);
       window.removeEventListener('keyup', keyup);
       window.removeEventListener('blur', letGo);
-      document.removeEventListener('gesturestart', still);
       stage.removeEventListener('touchmove', still);
       document.removeEventListener('visibilitychange', setRunning);
       sideways.removeEventListener('change', setRunning);

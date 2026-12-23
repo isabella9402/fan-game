@@ -111,7 +111,7 @@ async function desktop() {
 
 /** The whole-number zoom at the sizes the design names. */
 async function zooms() {
-  const table = [[320, 568, 2, 3], [375, 667, 2, 3], [375, 812, 3, 5], [390, 844, 3, 5], [430, 932, 3, 6], [1280, 800, 1, 2]];
+  const table = [[320, 568, 2, 3], [375, 667, 2, 3], [375, 812, 3, 5], [390, 844, 3, 5], [430, 932, 3, 5], [1280, 800, 1, 2]];
   const seen = [];
   for (const [width, height, dpr, zoom] of table) {
     const page = await openWalk(browser, { width, height, dpr }, errors);
@@ -216,10 +216,14 @@ async function cards() {
   const touch = (type, points) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: points.map(([x, y, id]) => ({ x, y, id })) });
   await touch('touchStart', [[20, 700, 1]]);
   await still(page);
+  await page.waitForTimeout(700);
   const there = await openTile(page, 3);
   await touch('touchStart', [[20, 700, 1], [there.x, there.y, 2]]);
+  await page.waitForTimeout(80);
+  // Given when the second finger lifts: until then it could be half of a pinch.
+  await touch('touchEnd', [[there.x, there.y, 2]]);
   await page.waitForTimeout(100);
-  assert.ok((await state(page)).moving, 'second finger');
+  assert.ok((await state(page)).moving, 'a quick tap beside a resting finger');
   await touch('touchEnd', []);
   assert.equal(await page.evaluate(() => visualViewport.scale), 1);
   await page.context().close();
@@ -255,13 +259,17 @@ async function nearMiss() {
  */
 async function edges() {
   const under = [];
-  for (const [size, query] of [[SIZES[1], 'test=1'], [SIZES[0], 'test=1'], [SIZES[4], 'test=1'], [SIZES[2], 'test=1&view=292'], [SIZES[3], 'test=1']]) {
+  const visits = [[SIZES[1], 'test=1'], [SIZES[0], 'test=1'], [SIZES[4], 'test=1'], [SIZES[2], 'test=1&view=292'], [SIZES[3], 'test=1']];
+  // The farthest and the closest level, by the keys.
+  for (const size of [SIZES[2], SIZES[0], SIZES[3]]) for (const key of ['-', '+']) visits.push([size, 'test=1', key]);
+  for (const [size, query, key] of visits) {
     const page = await openWalk(browser, size, errors, query);
+    if (key) await toEnd(page, key);
     const [cols, rows] = (await state(page)).map;
     for (const [x, y] of [[cols >> 1, rows - 1], [0, rows - 1], [cols - 1, rows - 1], [cols - 1, 0], [0, 0]]) {
       await goTile(page, x, y);
       const { view, tile } = await state(page);
-      const where = `${size.width}x${size.height} ${query} at ${tile}`;
+      const where = `${size.width}x${size.height} ${query} ${key ?? ''} at ${tile}`;
       assert.ok(view.x >= 0 && view.y >= 0 && view.x + view.width <= view.mapWidth && view.y + view.height <= view.mapHeight + 120 * size.dpr,
         `${where}: ${JSON.stringify(view)}`);
       (await covered(page)).forEach((c) => under.push(`${where}: ${c}`));
@@ -459,6 +467,240 @@ async function koreanFont() {
   console.log('qa: Korean font only on request; blocked or 2 s late, HUD and buttons keep their boxes; the bubble waits 300 ms at most');
 }
 
+// ---------- zoom ----------
+
+const zoomOf = async (page) => (await state(page)).zoom;
+
+async function toEnd(page, key) {
+  for (let i = 0; i < 12; i++) await page.keyboard.press(key);
+}
+
+/** Real fingers on the glass, as [x, y, id]. `put` and `move` list every finger down. */
+async function hands(page) {
+  const cdp = await page.context().newCDPSession(page);
+  const send = (type, fingers) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: fingers.map(([x, y, id]) => ({ x, y, id })) });
+  return {
+    put: (...fingers) => send('touchStart', fingers),
+    move: (...fingers) => send('touchMove', fingers),
+    up: (finger) => send('touchEnd', [finger]),
+    lift: () => send('touchEnd', []),
+  };
+}
+
+/** Two fingers either side of (x, y), from one gap to another in small moves. */
+async function pinch(page, hand, [x, y], from, to, { late = 0, lift = true } = {}) {
+  const at = (gap) => [[x - gap / 2, y, 1], [x + gap / 2, y, 2]];
+  const [a, b] = at(from);
+  await hand.put(a);
+  if (late) await page.waitForTimeout(late);
+  await hand.put(a, b);
+  for (let i = 1; i <= 16; i++) {
+    await hand.move(...at(from + ((to - from) * i) / 16));
+    await page.waitForTimeout(16);
+  }
+  if (lift) await hand.lift();
+}
+
+const apart = (a, b) => Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]);
+const scale = (page) => page.evaluate(() => visualViewport.scale);
+
+async function pinching() {
+  const page = await openWalk(browser, SIZES[2], errors);
+  const hand = await hands(page);
+  const start = (await state(page)).tile;
+  const [low, high] = (await state(page)).levels;
+  const first = await zoomOf(page);
+  assert.deepEqual([low, first, high], [3, 5, 10]);
+  /** After a pinch: no order stands, and at most the step already begun was taken. */
+  const stayed = async (from, what) => {
+    await page.waitForTimeout(150);
+    await still(page);
+    const now = await state(page);
+    assert.ok(apart(now.tile, from) <= 1, `${what}: walked from ${from} to ${now.tile}`);
+    assert.equal(now.bubble, null, `${what}: talked`);
+    assert.equal(await scale(page), 1, `${what}: the page zoomed`);
+  };
+
+  // Spread: it answers while the fingers are still down, and crosses several levels.
+  await pinch(page, hand, [215, 520], 70, 320, { lift: false });
+  assert.equal(await zoomOf(page), high, 'spread, fingers still down');
+  await hand.lift();
+  await stayed(start, 'spread');
+  const then = (await state(page)).tile;
+  await pinch(page, hand, [215, 520], 340, 50);
+  assert.equal(await zoomOf(page), low, 'pinch in to the far end');
+  await stayed(then, 'pinch in');
+  // The second finger 300 ms late.
+  const still300 = (await state(page)).tile;
+  await pinch(page, hand, [215, 420], 80, 150, { late: 300 });
+  assert.ok((await zoomOf(page)) > low, 'a late second finger');
+  await page.waitForTimeout(150);
+  await still(page);
+  assert.ok(apart((await state(page)).tile, still300) <= 3, 'a late second finger only let her take a few steps');
+  await goTile(page, ...start);
+
+  // One finger lifts first; the other drags on, then lifts: nothing is ordered.
+  const from = (await state(page)).tile;
+  await pinch(page, hand, [215, 520], 90, 200, { lift: false });
+  await hand.up([315, 520, 2]);
+  await hand.move([60, 600, 1]);
+  await page.waitForTimeout(700);
+  await hand.lift();
+  await stayed(from, 'one finger first');
+
+  // Hysteresis: a gap wavering at a boundary changes the level once, not back and forth.
+  await toEnd(page, '-');
+  const seen = [];
+  await hand.put([115, 520, 1]);
+  await hand.put([115, 520, 1], [215, 520, 2]);
+  // From level 3 and a gap of 100, level 4 flips at a gap of 120.
+  for (const gap of [110, 118, 121, 118, 121, 117, 122, 115, 121]) {
+    await hand.move([115, 520, 1], [115 + gap, 520, 2]);
+    await page.waitForTimeout(30);
+    seen.push(await zoomOf(page));
+  }
+  await hand.lift();
+  assert.deepEqual(seen, [3, 3, 4, 4, 4, 4, 4, 4, 4]);
+
+  // A finger on a person, far end and default: the talk it asked for is taken back.
+  await toEnd(page, '-');
+  await page.keyboard.press('+');
+  await page.keyboard.press('+');
+  await talkTo(page, 'tess');
+  await page.evaluate(() => window.__walk.go(...window.__walk.state().tile));
+  await page.waitForFunction(() => !window.__walk.state().bubble);
+  const beside = (await state(page)).tile;
+  const tess = await page.evaluate(() => window.__walk.personPoint('tess'));
+  await hand.put([tess.x, tess.y, 1]);
+  await page.waitForTimeout(60);
+  await hand.put([tess.x, tess.y, 1], [tess.x + 80, tess.y + 90, 2]);
+  await hand.move([tess.x - 30, tess.y - 30, 1], [tess.x + 110, tess.y + 130, 2]);
+  await hand.lift();
+  await stayed(beside, 'a finger on a person');
+
+  // A walk begun before the pinch goes on to where it was going.
+  const bus = await page.evaluate(() => window.__walk.spot('bus-stop'));
+  await page.evaluate((to) => window.__walk.go(...to), bus);
+  await page.waitForTimeout(600);
+  const clock = () => page.evaluate(() => ({ world: window.__walk.state().ms, wall: performance.now() }));
+  const a = await clock();
+  await pinch(page, hand, [215, 520], 80, 260);
+  await pinch(page, hand, [215, 520], 260, 80);
+  const b = await clock();
+  assert.ok(Math.abs((b.world - a.world) / (b.wall - a.wall) - 1) < 0.1, 'world time while pinching');
+  assert.ok((await state(page)).moving, 'the earlier walk goes on');
+  await page.waitForFunction(() => !window.__walk.state().moving, undefined, { timeout: 90_000 });
+  assert.ok(apart((await state(page)).tile, bus) <= 1, `arrived at the bus stop: ${(await state(page)).tile}`);
+
+  // From the HUD and the buttons: neither the page nor the street zooms.
+  const before = await zoomOf(page);
+  for (const what of ['.title', 'footer']) {
+    const [x, y] = middle(await page.locator(what).boundingBox());
+    await pinch(page, hand, [what === 'footer' ? 215 : x, y], what === 'footer' ? 330 : 60, what === 'footer' ? 120 : 300);
+    assert.equal(await scale(page), 1, `pinch on ${what}: page`);
+  }
+  assert.equal(await zoomOf(page), before, 'pinch on the HUD and buttons');
+  // Safari's own gestures are refused.
+  const let_through = await page.evaluate(() =>
+    ['gesturestart', 'gesturechange', 'gestureend'].filter((name) => document.querySelector('.title').dispatchEvent(new Event(name, { bubbles: true, cancelable: true }))),
+  );
+  assert.deepEqual(let_through, []);
+  await page.context().close();
+  console.log(`zoom: pinch ${low}..${high} live and both ways, late and uneven fingers, hysteresis, no order or talk, earlier walk kept, page never zooms`);
+}
+
+async function keysAndMemory() {
+  const desk = await openWalk(browser, SIZES[3], errors);
+  const levels = [await zoomOf(desk)];
+  for (const key of ['-', '-', '=', '+', '+', 'NumpadSubtract']) {
+    await desk.keyboard.press(key);
+    levels.push(await zoomOf(desk));
+  }
+  assert.deepEqual(levels, [2, 1, 1, 2, 3, 3, 2], 'keys');
+  await desk.mouse.move(640, 400);
+  for (const [dy, zoom] of [[-100, 3], [100, 2], [100, 1]]) {
+    await desk.mouse.wheel(0, dy);
+    await desk.waitForTimeout(250);
+    assert.equal(await zoomOf(desk), zoom, `wheel ${dy}`);
+  }
+  // A trackpad's stream of small moves is one step.
+  for (let i = 0; i < 12; i++) await desk.mouse.wheel(0, -8);
+  await desk.waitForTimeout(250);
+  assert.equal(await zoomOf(desk), 2, 'trackpad');
+  assert.ok(await desk.evaluate(() => document.querySelector('canvas').dispatchEvent(new WheelEvent('wheel', { ctrlKey: true, deltaY: 100, cancelable: true }))), 'ctrl+wheel is the browser\'s');
+  assert.equal(await zoomOf(desk), 2);
+  assert.equal(await desk.locator('button').count(), 2, 'nothing added on screen');
+  await desk.context().close();
+
+  const page = await openWalk(browser, SIZES[2], errors);
+  await page.keyboard.press('-');
+  const stored = () => page.evaluate(() => localStorage.getItem('fangame.walk.zoom'));
+  const chosen = await stored();
+  assert.equal(Number(chosen), 1290 / 4 / 16);
+  await page.reload();
+  await ready(page);
+  assert.equal(await zoomOf(page), 4, 'remembered');
+  // Another screen: about as many tiles, not the same whole number.
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.waitForFunction(() => window.__walk.state().view.width < 1100);
+  assert.ok(Math.abs((await tilesAcross(page)) - Number(chosen)) < 8);
+  await page.setViewportSize({ width: 430, height: 932 });
+  await page.waitForFunction(() => window.__walk.state().zoom === 4);
+  await page.goto(`${BASE}walk.html?test=1&view=128`);
+  await ready(page);
+  assert.equal(await zoomOf(page), 10, '?view= overrides');
+  await page.keyboard.press('-');
+  assert.equal(await zoomOf(page), 9);
+  assert.equal(await stored(), chosen, '?view= does not write over the choice');
+  await page.context().close();
+
+  const none = await openWalk(browser, SIZES[1], errors, 'test=1', {
+    before: (p) => p.addInitScript(() => {
+      Storage.prototype.getItem = Storage.prototype.setItem = () => {
+        throw new Error('blocked');
+      };
+    }),
+  });
+  await none.keyboard.press('-');
+  assert.equal(await zoomOf(none), 4, 'without storage');
+  await none.context().close();
+  console.log('zoom: keys, wheel notches and trackpad, ctrl+wheel left alone, remembered, ?view= for one visit, no storage');
+}
+
+/** A bubble follows the zoom; small people can still be tapped; what a frame costs. */
+async function zoomedViews() {
+  for (const size of [SIZES[2], SIZES[0]]) {
+    const page = await openWalk(browser, size, errors);
+    await talkTo(page, 'tess');
+    for (const key of ['-', '+', '-']) {
+      await page.keyboard.press(key);
+      await page.locator('.bubble:not([hidden])').waitFor();
+      const tip = await page.evaluate(() => {
+        const el = document.querySelector('.bubble');
+        return el.getBoundingClientRect().left + parseFloat(el.style.getPropertyValue('--tail'));
+      });
+      const head = await page.evaluate(() => window.__walk.personPoint('tess'));
+      assert.ok(Math.abs(tip - head.x) <= 3, `${size.width} after ${key}: tail at ${tip}, speaker at ${head.x}`);
+    }
+    const cost = [];
+    for (const [name, key] of [['closest', '+'], ['widest', '-']]) {
+      await toEnd(page, key);
+      cost.push(`${name} ${(await page.evaluate(() => window.__walk.drawMs(120))).toFixed(2)}`);
+    }
+    const { zoom, dpr } = await state(page);
+    await page.evaluate(() => window.__walk.go(...window.__walk.state().tile));
+    await page.waitForFunction(() => !window.__walk.state().bubble);
+    const tess = await page.evaluate(() => window.__walk.personPoint('tess'));
+    await page.touchscreen.tap(tess.x, tess.y);
+    await page.waitForFunction(() => window.__walk.state().bubble?.who === 'tess');
+    await page.keyboard.press('+');
+    await page.keyboard.press('+');
+    cost.push(`default ${(await page.evaluate(() => window.__walk.drawMs(120))).toFixed(2)}`);
+    console.log(`zoom ${size.width}@${size.dpr}: widest x${zoom}, a 26x40 art px person is ${(26 * zoom) / dpr}x${(40 * zoom) / dpr} CSS px and takes a tap; ms per frame here: ${cost.join(', ')}`);
+    await page.context().close();
+  }
+}
+
 async function shortWindow() {
   const page = await openWalk(browser, { width: 911, height: 420, dpr: 1.5 }, errors, 'test=1', { touch: false });
   assert.ok((await state(page)).running);
@@ -470,7 +712,7 @@ async function shortWindow() {
 
 let failed = false;
 try {
-  for (const task of [phone, crowd, zooms, desktop, oldGame, tapRate, speech, nearMiss, cards, edges, network, keys, koreanFont, shortWindow]) await task();
+  for (const task of [phone, crowd, zooms, desktop, oldGame, tapRate, speech, nearMiss, cards, edges, network, keys, koreanFont, pinching, keysAndMemory, zoomedViews, shortWindow]) await task();
   assert.deepEqual(errors, [], 'page errors');
   console.log('smoke-walk: all passed, 0 page errors');
 } catch (e) {
