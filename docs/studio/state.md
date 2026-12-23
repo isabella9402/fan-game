@@ -44,6 +44,8 @@ Repo này chỉ chứa game đu idol. Tài liệu được viết ở giai đo�
 | 22/12 | Hình là pixel toàn bộ (thay "chibi pastel"); người chơi là fan nữ đu K-pop lâu năm; làm tiếng Hàn và hình ngay ở đợt 02 | Chủ game chốt sau khi mở bản ô xám |
 | 22/12 | Thể loại: thế giới pixel nhìn từ trên xuống, nhân vật đi lại, clear từng stage theo mốc đời fan; trượt thử thách là lỡ thật; app vé, chat, timeline đã làm thành điện thoại của nhân vật | Chủ game chốt sau khi thấy bản ô xám không phải game mình muốn |
 | 22/12 | Duyệt thiết kế mới: 8 stage theo mốc đời fan; phong cách pastel ấm; một khu phố liền nhau; fansign năm đầu ở Hàn, có sảnh fansign | Chủ game chọn sau khi xem ảnh ý tưởng |
+| 23/12 | Thoại, tranh phòng, tiệm và nhân vật stage 3: ráp vào game luôn, sửa chữ sau | Chủ game chọn |
+| 23/12 | Card thành viên kiểu mặt tả thực (hướng A, B) bị loại: "xấu quá". Đang thử idol chibi | Chủ game chọn; hướng chibi do director đề xuất |
 | 23/12 | Từ riêng của fandom không tự giải nghĩa; chạm vào từ mới mở nghĩa | Chủ game chọn |
 | 23/12 | Zoom chỉ bằng chụm và mở ngón tay, không có nút + và −; mặc định nhìn rộng thêm một nấc | Chủ game yêu cầu |
 | 22/12 | Tiếng Hàn dùng font Dongle (J trong bảng so 16 font); tiếng Anh giữ font pixel Galmuri11 (director tự quyết, chủ game đổi được) | Chủ game chọn |
