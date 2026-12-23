@@ -72,6 +72,26 @@ describe('the save of the new game', () => {
     },
   );
 
+  // A screen would read what is not there: a white page instead of the game.
+  const swap = {
+    kind: 'swap', target: 'card.raon.std', left: 3, at: null, result: null,
+    traders: [{ who: 'trader.1', have: 'card.raon.std', want: 'card.seoju.std', done: false }],
+  } as const;
+  it.each<[string, object]>([
+    ['an album with no draw', { queue: [{ t: 'album', flipped: 0 }], bias: 'raon' }],
+    ['a swap with no traders', { queue: [{ t: 'swap' }, { t: 'result' }], bias: 'raon' }],
+    ['a result with no swap', { queue: [{ t: 'result' }], bias: 'raon' }],
+    ['a swap with no bias', { queue: [{ t: 'swap' }], challenge: swap }],
+    ['a sign of nobody', { challenge: { ...swap, at: 'trader.6' } }],
+    ['a card that is not one', { challenge: { ...swap, traders: [{ ...swap.traders[0]!, have: 'card.nobody.std' }] } }],
+  ])('takes %s for a damaged save', (_, damage) => {
+    const raw = JSON.stringify({ ...fresh(1), ...damage });
+    const storage = memory({ [WORLD_SAVE_KEY]: raw });
+    const store = open(storage);
+    expect([store.getState().notice, storage.data.get(WORLD_CORRUPT_KEY)]).toEqual(['corrupt', raw]);
+    expect(store.getState().save.queue[0]).toMatchObject({ t: 'scene' });
+  });
+
   it('does not write over another tab that moved on', () => {
     const storage = memory();
     const first = open(storage);

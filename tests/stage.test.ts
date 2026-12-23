@@ -51,6 +51,24 @@ describe('the bot clears stage 3', () => {
     }
   }, 120_000);
 
+  it('with the side job left for the middle of the swap meet', () => {
+    for (const bias of MEMBERS) {
+      for (const swap of ['win', 'stop', 'wrong'] as const) {
+        const plan: Plan = { bias, swap, job: true, lateJob: true };
+        let inSwap = false;
+        const { save } = play(fresh(3), {
+          ...plan,
+          after: (s) => {
+            if (s.queue.some((t) => t.t === 'swap') && s.quests[`${stageId}.side`]?.done) inSwap = true;
+            return s;
+          },
+        });
+        expect(inSwap).toBe(true);
+        finished(save, plan);
+      }
+    }
+  }, 120_000);
+
   it('can play every scene but the ones that are only shown in a panel', () => {
     const played = new Set<string>();
     for (const bias of MEMBERS) {
@@ -202,7 +220,7 @@ describe('the rules', () => {
       const title = questsOf(swapping, game)[0]!.title.en;
       titles.add(`${pullOf(swapping)}: ${title}`);
     }
-    expect([...titles].sort()).toEqual(['bias: Trade for the {bias} preorder card', 'other: Trade your way to {bias}']);
+    expect([...titles].sort()).toEqual(['bias: Trade for the {bias} preorder card', "other: Trade up to {bias}'s album card"]);
   });
 
   it('names the two versions of a card apart, and fills the variables', () => {

@@ -15,7 +15,7 @@ Content: `STAGE3` from `src/content/stage.ts`; every helper takes it as `game`.
 | kind | show | actions |
 |---|---|---|
 | `roam` | the world, quest strip `questsOf`, pointers `guideOf`, HUD (`save.money`, `items`, `cards`) | `use` `exit` `at` `phone/*` |
-| `name` | text box (max `NAME_MAX`) | `name {name}` |
+| `name` | text box, no `maxLength` (it cuts emoji in half); button off while `cleanName(text)` is '' | `name {name}` |
 | `bias` | the five `members` | `bias {bias}` |
 | `dialogue` | `who`, `speakerName`, `text` or `choices` (`enabled`) | `next`, or `choose {choice}` |
 | `album` | three `cards`, `lines[i]` at flip i, `preorder`, `flipped` | `album/flip` ×3, `album/close` |
@@ -30,15 +30,20 @@ Quest titles and choice texts carry variables too.
 (yes, no or bye), `confirm` + Trade button when `canTrade` (`swap/trade`), Close (`swap/leave`).
 `swap/stop` gives up (ask first). It ends by itself on `swap/leave` once the target is in hand
 (won), or no trade is left or possible (missed). Losing the only chain does not end it early.
+People can still be talked to, and a side job offered and done; the swap stays as it was. The door
+is held: `exit` then plays `swap.leave` (the view turns to `dialogue`) and she does not move.
+`keptIn(save, game)` (`engine/stage`) says so beforehand, to skip the fade.
 
 **World:** `worldOf(save, game)` gives `{area, cast}` for `createWorld(area, cast, BUBBLES, seed)`;
 rebuild only when `worldKey` changes. On `arrived`: `arrival(save, game, event)` is the action (use,
 exit or null). Dispatch `at {area, x, y, dir}` when she stops, every 2 s while walking, and on
 `visibilitychange` and `pagehide`; do it before the arrival's action. Stop the loop unless `roam` or
-`swap`. A tap on someone with nothing to say does nothing. `guideOf`: `here` gets a "!", `offers` a
+`swap`. A tap on someone with nothing to say does nothing. `guideOf` also works while swapping (side
+job only), so draw its marks then too. `guideOf`: `here` gets a "!", `offers` a
 side job mark, `door` is the area to leave for (`doorTile`), `post` is waiting on the phone.
 
-**Phone:** posts `postVisible(save, game, id)`, text is `textPob` when `pullOf(save) === 'bias'`;
+**Phone:** list `feedOf(save, game)` as it comes (no sorting of your own): her unsent post, posts
+that appeared with the swap's result, then the rest. Text is `textPob` when `pullOf(save) === 'bias'`;
 `phone/post {id}` sends the `me` post. `chatState(save, game, id)`: `messages` and the `waiting`
 choice (`phone/choose {chat, line, choice}`). `phone/seen {id}` clears an unread mark (`save.seen`).
 

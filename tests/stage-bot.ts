@@ -23,8 +23,10 @@ export interface Plan {
   swap: 'win' | 'stop' | 'wrong';
   /** Takes the side job. */
   job: boolean;
-  /** Uses every person and thing once before moving on. */
+  /** Uses every person and thing once before moving on; in the swap meet also tries the door. */
   curious?: boolean;
+  /** Leaves the side job until the swap meet is on. */
+  lateJob?: boolean;
   walk?: boolean;
   /** Called after every action; what it returns is played on from. */
   after?: (save: WorldSave, action: StageAction) => WorldSave;
@@ -125,6 +127,23 @@ export function play(start: WorldSave, plan: Plan) {
         send(screen.flipped < 3 ? { type: 'album/flip' } : { type: 'album/close' });
         break;
       case 'swap': {
+        if (!screen.at) {
+          // Things to do besides trading: chat, the side job, a try at the door.
+          const wanted = [...(plan.curious ? ['tess', 'keeper', 'door'] : []), ...(plan.lateJob ? ['keeper', 'shop.shelf'] : [])];
+          const shelving = save.quests[`${stageId}.side`];
+          const extra = wanted.find((id) => !used.has(`swap ${id}`) && (id !== 'shop.shelf' || (shelving && !shelving.done)));
+          if (extra) {
+            used.add(`swap ${extra}`);
+            const action: StageAction = extra === 'door' ? { type: 'exit', to: 'town.street' } : { type: 'use', target: extra };
+            const before = save.challenge;
+            if (stageStep(save, action, game) !== save) {
+              send(action);
+              expect(save.challenge, `${extra} during the swap`).toEqual(before);
+              expect(save.at.area).toBe('town.shop');
+            }
+            break;
+          }
+        }
         if (screen.at) {
           const path = solve(save.challenge!, save.cards);
           const good = path?.[0] === screen.at.who;
@@ -147,7 +166,7 @@ export function play(start: WorldSave, plan: Plan) {
         const guide = guideOf(save, game);
         const around = [...castIn(save, game, save.at.area).map((c) => c.who as string), ...thingsIn(save, game, save.at.area).map((t) => t.id)];
         const unseen = plan.curious ? around.find((id) => !used.has(id) && !guide.here.includes(id)) : undefined;
-        const offer = plan.job ? guide.offers.find((id) => !guide.here.includes(id)) : undefined;
+        const offer = plan.job && !plan.lateJob ? guide.offers.find((id) => !guide.here.includes(id)) : undefined;
         if (unseen) {
           used.add(unseen);
           // Somebody with nothing to say answers nothing.

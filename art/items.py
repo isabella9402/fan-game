@@ -6,6 +6,7 @@ import random
 
 from PIL import Image, ImageChops, ImageDraw
 
+import backdrops
 import cards
 from pixel import Canvas, dark, light, mix, outline, rgb
 
@@ -182,7 +183,15 @@ def binder():
         c.line(x + 12, low - 6, right - 6, y + 12, (255, 255, 255, 110))
         c.rect(x + 6, low, POCKET[0] - 12, 1, col)
         slots.append([x + 4, y + 4])
-    return c.img, {"page": [0, 0, BW, BH]}, dict(zip(names, slots))
+    # sticker trăng nằm trên ô bias còn trống (kết cục lỡ card): cỡ bằng card nhỏ, đặt đúng chỗ card
+    note = Canvas(cards.W, cards.H)
+    note.ellipse(29, 62, 44, 44, (74, 44, 68, 60))                # bóng đổ
+    sticker(note, 26, 58)
+    out = Image.new("RGBA", (BW + cards.W, BH), (0, 0, 0, 0))
+    out.paste(c.img, (0, 0))
+    out.alpha_composite(outline(note.img, "#8d7cb8"), (BW, 0))
+    frames = {"page": [0, 0, BW, BH], "slot.sticker": [BW, 0, cards.W, cards.H]}
+    return out, frames, dict(zip(names, slots))
 
 
 # ---------- STAGE CLEAR ----------
@@ -435,6 +444,9 @@ def build(assets):
     save("binder", img, frames, slots=slots)
     save("clear", *clears(), cardAt=list(CARD_AT))
     save("icons", *icons(), stripSlice=6)
+    paths, entries = backdrops.build(folder)
+    outputs.extend(paths)
+    index.update(entries)
 
     path = folder / "index.json"
     path.write_text(json.dumps(index, separators=(",", ":")) + "\n", encoding="utf-8", newline="\n")

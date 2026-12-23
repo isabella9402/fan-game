@@ -1,8 +1,8 @@
 // What the screen and the world need, read from the save. Nothing here changes it.
-import { SPRITE_OF, type CardId, type ChoiceLine, type Line, type Quest, type Step } from './content';
+import { SPRITE_OF, type CardId, type ChoiceLine, type Line, type Post, type Quest, type Step } from './content';
 import type { TraderId, WorldSave } from './model';
 import {
-  activeQuests, affordable, castIn, choicesOf, currentLine, holds, offerOf, pullOf, stepOf,
+  activeQuests, affordable, castIn, choicesOf, currentLine, holds, offerOf, postVisible, pullOf, stepOf,
   thingsIn, type Game, type StageAction,
 } from './stage';
 import { parts, type Lang, type Part, type Text } from './text';
@@ -164,6 +164,15 @@ function traderPanel(save: WorldSave, game: Game, who: TraderId) {
   };
 }
 
+/**
+ * The timeline, in order: her own post while it waits to be sent, then what only appeared once the
+ * swap was decided, then the rest. Nothing moves when a post is read.
+ */
+export function feedOf(save: WorldSave, game: Game) {
+  const rank = (p: Post) => (p.account === 'me' && !save.seen.includes(p.id) ? 0 : p.when?.result ? 1 : p.account === 'me' ? 2 : 3);
+  return game.pack.phone.posts.filter((p) => postVisible(save, game, p.id)).sort((a, b) => rank(a) - rank(b));
+}
+
 /** The quest strip: main first. */
 export function questsOf(save: WorldSave, game: Game): { id: string; kind: Quest['kind']; title: Text; step: Step }[] {
   return activeQuests(save, game).map((q) => ({
@@ -194,7 +203,9 @@ function doorTowards(game: Game, from: string, to: string): string | null {
  */
 export function guideOf(save: WorldSave, game: Game) {
   const out = { here: [] as string[], offers: [] as string[], door: null as string | null, post: null as string | null };
-  if (save.queue.length) return out;
+  // In the swap meet only a side job is pointed at.
+  const swapping = save.queue[0]?.t === 'swap';
+  if (save.queue.length && !swapping) return out;
   const area = save.at.area;
   out.offers = castIn(save, game, area).filter((c) => offerOf(save, game, c.who)).map((c) => c.who);
   const areaOf = (step: Step) =>
@@ -205,6 +216,7 @@ export function guideOf(save: WorldSave, game: Game) {
         );
   // Side jobs first, so the main quest has the last word on the door.
   for (const quest of activeQuests(save, game).reverse()) {
+    if (swapping && quest.kind === 'main') continue;
     const step = stepOf(save, quest);
     if (step.do === 'phone') {
       out.post = step.target;
@@ -212,7 +224,7 @@ export function guideOf(save: WorldSave, game: Game) {
     }
     const where = areaOf(step);
     if (where === area) out.here.push(step.target);
-    else if (where) out.door = doorTowards(game, area, where) ?? out.door;
+    else if (where && !swapping) out.door = doorTowards(game, area, where) ?? out.door;
   }
   return out;
 }

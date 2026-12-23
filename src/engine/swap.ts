@@ -13,8 +13,9 @@ export const targetOf = (bias: MemberId, album: MemberId): CardId => `card.${bia
 /**
  * Six traders for a player holding three `album` cards and one `pob` card. One chain of exactly
  * three trades leads from one of those to the target. The other three traders are traps: two swap
- * a card the player holds for one nobody wants, and one shows the target but wants a card that
- * cannot be had. With three trades allowed, a single trap taken loses the target.
+ * for a card nobody wants, and one shows the target but wants a card that cannot be had. With three
+ * trades allowed, a single trap taken loses the target. Nobody offers the bias except as the target;
+ * when the albums gave the bias, her extras of him are wanted like any other card.
  */
 export function makeSwap(
   bias: MemberId,
@@ -41,14 +42,12 @@ export function makeSwap(
   const held: CardId[] = [`card.${draw.album}.std`, `card.${draw.pob}.pob`];
   const [start, other] = shuffle(held) as [CardId, CardId];
   const [x1, x2, y, z, w] = shuffle(CARD_IDS.filter((c) => memberOf(c) !== bias && !held.includes(c))) as [CardId, CardId, CardId, CardId, CardId];
-  // The other version of the bias card, when she does not hold it, makes the most tempting trap.
-  const wrong: CardId = `card.${bias}.pob`;
   const offers: [want: CardId, have: CardId][] = [
     [start, x1],
     [x1, x2],
     [x2, target],
     [start, y],
-    [other, target === wrong ? z : wrong],
+    [other, z],
     [w, target],
   ];
   const seats = shuffle(offers);

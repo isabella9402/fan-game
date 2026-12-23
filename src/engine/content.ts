@@ -126,6 +126,8 @@ export interface Stage {
     confirm: string;
     won: string;
     missed: string;
+    /** Played when she makes for the door while the swap is on; she stays. */
+    leave?: string;
     /** `talk` is a scene with the lines `sign`, `yes`, `no`, `bye`. */
     traders: { who: (typeof TRADERS)[number]; talk: string }[];
   };

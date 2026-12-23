@@ -25,7 +25,7 @@
   },
   "ui.bias.ok": {
     "en": "It's him",
-    "ko": "얘야"
+    "ko": "얘다"
   },
   "ui.open": {
     "en": "Tear the seal",
@@ -57,7 +57,7 @@
   },
   "ui.want": {
     "en": "WANT",
-    "ko": "원해요"
+    "ko": "구해요"
   },
   "ui.trades.left": {
     "en": "Trades left: {n}",
@@ -85,7 +85,7 @@
   },
   "ui.feed": {
     "en": "Timeline",
-    "ko": "타임라인"
+    "ko": "탐라"
   },
   "ui.chat": {
     "en": "Messages",
@@ -178,5 +178,9 @@
   "name.stranger.3": {
     "en": "Stranger",
     "ko": "모르는 분"
+  },
+  "ui.std": {
+    "en": "Album card",
+    "ko": "앨범 포카"
   }
 }

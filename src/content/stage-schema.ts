@@ -108,6 +108,7 @@ export const stageSchema = z.strictObject({
     confirm: id,
     won: id,
     missed: id,
+    leave: id.optional(),
     traders: z.array(z.strictObject({ who: z.enum(TRADERS), talk: id })).length(TRADERS.length),
   }),
   clear: z.strictObject({ won: text, wonPob: text.optional(), missed: text, next: text }),
@@ -226,7 +227,7 @@ export function problems(pack: Pack, areas: readonly AreaData[]): string[] {
   }
 
   const challenge = stage.challenge;
-  for (const key of ['intro', 'introPob', 'confirm', 'won', 'missed'] as const) scene('challenge', challenge[key]);
+  for (const key of ['intro', 'introPob', 'confirm', 'won', 'missed', 'leave'] as const) scene('challenge', challenge[key]);
   for (const t of challenge.traders) {
     const found = scene(t.who, t.talk);
     if (!found) continue;

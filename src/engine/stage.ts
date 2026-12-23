@@ -9,7 +9,8 @@ import {
   type Quest, type Scene, type Step, type When,
 } from './content';
 import { newWorldSave, type Dir, type Todo, type WorldSave } from './model';
-import { BOND_MAX, NAME_MAX } from './balance';
+import { BOND_MAX } from './balance';
+import { cleanName } from './name';
 import { collisionGrid, walkable, type Grid } from '../world/grid';
 import type { AreaData, Tile } from '../world/types';
 
@@ -122,6 +123,15 @@ export const thingsIn = (save: WorldSave, game: Game, area: string) => {
   return game.pack.stage.things.filter((t) => props.has(t.id) && holds(save, game, t.when));
 };
 
+/** The swap meet is on and she is where it is: the door stays shut until it ends. */
+export function keptIn(save: WorldSave, game: Game): boolean {
+  const { traders } = game.pack.stage.challenge;
+  return (
+    save.queue.some((t) => t.t === 'swap') &&
+    game.pack.stage.cast.some((c) => c.area === save.at.area && traders.some((t) => t.who === c.who))
+  );
+}
+
 /** A side job this person has to offer, not yet taken. */
 export const offerOf = (save: WorldSave, game: Game, who: string): Quest | undefined =>
   game.pack.stage.quests.find((q) => {
@@ -212,18 +222,22 @@ function openAlbums(save: WorldSave) {
   addCount(save, `card.${pob}.pob`, 1);
 }
 
-/** Does the current step of `quest`: what it shows first, then what finishes it. */
+/**
+ * Does the current step of `quest`: what it shows first, then what finishes it. It goes in front of
+ * whatever is waiting, so a side job can be done in the middle of the swap meet.
+ */
 function perform(save: WorldSave, game: Game, quest: Quest) {
   const step = stepOf(save, quest);
   if (step.cost !== undefined && save.money < step.cost) {
-    if (step.short) save.queue.push(sceneTodo(step.short));
+    if (step.short) save.queue.unshift(sceneTodo(step.short));
     return;
   }
-  if (step.scene) save.queue.push(sceneTodo(step.scene));
+  const todo: Todo[] = [];
+  if (step.scene) todo.push(sceneTodo(step.scene));
   if (step.open === 'album') {
     if (!save.draw) openAlbums(save);
     const { album } = game.pack.stage;
-    save.queue.push({ t: 'album', flipped: 0 }, sceneTodo(pullOf(save) === 'bias' ? album.hit : album.same));
+    todo.push({ t: 'album', flipped: 0 }, sceneTodo(pullOf(save) === 'bias' ? album.hit : album.same));
   }
   if (step.open === 'swap') {
     const { challenge } = game.pack.stage;
@@ -231,9 +245,9 @@ function perform(save: WorldSave, game: Game, quest: Quest) {
     save.challenge = swap;
     save.rng = rng;
     save.stage.phase = 'challenge';
-    save.queue.push(sceneTodo(pullOf(save) === 'bias' ? challenge.introPob : challenge.intro), { t: 'swap' }, { t: 'result' });
+    todo.push(sceneTodo(pullOf(save) === 'bias' ? challenge.introPob : challenge.intro), { t: 'swap' }, { t: 'result' });
   }
-  save.queue.push({ t: 'done', quest: quest.id });
+  save.queue.unshift(...todo, { t: 'done', quest: quest.id });
 }
 
 function finishStep(save: WorldSave, game: Game, id: string) {
@@ -338,8 +352,7 @@ function act(save: WorldSave, game: Game, action: StageAction): boolean {
 
   switch (action.type) {
     case 'name': {
-      // Control characters and line breaks have no business in a name.
-      const name = [...action.name.replace(/[\p{Cc}\p{Cf}]/gu, '').trim()].slice(0, NAME_MAX).join('').trim();
+      const name = cleanName(action.name);
       if (head?.t !== 'name' || !name) return false;
       save.player.name = name;
       save.queue.shift();
@@ -391,17 +404,20 @@ function act(save: WorldSave, game: Game, action: StageAction): boolean {
         }
       }
       const quest = activeQuests(save, game).find((q) => {
+        // In the swap meet the main step is already being done; a side job can still be.
+        if (!free && q.kind !== 'side') return false;
         const step = stepOf(save, q);
         if (step.do === 'carry' && step.item && !countOf(save, step.item)) return false;
         return (step.do === 'talk' || step.do === 'use' || step.do === 'carry') && step.target === action.target;
       });
-      if (quest && free) {
+      if (quest) {
         perform(save, game, quest);
         return true;
       }
       const offer = person && offerOf(save, game, person.who);
       const scene = offer?.offer ?? person?.talk ?? thing?.scene;
-      if (!scene) return false;
+      // Somebody with nothing to say just now says nothing.
+      if (!scene || !game.scenes.get(scene)?.lines.some((l) => shown(save, game, l))) return false;
       save.queue.unshift(sceneTodo(scene));
       return true;
     }
@@ -411,6 +427,13 @@ function act(save: WorldSave, game: Game, action: StageAction): boolean {
       const to = exit && game.areas[exit.to];
       const spot = exit && to?.spots[exit.spot];
       if (!to || !spot) return false;
+      if (keptIn(save, game)) {
+        // She stays; somebody says why.
+        const { leave } = game.pack.stage.challenge;
+        if (!leave || !game.scenes.has(leave)) return false;
+        save.queue.unshift(sceneTodo(leave));
+        return true;
+      }
       // Coming into a room one faces into it; coming out, the street.
       save.at = { area: to.id, x: spot[0], y: spot[1], dir: to.surround ? 'up' : 'down' };
       if (save.challenge) save.challenge.at = null;

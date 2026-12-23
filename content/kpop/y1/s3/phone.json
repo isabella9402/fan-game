@@ -1,16 +1,44 @@
 {
   "posts": [
     {
+      "id": "kpop.y1.s3.p.tess.miss",
+      "kind": "feed",
+      "account": "@tess_sleeves",
+      "text": {
+        "en": "[[wtt|WTT]] hunt for @{name}: one {bias}. empty slot, good home. tag me!!",
+        "ko": "[[[wtt|교환]]] @{name} 대신 {bias} 구해요. 좋은 집 보장, 태그!"
+      },
+      "textPob": {
+        "en": "[[wtt|WTT]] hunt for @{name}: {bias} preorder card. good home. tag me!!",
+        "ko": "[[[wtt|교환]]] @{name} 대신 {bias} 특전 구해요. 태그 주세요!"
+      },
+      "when": {
+        "result": "missed"
+      }
+    },
+    {
+      "id": "kpop.y1.s3.p.tess.won",
+      "kind": "feed",
+      "account": "@tess_sleeves",
+      "text": {
+        "en": "met @{name}. 2 years of typing, 1 cry by the clearance bin, 0 bent corners.",
+        "ko": "@{name} 실물 영접. 톡 2년, 매대 눈물 1회, 휨 0."
+      },
+      "when": {
+        "result": "won"
+      }
+    },
+    {
       "id": "kpop.y1.s3.p.trade",
       "kind": "trade",
       "account": "me",
       "text": {
-        "en": "[[wtt|WTT]]: have the extras from 3 albums, want {bias}. Meetup at the album shop only.",
-        "ko": "[[[wtt|교환]]] 3앨 중복 보유 / {bias} 원해요. 앨범샵 직거래만!"
+        "en": "[[wtt|WTT]]: have the extras from 3 albums, want {bias}'s album card. Album shop meetup only.",
+        "ko": "[[[wtt|교환]]] 3앨 중복 보유 / {bias} 앨범 포카 구해요. 앨범샵 직거래만!"
       },
       "textPob": {
         "en": "[[wtt|WTT]]: have my extras, want the {bias} preorder card. Meetup at the album shop only.",
-        "ko": "[[[wtt|교환]]] 중복 포카 보유 / {bias} 특전 원해요. 앨범샵 직거래만!"
+        "ko": "[[[wtt|교환]]] 중복 포카 보유 / {bias} 특전 구해요. 앨범샵 직거래만!"
       },
       "button": {
         "en": "Post",

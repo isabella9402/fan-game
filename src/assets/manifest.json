@@ -1,6 +1,7 @@
 {
   "note": "python art/build.py. sha256; .py .json .ts .txt are hashed with CRLF read as LF.",
   "inputs": {
+    "art/backdrops.py": "288c65d1596390defdb288bbf66c52a7334f2a1c1c0bb831134add31624b5367",
     "art/build.py": "3c5931eb2ec8b22ed253a9d16fa5f6be53325e23123560e16ffee0c9d5ac9551",
     "art/cards.py": "13c739fd26737d3f3a31965ee6c70fd171c7ecfb898c3cad4b374476ccc342a1",
     "art/chars.py": "272acd123ddc802acf1121c4c45cf1b338bbbf7e5d37c8a3607dd6245326c3a2",
@@ -9,7 +10,7 @@
     "art/fronts_town.py": "7c4589bd08612e4db16ba69e81571ca1e4a685347c91f18868b3fdd58bf821c0",
     "art/ground.py": "ba381809a554f0ccb4b455e03ff94b26b80549acada90cda4b69ede23e88167f",
     "art/interiors.py": "69c0650f01fba4fed4f26fb622bc7ce40dd4216e51a9e916e2f78e2b87d4eb4a",
-    "art/items.py": "d1ffa74d82f798d9f2b350352302d66e9f68ca0e7ab7f63724a15c1c4bdf5d92",
+    "art/items.py": "164e995e7768d8c4f94c9cbd0925a21f11457047f0eba59935a8616691f5d639",
     "art/pixel.py": "fa6cb80a6faa014e747925147e0bc930fd038e0c2f361d554c6128dd0bdaa812",
     "art/props.py": "ddd86b0604fbc9fcc88f75f987d24e3ca8b6be99001d30e87e68535c4953c9f0",
     "art/props_town.py": "08d661c67f6d85e5895530284303ab3cae409516fea3cb7c5ec235acc527c4c5",
@@ -19,15 +20,15 @@
     "art/fonts/LICENSE-Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1",
     "content/areas/home.room.json": "bc9f9ed5594f17d465af1c12d2fabc73a79f4b08a83cbeb4c60313c25ad1b101",
     "content/areas/town.shop.json": "0fcdc3735accd1974bb00d8232f7e5dd380863a76f94368cf0029187fc3a0ced",
-    "content/areas/town.street.json": "1c56b1c5121fe3d167c42d7d1bfce89f9d656241961d6a1118e4b76087bd239f",
+    "content/areas/town.street.json": "4fdc83d1f9633fca3dcaca051fc9201fcfee484b8ef326088ad9f7f2e4d6ef23",
     "content/walk/bubbles.json": "deb0fa5eaca2c7a35592b8dd3312fcc37b0b64030a0dff16d2d23989f98d21bb",
-    "content/ui.json": "71967e0d2111c54b6c02113cd717f14cc2298f8e664f09139c9aa1a9688a6114",
+    "content/ui.json": "559c4fd6adbf4d673de8ec6e92d795fcd13f81f2fa77530f19b777529c22a299",
     "content/terms.json": "283dc336032aaa337c48caa9f5b2bf4c4a51a6e4b6425b831c30d52bd12df1b0",
     "src/walk/strings.ts": "7a19907f72eba90f40bc0c5dde7b5e9aba2fa341e008e463a2da7097acb1293e",
-    "src/game/strings.ts": "65ff5f4bdcada11902579ca556f71af6336c95fbf53a096a4659171af5501e77",
-    "content/kpop/y1/s3/phone.json": "4d46a2eecca57e9e19145c7ffb0638ffe406f33f4d26dfa5287515180af986e0",
-    "content/kpop/y1/s3/scenes.json": "e742afa86e6d277a4ff7a62867d6fa163e19359825aa5e52543c43e969e617ed",
-    "content/kpop/y1/s3/stage.json": "a27767d96107712e2251c84b7e30c9bc0eb62c51b5e1b9017a6c291c2cdc81c8"
+    "src/game/strings.ts": "071d91b9204d3dd153e728b212d0f68b95a18e52ec34f6523ec6b521125816ee",
+    "content/kpop/y1/s3/phone.json": "e4fdaf1c431f845c0e198d88e1993893cf9df512c7500f74fbe818e42af98aeb",
+    "content/kpop/y1/s3/scenes.json": "97d4d2be94a45da270881facc777e9b96714d838b62646bd0a886041f835dbf2",
+    "content/kpop/y1/s3/stage.json": "22039bba146995cf96e6e201c344502e6022fba20db2978cac47ea33a127b69a"
   },
   "outputs": {
     "src/assets/chars/street.png": "bee6c8fae1ef2eeb9db0f1dfc3e4f994c995c3543fd13de1722b00cdc5973581",
@@ -35,20 +36,22 @@
     "src/assets/area/home.room.over.png": "889e0432d4355aebdb8188a843cd51c0c7d71f1f40310e8093b664a46a91a201",
     "src/assets/area/town.shop.png": "642b3e72e73581bbc2a2cb4362acbe2c83d8be69522e9b4bb4841b365d0d7dd1",
     "src/assets/area/town.shop.over.png": "a18fab2ce4e71b3f87147ada854ff533db37c662cef87d449573fe513632dfc2",
-    "src/assets/area/town.street.png": "62f7aa8b98851ac44284d8b93a1e20c0b098d0c2d6d7e393ceb299d2795b64bb",
-    "src/assets/area/town.street.over.png": "952ed4c7efac8ca051597d9c00b727f5f9c9fadea0ce83be9ae526a784d8a534",
+    "src/assets/area/town.street.png": "6f601d734e80af76aaa4ce9370b2c798506674dc8e7396f7bbe4ad32b1bd4cfb",
+    "src/assets/area/town.street.over.png": "0489bbde6664939b21ae4d51914011954e390aca5fcfab4844c8eddd0ff54732",
     "src/assets/s3/cards.large.png": "2205419dc0f2c1433ad4b389807266c06a1f241ba6673f80bc710e3209b10493",
     "src/assets/s3/cards.small.png": "42236aaca8e7b9aeadd8838f3ce770236868d9118ebbc1da29a22e032a0450ec",
     "src/assets/s3/covers.large.png": "8d1078c090aac27a1c659106245f5dcc55da3981e1541ae23396e8bd73a8d1b8",
     "src/assets/s3/covers.small.png": "8728fafbad023deb18e7ee367a5ce84325a3c03e017400b75213c710a4b94df9",
     "src/assets/s3/album.png": "26f1a1947b98f77cefd989a5611dd7a889a14043ff1cc0052490bdc1fe9a9788",
-    "src/assets/s3/binder.png": "a3739e0b4ac7712014b536e4101c3040d9b2c033d0f64f675c5798d0538ca168",
+    "src/assets/s3/binder.png": "85abfb717e4503b91d3143d0a5c82c8839ffa3f8db8501fd6f01493a138bb674",
     "src/assets/s3/clear.png": "99df0caa3e033fcd95407925657ba0be8910b4832d5be96d6246352ba510b485",
     "src/assets/s3/icons.png": "da3b1d004385fd4ca784fe0529cc4cb16bcc91d408fc7e2c80bd4fe774756afa",
-    "src/assets/s3/index.json": "24ec1e048129f8749e92bbb37944d3f004948b1a13f85e65798b21483e231565",
+    "src/assets/s3/backdrop.home.room.png": "74fa0bca384ece4617ed81d465e8d8dcdfd0d6b133078c48aec3c6332cd10b2b",
+    "src/assets/s3/backdrop.town.shop.png": "648f9b113171aff0dd39a0f7db4710ed60cb28e72da8f130afecb8a09dc23582",
+    "src/assets/s3/index.json": "dbff2ff7c23392bd6848b5444dfdb4d4de297a585ccee238e9794bdcb7eaf35a",
     "src/assets/s3/room.png": "c60a878a5c9d8eb2d44c6a4ad7856c3cab53158479c7423114ce29596c841c34",
     "src/assets/s3/room.json": "ea55e6b8a26ce58999b117fe859948e699b405ef92b05ee2e1a8d638152cb8b7",
-    "src/assets/fonts/galmuri11-walk.woff2": "78cc913c1b4b935f6ac2e07dc8c119ba84bc071bf3efcca0f7074b05ff6b3d70",
-    "src/assets/fonts/dongle-walk.woff2": "dff4d1a7cf4604aa5484fa47d16feafb65648e753a5dbe1a60fbcf8f0ff0966c"
+    "src/assets/fonts/galmuri11-walk.woff2": "7ab5e004b7907bebe5fba1e4bd7a33b7f8dcd732acc3803bc6de562c8b257483",
+    "src/assets/fonts/dongle-walk.woff2": "83387428a458e50f8ba082b87aa838c4fee102dd49cde3c388591a7e1a20cc94"
   }
 }

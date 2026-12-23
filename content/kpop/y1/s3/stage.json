@@ -111,7 +111,8 @@
       "area": "town.shop",
       "spot": "keeper",
       "from": "counter",
-      "facing": "down"
+      "facing": "down",
+      "talk": "keeper.talk"
     },
     {
       "who": "tess",
@@ -119,7 +120,8 @@
       "spot": "tess",
       "when": {
         "quest.q4": "done"
-      }
+      },
+      "talk": "tess.talk"
     },
     {
       "who": "stranger.1",
@@ -399,8 +401,8 @@
       "id": "kpop.y1.s3.q4",
       "kind": "main",
       "title": {
-        "en": "Answer the trade post",
-        "ko": "교환글 답멘 달기"
+        "en": "Post your trade",
+        "ko": "교환글 올리기"
       },
       "source": "Posting a trade offer on the timeline",
       "steps": [
@@ -436,8 +438,8 @@
       "id": "kpop.y1.s3.q6",
       "kind": "main",
       "title": {
-        "en": "Trade your way to {bias}",
-        "ko": "{bias}까지 교환하기"
+        "en": "Trade up to {bias}'s album card",
+        "ko": "{bias} 앨범 포카까지 교환하기"
       },
       "titlePob": {
         "en": "Trade for the {bias} preorder card",
@@ -505,6 +507,7 @@
     "confirm": "challenge.confirm",
     "won": "end.got",
     "missed": "end.miss",
+    "leave": "swap.leave",
     "traders": [
       {
         "who": "trader.1",

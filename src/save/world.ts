@@ -1,5 +1,5 @@
 // The pixel-world save. Same one rule as save.ts: never destroy stored data.
-import { MEMBERS } from '../engine/content';
+import { CARD_IDS, MEMBERS, TRADERS } from '../engine/content';
 import { WORLD_SAVE_KEY, WORLD_SAVE_VERSION, type WorldSave } from '../engine/model';
 import type { Store } from './save';
 
@@ -31,15 +31,29 @@ function isTodo(x: unknown): boolean {
   return ['name', 'bias', 'swap', 'result', 'clear'].includes(x.t as string);
 }
 
-const isSwap = (x: unknown) =>
-  isObj(x) &&
-  x.kind === 'swap' &&
-  isStr(x.target) &&
-  isNum(x.left) &&
-  (x.at === null || isStr(x.at)) &&
-  [null, 'won', 'missed'].includes(x.result as string | null) &&
-  Array.isArray(x.traders) &&
-  x.traders.every((t) => isObj(t) && isStr(t.who) && isStr(t.have) && isStr(t.want) && typeof t.done === 'boolean');
+const isCard = (x: unknown) => (CARD_IDS as readonly unknown[]).includes(x);
+
+function isSwap(x: unknown): boolean {
+  if (!isObj(x) || !Array.isArray(x.traders)) return false;
+  const who = x.traders.map((t) => (isObj(t) ? t.who : null));
+  return (
+    x.kind === 'swap' &&
+    isCard(x.target) &&
+    isNum(x.left) &&
+    (x.at === null || who.includes(x.at)) &&
+    [null, 'won', 'missed'].includes(x.result as string | null) &&
+    x.traders.every(
+      (t) => isObj(t) && (TRADERS as readonly unknown[]).includes(t.who) && isCard(t.have) && isCard(t.want) && typeof t.done === 'boolean',
+    )
+  );
+}
+
+/** What a screen reads must be there: the albums' draw, or the traders of the swap. */
+function isWhole(save: Obj): boolean {
+  const has = (...kinds: string[]) => (save.queue as Obj[]).some((t) => kinds.includes(t.t as string));
+  if (has('album') && (save.draw === null || save.bias === null)) return false;
+  return !has('swap', 'result') || (save.challenge !== null && save.bias !== null);
+}
 
 export function isWorldSave(x: unknown): x is WorldSave {
   if (!isObj(x) || x.v !== WORLD_SAVE_VERSION || !isObj(x.player) || !isObj(x.stage) || !isObj(x.at)) return false;
@@ -59,6 +73,7 @@ export function isWorldSave(x: unknown): x is WorldSave {
     Array.isArray(x.queue) &&
     x.queue.every(isTodo) &&
     (x.challenge === null || isSwap(x.challenge)) &&
+    isWhole(x) &&
     [x.items, x.cards, x.bond, x.flags].every(isNumMap) &&
     isObj(x.choices) &&
     Object.values(x.choices).every(isStr) &&

@@ -1,6 +1,7 @@
 import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { CARD_IDS, MEMBERS, type CardId, type MemberId } from '../src/engine/content';
+import type { Swap } from '../src/engine/model';
 import { canTrade, makeSwap, solve, targetOf, traded } from '../src/engine/swap';
 
 /** Any bias, any draw the albums can make, any random state. */
@@ -13,7 +14,42 @@ const deals = fc
     return { bias, album, swap, cards };
   });
 
+/** Every order of trades that ends with the target in hand, each stopped as soon as it is. */
+function wins(swap: Swap, cards: Partial<Record<CardId, number>>, path: string[] = []): string[][] {
+  if (cards[swap.target]) return [path];
+  if (!swap.left) return [];
+  return swap.traders
+    .filter((t) => !t.done && cards[t.want])
+    .flatMap((t) => {
+      const next = { ...swap, left: swap.left - 1, traders: swap.traders.map((o) => (o === t ? { ...o, done: true } : o)) };
+      return wins(next, traded(cards, t), [...path, t.who]);
+    });
+}
+
 describe('the swap meet', () => {
+  it('for all five biases and both targets: one chain of exactly three, the bias offered only as the target', () => {
+    const targets = new Set<string>();
+    for (const bias of MEMBERS) {
+      for (const album of MEMBERS) {
+        for (const pob of MEMBERS.filter((m) => m !== bias)) {
+          for (let seed = 0; seed < 40; seed++) {
+            const cards: Partial<Record<CardId, number>> = { [`card.${album}.std`]: 3, [`card.${pob}.pob`]: 1 };
+            const [swap] = makeSwap(bias, { album, pob }, 3, seed);
+            targets.add(swap.target);
+            const found = wins(swap, cards);
+            expect(found).toHaveLength(1);
+            expect(found[0]).toHaveLength(3);
+            for (const { have } of swap.traders) {
+              if (have !== swap.target) expect(have).not.toContain(`.${bias}.`);
+            }
+          }
+        }
+      }
+    }
+    // The album card for a bias not pulled, the preorder card for one who was.
+    expect(targets.size).toBe(MEMBERS.length * 2);
+  });
+
   it('can always be won, in three trades and no fewer', () => {
     fc.assert(
       fc.property(deals, ({ bias, album, swap, cards }) => {

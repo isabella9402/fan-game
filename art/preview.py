@@ -195,6 +195,8 @@ def s3_album(assets):
         have = {"seoju": "std", "hwimo": "pob", "raon": "std"}.get(member)
         name = f"card.{member}.{have}" if have else "empty"
         shown.alpha_composite(big(atlas_frame(assets, "cards.small", name)[0], 2), (at[0] * 2, at[1] * 2))
+    empty_bias = info["slots"]["yeoun"]                          # lỡ card bias: sticker nằm trên ô trống
+    shown.alpha_composite(big(atlas_frame(assets, "binder", "slot.sticker")[0], 2), (empty_bias[0] * 2, empty_bias[1] * 2))
     out.alpha_composite(shown, (60, 1900))
     label(out, 560, 2100, "trang binder:", 60, ink)
     label(out, 560, 2160, "5 ô cho 5 thành viên,", 60, ink)
@@ -249,6 +251,31 @@ def s3_clear(assets):
     return out
 
 
+HALF = (645, 1398)                        # nửa khung 430x932 @3: điểm tranh phóng 4 (trên máy là 8)
+
+
+def phone(assets, area, room):
+    """Cả màn hình: phông, phòng ở giữa, các hộp giao diện phác lên trên."""
+    info = json.loads((assets / "s3" / "index.json").read_text(encoding="utf-8"))[f"backdrop.{area}"]
+    back = Image.open(assets / "s3" / info["file"]).convert("RGBA")
+    surround = json.loads((ROOT / "content" / "areas" / f"{area}.json").read_text(encoding="utf-8"))["surround"]
+    out = Image.new("RGBA", HALF, surround)
+    z = 4
+    x, y = (HALF[0] - room.width * z) // 2, (HALF[1] - room.height * z) // 2
+    rx, ry = info["room"]
+    full = big(back, z)
+    out.paste(full, (x - rx * z, y - ry * z), full)
+    out.alpha_composite(big(room, z), (x, y))
+    d = ImageDraw.Draw(out)
+    cream, edge = "#fff6e6", "#3d2440"
+    px = 1.5                                                     # một điểm CSS trên ảnh này
+    for box in ((12, 56, 358, 104), (374, 56, 420, 104), (12, 114, 92, 152),
+                (12, 830, 72, 890), (358, 830, 418, 890)):
+        d.rounded_rectangle([v * px for v in box], radius=12, fill=cream, outline=edge, width=4)
+    label(out, 40, 92, "Go pick up your preorder", 40, edge)
+    return out
+
+
 def small(img, name):
     """Lưu bằng bảng 256 màu, không rải hạt: tranh ít màu nên nhìn y nguyên mà nhẹ hơn nhiều."""
     img.convert("RGB").quantize(colors=256, dither=Image.Dither.NONE).save(PREVIEW / f"{name}.png", optimize=True)
@@ -266,5 +293,7 @@ def stage3(assets):
              ("trader.4", (6, 8), "left"), ("trader.5", (3, 10), "down"), ("trader.6", (6, 10), "down")]
     trade = s3_scene(assets, "town.shop", staff + crowd + [(you, (5, 7), "left")])
     small(two_screens(first, trade, ("Tiệm album: nhận hàng", "Buổi đổi card: sáu người")), "s3_shop")
+    small(phone(assets, "home.room", s3_scene(assets, "home.room", [(you, (3, 4), "down")])), "backdrop_home")
+    small(phone(assets, "town.shop", trade), "backdrop_shop")
     for name, make_one in (("cards", s3_cards), ("album", s3_album), ("people", s3_people), ("clear", s3_clear)):
         small(make_one(assets), f"s3_{name}")
