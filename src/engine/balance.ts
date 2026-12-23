@@ -94,3 +94,5 @@ export const PRESS_WINDOWS = {
   normal: { front: 400, middle: 1200 }, // vì sao: chữ cũ, xóa cùng đoạn chữ đó
   practiced: { front: 600, middle: 1500 }, // vì sao: chữ cũ, xóa cùng đoạn chữ đó
 } as const;
+
+export const NAME_MAX = 12; // vì sao: đủ cho nick đu idol, mà câu có tên vẫn lọt một khung thoại

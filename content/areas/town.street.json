@@ -350,6 +350,7 @@
     "chicken-door": [34, 16],
     "photobooth-door": [21, 25],
     "shop-door": [33, 25],
+    "albums-door": [33, 25],
     "print-door": [42, 25],
     "karaoke-door": [21, 34],
     "cafe-door": [34, 34],
@@ -450,7 +451,10 @@
     "east-square.3": [60, 39],
     "east-square.4": [52, 39]
   },
-  "exits": [],
+  "exits": [
+    { "at": [14, 8], "to": "home.room", "spot": "door" },
+    { "at": [33, 25], "to": "town.shop", "spot": "door" }
+  ],
   "routes": {
     "street-north": [{"spot": "street-north.1", "waitS": 0}, {"spot": "street-north.2", "waitS": 3}, {"spot": "street-north.3", "waitS": 0}, {"spot": "street-north.4", "waitS": 3}],
     "street-south": [{"spot": "street-south.1", "waitS": 2}, {"spot": "street-south.2", "waitS": 0}, {"spot": "street-south.3", "waitS": 4}, {"spot": "street-south.4", "waitS": 0}],

@@ -7,6 +7,7 @@ const tile = z.tuple([z.int().nonnegative(), z.int().nonnegative()]);
 
 export const areaSchema = z.strictObject({
   id,
+  surround: z.string().regex(/^#[0-9a-f]{6}$/).optional(),
   rows: z.array(z.string().min(1)).min(1),
   legend: z.record(z.string().length(1), z.string().min(1)),
   solid: z.array(z.string().length(1)),

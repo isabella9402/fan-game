@@ -441,6 +441,10 @@ exports[`town.street > keeps its collision, spots and routes 1`] = `
     ],
   },
   "spots": {
+    "albums-door": [
+      33,
+      25,
+    ],
     "bus-loop.1": [
       26,
       39,

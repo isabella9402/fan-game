@@ -70,6 +70,8 @@ export interface RoutePoint {
 
 export interface AreaData {
   id: string;
+  /** Colour around an area smaller than the screen. */
+  surround?: string;
   /** One string per row, one character per tile. */
   rows: string[];
   /** Character to tile art name. */
