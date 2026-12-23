@@ -1,0 +1,945 @@
+/* Stage 3. Its own sheet, on the parts it shares with the walk test. */
+@import '../walk/base.css';
+
+:root {
+  --violet: #8d6bd1;
+  --night: #2b2238;
+  --pad-top: calc(env(safe-area-inset-top) + 8px);
+  --pad-bottom: calc(env(safe-area-inset-bottom) + 10px);
+  --pad-left: calc(env(safe-area-inset-left) + 10px);
+  --pad-right: calc(env(safe-area-inset-right) + 10px);
+}
+.frame {
+  font-family: var(--pixel);
+  font-size: var(--text);
+  line-height: calc(1.45 / var(--scale));
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+figure {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+h1,
+h2,
+h3 {
+  font-size: inherit;
+}
+b,
+h1,
+h2,
+h3 {
+  font-weight: 700;
+}
+em,
+small,
+i {
+  font-style: normal;
+}
+/* One size for small print: never under 13 CSS px. */
+small {
+  font-size: calc(13px * var(--scale));
+}
+
+/* ---------- pictures ---------- */
+.sprite {
+  display: inline-block;
+  position: relative;
+  flex: none;
+  vertical-align: middle;
+  line-height: 0;
+}
+.cut {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.cut > img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  max-width: none;
+  transform-origin: 0 0;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+.sprite > .sprite {
+  position: absolute;
+}
+.binder > span {
+  position: absolute;
+  line-height: 0;
+}
+
+/* ---------- buttons ---------- */
+button {
+  pointer-events: auto;
+  box-sizing: border-box;
+  min-height: 48px;
+  min-width: 48px;
+  padding: 6px 12px;
+  border: 3px solid var(--ink);
+  border-radius: 10px;
+  background: var(--cream);
+  color: var(--ink);
+  box-shadow: 0 3px 0 rgba(61, 37, 64, 0.35);
+  font-family: var(--pixel);
+  font-size: var(--text);
+  line-height: calc(1.35 / var(--scale));
+  touch-action: manipulation;
+}
+button[lang] {
+  font-family: var(--pixel);
+}
+button:active {
+  background: var(--cream-2);
+}
+button:disabled {
+  opacity: 0.5;
+}
+button:focus-visible,
+.term:focus-visible {
+  outline: 3px solid var(--violet);
+  outline-offset: 2px;
+}
+button.primary {
+  background: var(--pink);
+}
+button[aria-pressed='true'] {
+  background: #ffd66b;
+}
+.wide {
+  display: block;
+  width: 100%;
+  flex: none;
+}
+.big {
+  min-height: 64px;
+}
+.buttons {
+  display: flex;
+  gap: 8px;
+}
+.buttons > button {
+  flex: 1;
+}
+
+/* ---------- over the map ---------- */
+.overlay {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.anchor {
+  position: absolute;
+  top: 0;
+  left: 0;
+  visibility: hidden;
+}
+.mark > b {
+  position: absolute;
+  left: -13px;
+  bottom: 0;
+  width: 26px;
+  height: 26px;
+  box-sizing: border-box;
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  background: #ffd66b;
+  font-size: 16px;
+  line-height: 19px;
+  text-align: center;
+  font-family: system-ui, sans-serif;
+}
+.mark.offer > b {
+  background: #9fe0c4;
+}
+/* An arrow whose tip stands on the target, or points off the screen towards it. */
+.arrowmark > b {
+  position: absolute;
+  left: -20px;
+  top: -20px;
+  width: 40px;
+  height: 40px;
+  transform: rotate(var(--turn, 0rad));
+}
+.arrowmark > b::before,
+.arrowmark > b::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(30% 0, 70% 0, 70% 48%, 100% 48%, 50% 100%, 0 48%, 30% 48%);
+  background: var(--ink);
+}
+.arrowmark > b::after {
+  inset: 3px 4px 5px;
+  background: var(--pink);
+}
+.arrowmark:not([data-edge='']) {
+  margin-top: -34px;
+}
+.sign {
+  position: absolute;
+  left: 0;
+  top: 0;
+  translate: 0 -50%;
+  display: flex;
+  min-height: 48px;
+  padding: 1px;
+  border-width: 2px;
+  border-radius: 6px;
+  background: #fff;
+}
+[data-side='left'] > .sign {
+  translate: -100% -50%;
+}
+.sign.done {
+  background: #d8d4e4;
+}
+.sign.done .pair {
+  opacity: 0.45;
+}
+.sign .check {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 26px;
+}
+.pair {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+}
+.pair .arrow {
+  font: 700 13px system-ui, sans-serif;
+}
+/* At 2x the thumbnails are 40 px wide and the arrow would push a sign off the screen; the bar
+   at the top says which side is which. */
+@media (min-resolution: 1.5dppx) and (max-resolution: 2.5dppx) {
+  .sign .arrow {
+    display: none;
+  }
+}
+.pair > span:last-child {
+  line-height: 0;
+  outline: 2px solid transparent;
+}
+.pair > .mine {
+  outline-color: var(--gold);
+}
+
+/* ---------- HUD ---------- */
+.top {
+  position: absolute;
+  top: var(--pad-top);
+  left: var(--pad-left);
+  right: var(--pad-right);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  pointer-events: none;
+}
+.toprow {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  width: 100%;
+}
+.panel {
+  pointer-events: auto;
+  box-sizing: border-box;
+  border: 3px solid var(--ink);
+  border-radius: 10px;
+  background: var(--cream);
+  box-shadow: 0 3px 0 rgba(61, 37, 64, 0.35);
+}
+.quests {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 6px 8px;
+  text-align: left;
+}
+.quests > span:last-child {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.quests .side {
+  font-size: calc(13px * var(--scale));
+  color: #6b4a78;
+}
+.gear {
+  flex: none;
+  width: 48px;
+  padding: 0;
+}
+/* A cog drawn in CSS: eight teeth round a hole. */
+.gear span {
+  display: block;
+  width: 22px;
+  height: 22px;
+  margin: 0 auto;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--cream) 0 3px, var(--ink) 4px 7px, transparent 8px),
+    conic-gradient(from -11deg, var(--ink) 0 22deg, transparent 0 45deg, var(--ink) 0 67deg, transparent 0 90deg, var(--ink) 0 112deg, transparent 0 135deg, var(--ink) 0 157deg, transparent 0 180deg, var(--ink) 0 202deg, transparent 0 225deg, var(--ink) 0 247deg, transparent 0 270deg, var(--ink) 0 292deg, transparent 0 315deg, var(--ink) 0 337deg, transparent 0);
+}
+.coins {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 10px;
+}
+/* What is left and wanted on one line, the two buttons under it: at large print or on a narrow
+   phone they do not fit side by side. */
+.swapbar {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 4px 6px;
+}
+.swapbar .status {
+  flex: 1 0 calc(100% - 48px);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.swapbar b {
+  font-size: calc(14px * var(--scale));
+  line-height: calc(1.35 / var(--scale));
+}
+.swapbar button {
+  flex: 1;
+  padding: 2px 5px;
+}
+.bottom {
+  position: absolute;
+  left: var(--pad-left);
+  right: var(--pad-right);
+  bottom: var(--pad-bottom);
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
+}
+.round {
+  position: relative;
+  width: 60px;
+  height: 60px;
+  padding: 0;
+  border-radius: 18px;
+}
+.round.aim {
+  background: #ffd66b;
+  outline: 3px solid var(--pink);
+}
+.dot {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: #ff4d6d;
+}
+
+/* ---------- words ---------- */
+.term {
+  position: relative;
+  text-decoration: underline dotted 2px;
+  text-underline-offset: 4px;
+  color: #6a3fb8;
+  cursor: pointer;
+}
+/* The finger gets 44 px without the line getting taller. */
+.term::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100%, 44px);
+  height: 44px;
+  translate: -50% -50%;
+}
+.unseen {
+  visibility: hidden;
+}
+
+/* The dialogue: the whole screen is the "next" button. */
+.talk {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 0 var(--pad-right) var(--pad-bottom) var(--pad-left);
+  cursor: pointer;
+}
+.box {
+  position: relative;
+  box-sizing: border-box;
+  padding: 14px 14px 18px;
+  border: 3px solid var(--ink);
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 4px 0 rgba(61, 37, 64, 0.35);
+}
+.box.narr {
+  background: var(--cream);
+}
+.box .who {
+  position: absolute;
+  left: 10px;
+  bottom: calc(100% - 9px);
+  padding: 1px 10px;
+  border: 3px solid var(--ink);
+  border-radius: 8px;
+  background: var(--pink);
+  font-weight: 700;
+}
+/* Three lines' room, so the box keeps its size from line to line. */
+.box .line {
+  min-height: calc(var(--text) * 1.45 * 3 / var(--scale));
+}
+.box .more {
+  position: absolute;
+  right: 10px;
+  bottom: 2px;
+  font: 13px system-ui, sans-serif;
+  color: var(--violet);
+}
+.choices {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.choices button {
+  min-height: 56px;
+  text-align: left;
+}
+
+/* ---------- sheets ---------- */
+.sheet {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: var(--cream);
+}
+.full {
+  position: absolute;
+  inset: 0;
+  padding: calc(env(safe-area-inset-top) + 14px) var(--pad-right) var(--pad-bottom) var(--pad-left);
+}
+.center {
+  justify-content: center;
+  text-align: center;
+}
+.full > h1 {
+  text-align: center;
+}
+.sheet header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+}
+.name {
+  padding-top: calc(env(safe-area-inset-top) + 12vh);
+}
+input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 52px;
+  padding: 8px 12px;
+  border: 3px solid var(--ink);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--ink);
+  font-family: var(--pixel);
+  /* Under 16px iOS zooms the page to the box. */
+  font-size: max(18px, var(--text));
+  user-select: text;
+  -webkit-user-select: text;
+}
+.members {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  justify-content: center;
+}
+.member {
+  flex: 0 1 92px;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 8px;
+  text-align: left;
+}
+.member .about {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.member small {
+  line-height: calc(1.35 / var(--scale));
+}
+
+/* the album */
+.album {
+  align-items: center;
+  justify-content: space-between;
+  background: linear-gradient(#3b3160, var(--night));
+  color: #fff6e6;
+  text-align: center;
+}
+.album button {
+  max-width: 340px;
+}
+.album .caption {
+  padding-top: 8vh;
+}
+.pulls {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.pulls .extra {
+  margin-left: 8px;
+  outline: 2px dashed #ffd66b;
+  outline-offset: 3px;
+  line-height: 0;
+}
+.stagecard {
+  display: grid;
+  place-items: center;
+  perspective: 700px;
+}
+.stagecard.glow {
+  filter: drop-shadow(0 0 10px #ffd66b);
+}
+.stagecard.wait {
+  animation: tremble 0.25s linear 3;
+}
+.stagecard .turn {
+  animation: turn 0.45s ease-out;
+}
+.shake {
+  animation: tremble 0.25s linear infinite;
+}
+.album .reaction {
+  min-height: calc(var(--text) * 1.45 * 3 / var(--scale));
+  max-width: 360px;
+}
+.album .term {
+  color: #ffd66b;
+}
+@keyframes tremble {
+  25% {
+    translate: -3px 0;
+    rotate: -1.5deg;
+  }
+  75% {
+    translate: 3px 0;
+    rotate: 1.5deg;
+  }
+}
+@keyframes turn {
+  from {
+    transform: rotateY(90deg) scale(1.12);
+  }
+  to {
+    transform: rotateY(0) scale(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stagecard,
+  .stagecard .turn,
+  .shake {
+    animation: none !important;
+  }
+}
+
+/* the swap meet's panels */
+.scrim {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--pad-top) var(--pad-right) var(--pad-bottom) var(--pad-left);
+  background: rgba(20, 18, 31, 0.55);
+}
+.card-def {
+  width: 100%;
+  max-height: 100%;
+  overflow-y: auto;
+  padding: 16px;
+  border: 3px solid var(--ink);
+  border-radius: 14px;
+  text-align: center;
+}
+.bottomsheet {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  max-height: calc(100% - var(--pad-top));
+  overflow-y: auto;
+  padding: 12px var(--pad-right) var(--pad-bottom) var(--pad-left);
+  border-top: 3px solid var(--ink);
+  border-radius: 16px 16px 0 0;
+  text-align: center;
+  gap: 8px;
+}
+.trader h2 {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  text-align: left;
+}
+.exchange {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+}
+.exchange figure {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.exchange figcaption {
+  display: flex;
+  flex-direction: column;
+  font-size: calc(13px * var(--scale));
+  line-height: calc(1.35 / var(--scale));
+}
+.reply {
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: var(--cream-2);
+}
+.legend {
+  text-align: center;
+}
+.allsigns .grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  align-content: start;
+  padding-bottom: 4px;
+}
+.offer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+  padding: 4px 2px;
+}
+.offer.done {
+  background: #d8d4e4;
+}
+.offer b {
+  font-size: calc(13px * var(--scale));
+  line-height: calc(1.3 / var(--scale));
+}
+.offer small {
+  min-height: calc(13px * 1.3);
+  line-height: calc(1.3 / var(--scale));
+}
+.mycards {
+  padding-top: 6px;
+  border-top: 2px dashed var(--ink);
+}
+.mycards .row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: flex-end;
+}
+.mycards .wanted {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: calc(13px * var(--scale));
+  line-height: calc(1.4 / var(--scale));
+  padding-right: 10px;
+  border-right: 2px solid var(--ink);
+}
+.owned {
+  position: relative;
+  line-height: 0;
+}
+.owned i {
+  position: absolute;
+  right: -6px;
+  bottom: -4px;
+  padding: 1px 3px;
+  border-radius: 4px;
+  background: var(--ink);
+  color: #fff;
+  font: 13px system-ui, sans-serif;
+}
+
+/* STAGE CLEAR */
+.clear {
+  background: var(--night);
+  color: #fff6e6;
+  text-align: center;
+}
+.clear .body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.clear .body > * {
+  flex: none;
+}
+.prize {
+  position: relative;
+}
+.prize > .sprite,
+.prize > .pop {
+  position: absolute;
+  top: 0;
+  left: 0;
+  line-height: 0;
+}
+.prize h1 {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink);
+  font-size: var(--text);
+  white-space: nowrap;
+  line-height: 1;
+}
+.clear .next,
+.clear .side {
+  color: #ffd66b;
+}
+
+/* bag and binder */
+.bag .body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+}
+.bag .body > * {
+  flex: none;
+}
+.bag h3 {
+  align-self: stretch;
+  border-bottom: 2px solid var(--ink);
+}
+.things,
+.bag ul.cards {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px 14px;
+}
+.things li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.bag ul.cards li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 88px;
+  text-align: center;
+  line-height: calc(1.3 / var(--scale));
+}
+
+/* the phone, as an object */
+.phonewrap {
+  background: rgba(20, 18, 31, 0.6);
+}
+.phone {
+  flex: 1;
+  min-height: 0;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 22px 8px 8px;
+  border: 3px solid var(--ink);
+  border-radius: 34px;
+  background: #4a4668;
+  position: relative;
+}
+/* The speaker slot at the top of the handset. */
+.phone::before {
+  content: '';
+  position: absolute;
+  top: 8px;
+  left: calc(50% - 30px);
+  width: 60px;
+  height: 7px;
+  border-radius: 4px;
+  background: var(--ink);
+}
+.phone nav {
+  display: flex;
+  gap: 6px;
+}
+.phone nav button {
+  position: relative;
+  flex: 1;
+}
+.phone nav .dot {
+  top: 2px;
+  right: 2px;
+}
+.phone .body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px;
+  border-radius: 10px;
+  background: #f4efff;
+}
+.phone article,
+.phone section {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.phone article {
+  padding: 8px 10px;
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  background: #fff;
+}
+.phone article.mine {
+  background: var(--cream);
+}
+.phone article > b,
+.answer > b {
+  font-size: calc(13px * var(--scale));
+  color: #6b4a78;
+}
+.answer {
+  padding: 6px 0 0 10px;
+  border-left: 3px solid var(--violet);
+}
+.phone section h3 {
+  text-align: center;
+}
+.bubbleline {
+  max-width: 85%;
+  padding: 6px 10px;
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  background: #fff;
+}
+.bubbleline.you {
+  align-self: flex-end;
+  background: #ffd9e1;
+}
+.bubbleline.them {
+  align-self: flex-start;
+}
+
+/* ---------- the rest ---------- */
+.notice {
+  position: absolute;
+  left: var(--pad-left);
+  right: var(--pad-right);
+  top: 40%;
+  padding: 12px;
+  border: 3px solid var(--ink);
+  border-radius: 12px;
+  background: #ffe1a8;
+  text-align: center;
+}
+.fade {
+  position: absolute;
+  inset: 0;
+  background: #14121f;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s;
+}
+.fade.on {
+  opacity: 1;
+}
+/* Korean: Dongle sits high in its line. */
+.ko-font .box .who:lang(ko),
+.ko-font button:lang(ko) {
+  padding-top: 8px;
+  padding-bottom: 4px;
+}
+.ko-font .sign:lang(ko) {
+  padding: 1px;
+}
+.ko-font .round:lang(ko),
+.ko-font .gear:lang(ko) {
+  padding: 0;
+}
+
+.ko-font .bag h3:lang(ko) {
+  padding-bottom: 3px;
+}
+
+/* Same test as media.ts, which stops the loop. */
+.rotate {
+  display: none;
+}
+@media (orientation: landscape) and (max-height: 499px) and (pointer: coarse) {
+  .stage {
+    visibility: hidden;
+  }
+  .rotate {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    color: #f4f4f5;
+    font: 700 20px var(--pixel);
+    text-align: center;
+  }
+}

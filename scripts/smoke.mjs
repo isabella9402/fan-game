@@ -483,7 +483,7 @@ async function edges() {
 
   // Another tab moves on: this one blocks on its next write.
   const other = await page.context().newPage();
-  await other.goto(URL_BASE);
+  await other.goto(`${URL_BASE}old.html`);
   await tap(other, 'Continue');
   await tap(other, other.locator('.slot.filled').first());
   await page.locator('.slot.filled').first().click();

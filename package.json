@@ -17,6 +17,8 @@
     "smoke": "node scripts/smoke.mjs",
     "shots:walk": "node scripts/shots-walk.mjs",
     "smoke:walk": "node scripts/smoke-walk.mjs",
+    "clear:stage": "node scripts/clear_stage.mjs",
+    "shots:stage": "node scripts/shots-stage.mjs",
     "measure:walk": "node scripts/measure_walk.mjs"
   },
   "dependencies": {

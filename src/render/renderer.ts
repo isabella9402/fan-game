@@ -42,12 +42,22 @@ export interface Actor {
   mirrored: boolean;
 }
 
+/** A picture laid on the map besides the area's own (the new things in the room). */
+export interface Extra {
+  image: HTMLImageElement;
+  frame: readonly number[];
+  at: readonly number[];
+  /** Drawn after the covering layer. */
+  above: boolean;
+}
+
 export interface Scene {
   area: AreaData;
   actors: Actor[];
   camera: [number, number];
   /** Where the player is heading, in art pixels. */
   marker: [number, number] | null;
+  extras?: Extra[];
 }
 
 const TILE_COLORS: Record<string, string> = {
@@ -86,8 +96,9 @@ export function draw(ctx: CanvasRenderingContext2D, screen: Screen, art: Art, sc
 
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.imageSmoothingEnabled = false;
-  // A colour no tile has, so that a look past the map shows.
-  ctx.fillStyle = '#2b2743';
+  // A room is smaller than the screen: its surround fills the rest. Outdoors, a colour no tile
+  // has, so that a look past the map shows.
+  ctx.fillStyle = area.surround ?? '#2b2743';
   ctx.fillRect(0, 0, width, height);
 
   // Only the part of a picture that is on screen, on whole art pixels.
@@ -111,7 +122,7 @@ export function draw(ctx: CanvasRenderingContext2D, screen: Screen, art: Art, sc
 
   // Below the map, where the buttons are, its last row of tiles goes on.
   const rows = area.rows.length;
-  for (let ty = rows; toY(ty * TILE) < height; ty++) {
+  for (let ty = rows; !area.surround && toY(ty * TILE) < height; ty++) {
     if (art.ground) {
       const sx = Math.max(0, Math.floor(camX / zoom));
       const sw = Math.min(art.ground.width - sx, Math.ceil(width / zoom) + 1);
@@ -132,6 +143,12 @@ export function draw(ctx: CanvasRenderingContext2D, screen: Screen, art: Art, sc
     ctx.lineWidth = size(1.5);
     ctx.stroke();
   }
+
+  const extra = (above: boolean) => {
+    for (const { image, frame: [fx = 0, fy = 0, w = 0, h = 0], at: [ax = 0, ay = 0], above: over } of scene.extras ?? [])
+      if (over === above) ctx.drawImage(image, fx, fy, w, h, toX(ax), toY(ay), size(w), size(h));
+  };
+  extra(false);
 
   const things: [feetY: number, paint: () => void][] = [];
   if (!art.ground)
@@ -191,4 +208,5 @@ export function draw(ctx: CanvasRenderingContext2D, screen: Screen, art: Art, sc
   for (const [, paint] of things) paint();
 
   if (art.over) layer(art.over);
+  extra(true);
 }

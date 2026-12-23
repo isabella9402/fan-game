@@ -9,7 +9,7 @@ export default defineConfig({
   // iOS 16.4 is the oldest target (tech.md).
   build: {
     target: ['es2022', 'safari16.4'],
-    // walk.html is the walk test, published beside the game.
-    rollupOptions: { input: ['index.html', 'walk.html'].filter((page) => existsSync(new URL(page, import.meta.url))) },
+    // walk.html is the walk test and old.html the grey-box prototype, published beside the game.
+    rollupOptions: { input: ['index.html', 'walk.html', 'old.html'].filter((page) => existsSync(new URL(page, import.meta.url))) },
   },
 });

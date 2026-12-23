@@ -127,10 +127,10 @@ async function zooms() {
 async function oldGame() {
   const page = await browser.newPage();
   page.on('pageerror', (e) => errors.push(e.message));
-  await page.goto(BASE);
+  await page.goto(`${BASE}old.html`);
   await page.getByRole('button', { name: 'Start' }).waitFor();
   await page.close();
-  console.log('old prototype: still opens at the main link');
+  console.log('old prototype: still opens at old.html');
 }
 
 // ---------- regressions found by QA ----------

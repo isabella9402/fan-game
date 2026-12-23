@@ -40,7 +40,8 @@ export async function openPage(browser, viewport, errors) {
   page.setDefaultTimeout(20_000);
   page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`));
   page.on('console', (m) => m.type() === 'error' && !m.text().includes('favicon') && errors.push(`console: ${m.text()} ${m.location().url}`));
-  await page.goto(URL_BASE);
+  // The grey-box prototype moved to old.html; index.html is the new game.
+  await page.goto(`${URL_BASE}old.html`);
   return page;
 }
 

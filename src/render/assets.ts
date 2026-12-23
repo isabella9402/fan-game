@@ -1,6 +1,6 @@
 // The pictures, if the art build has made them. Missing ones are drawn as flat shapes instead,
 // so the page works before the art lands and picks it up on the next build.
-const files = import.meta.glob('../assets/{area,chars}/*.png', {
+const files = import.meta.glob('../assets/{area,chars,s3}/*.png', {
   eager: true,
   query: '?url',
   import: 'default',
