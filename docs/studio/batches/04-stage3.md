@@ -2,7 +2,7 @@
 
 **Mục tiêu:** stage đầu tiên chơi được trọn vẹn trong thế giới pixel: có việc, có thử thách, có màn STAGE CLEAR cả hai kết quả, đủ tiếng Anh và tiếng Hàn · **Phục vụ:** cổng giai đoạn 3 (vòng chơi có vui không), sáu câu hỏi ở mục 11 của `gdd.md`
 
-**Trạng thái:** chờ chủ game duyệt.
+**Trạng thái:** chủ game duyệt ngày 23/12/2026. Đang chạy. Từ fandom: chỉ giải nghĩa khi chạm vào từ.
 
 **Với người chơi (khoảng 15 phút):**
 1. Đặt tên, chọn bias trong năm thành viên (stage 2 chưa có nên chọn ngay ở đầu). Tỉnh dậy trong phòng, ví 60 xu và đơn đặt trước đã trả tiền.
