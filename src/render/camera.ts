@@ -27,11 +27,11 @@ function cover(length: number, zoom: number, dpr: number): number {
   return Math.ceil(length / step - 1e-6) * step;
 }
 
-/** The default view: 14 tiles across. */
-export const VIEW_ART_PX = 224;
-/** How far a whole-number zoom may stray from the asked view: 11 to 17 tiles when 14 are asked. */
-const NARROWEST = 11 / 14;
-const WIDEST = 17 / 14;
+/** The default view: 16 tiles across. */
+export const VIEW_ART_PX = 256;
+/** How far a whole-number zoom may stray from the asked view: 11 to 17 tiles when 16 are asked. */
+const NARROWEST = 11 / 16;
+const WIDEST = 17 / 16;
 
 /**
  * Device pixels per art pixel: the whole number whose visible width is nearest to `view`, within

@@ -79,7 +79,7 @@ Cũng loại, không đo: vẽ thế giới bằng DOM (xếp lớp và camera c
 - **Đóng một lớp:** bỏ qua chạm trong 250 mili giây (dùng lại `ui/guard.ts`), để cú chạm cuối của hộp thoại không thành lệnh đi.
 
 **Màn hình**
-- Phóng số nguyên theo **điểm ảnh máy**: lấy số nguyên cho bề ngang thấy được (rộng khung × dpr / zoom) gần **224 điểm tranh (14 ô)** nhất, trong khoảng 11 đến 17 ô (`src/render/camera.ts`). Máy 320 px ở 2x ra 3 (13,3 ô), 375 px ở 2x ra 3 (15,6 ô), 375 px ở 3x ra 5 (14,1 ô), 390 px ở 3x ra 5 (14,6 ô), 430 px ở 3x ra 6 (13,4 ô), PC 1x ra 2 trong khung 390 px (12,2 ô). Chữ giữ nguyên cỡ CSS, không thu theo thế giới. So tầm nhìn khác bằng `?view=` (số điểm tranh ngang, ví dụ `?view=128` là 8 ô như bản đầu).
+- Phóng số nguyên theo **điểm ảnh máy**: lấy số nguyên cho bề ngang thấy được (rộng khung × dpr / zoom) gần **256 điểm tranh (16 ô)** nhất, trong khoảng 11 đến 17 ô (`src/render/camera.ts`). Máy 320 px ở 2x ra 3 (13,3 ô), 375 px ở 2x ra 3 (15,6 ô), 375 px ở 3x ra 5 (14,1 ô), 390 px ở 3x ra 5 (14,6 ô), 430 px ở 3x ra 5 (16,1 ô), PC 1x ra 2 trong khung 390 px (12,2 ô). Chữ giữ nguyên cỡ CSS, không thu theo thế giới. So tầm nhìn khác bằng `?view=` (số điểm tranh ngang, ví dụ `?view=128` là 8 ô như bản đầu).
 - Canvas có kích thước đúng điểm ảnh máy, tắt làm mịn; camera và nhân vật làm tròn theo điểm ảnh máy nên cuộn mượt mà ô không méo. Khung PC phải đặt ở tọa độ nguyên (Windows phóng 125% hay 150% dễ làm nhòe).
 - Khu nhỏ hơn màn thì đặt giữa, tô màu tường. Camera chừa chỗ cho HUD trên, nút dưới và safe-area.
 - Canvas phủ hết khung, kể cả dưới tai thỏ; chỉ HUD và nút tránh `env(safe-area-inset-*)`. `touch-action: none` trên canvas; cao theo `100dvh`.
