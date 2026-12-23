@@ -9,7 +9,7 @@ Repo này chỉ chứa game đu idol. Tài liệu được viết ở giai đo�
 - `gdd.md` đã sửa theo lựa chọn của chủ game (stage 7 là fansign ở Hàn; năm đầu khoảng 153 phút). `tech.md` đã viết lại: giữ Vite, React, zustand; thế giới vẽ bằng Canvas 2D tự viết trong `src/render/`, luật đi lại thuần TypeScript trong `src/world/`, mọi chữ và giao diện là DOM. Tech-lead đã đo: Canvas 2D thêm khoảng 5–8 KB, PixiJS 176 KB, Phaser 3 308 KB. Chưa ai đo được trên iPhone.
 - **Đợt 03 ([batches/03-walk.md](batches/03-walk.md)) đã phát hành ngày 22/12/2026** (commit `7852c23`): trang `walk.html`, khu phố 32 × 36 ô, chạm để đi, bong bóng Anh và Hàn. Chủ game đi thử trên iPhone và nói: "màn hình zoom quá cận tạo cảm giác bức bối, map nhỏ" và "font tiếng Hàn không phải font dùng trong game". Số fps và cảm giác chạm chủ game chưa báo.
 - **Đợt 03b ([batches/03b-wide-town.md](batches/03b-wide-town.md)) xong:** đã phát hành ngày 23/12/2026 từ nhánh làm việc (commit `2361a2d`), có khu phố lớn, Dongle, zoom bằng chụm tay. Chủ game thử trên iPhone 14 Pro Max và nói "đã ổn"; số fps chưa báo. `main` đã được đẩy lên `0701da6` (cùng bản game), chủ game đồng ý ngày 23/12/2026.
-- **Đợt 04 ([batches/04-stage3.md](batches/04-stage3.md)): trọn stage 3, chủ game đã duyệt ngày 23/12/2026, đang chạy.** Bước 1: dev chốt khuôn nội dung và bản đồ, writer viết thoại, art vẽ người và card. Giữa đợt phải gửi chủ game bảng thoại và ảnh trước khi ui-ux ráp.
+- **Đợt 04 ([batches/04-stage3.md](batches/04-stage3.md)): trọn stage 3, chủ game đã duyệt ngày 23/12/2026, đang chạy.** Bước 1 xong (thoại, luật chơi, tranh phòng và tiệm). Bước 2 đang chạy: ui-ux ráp giao diện, art vẽ đủ 10 card. Sau đó qa và playtester.
 - Việc director còn nợ: sửa các dòng của `ticketing.md` còn nói về ô lịch tuần và sức (danh sách ở mục "Chuẩn bị săn vé trong thế giới" của `gdd.md`); dòng brief ghi fansign là chương sau; đề xuất sửa ngưỡng chất lượng (mục 10 của `gdd.md`) cần chủ game duyệt ở đợt 04.
 - Kế hoạch đợt 02 cũ ([batches/02-korean-pixel.md](batches/02-korean-pixel.md)) đã dừng, chưa agent nào chạy. Tiếng Hàn và hình pixel sẽ vào kế hoạch mới sau khi thiết kế được duyệt.
 - Bài học: mọi lựa chọn về thể loại và hình phải kèm ảnh minh họa cho chủ game, không chỉ mô tả bằng chữ.
@@ -45,7 +45,7 @@ Repo này chỉ chứa game đu idol. Tài liệu được viết ở giai đo�
 | 22/12 | Thể loại: thế giới pixel nhìn từ trên xuống, nhân vật đi lại, clear từng stage theo mốc đời fan; trượt thử thách là lỡ thật; app vé, chat, timeline đã làm thành điện thoại của nhân vật | Chủ game chốt sau khi thấy bản ô xám không phải game mình muốn |
 | 22/12 | Duyệt thiết kế mới: 8 stage theo mốc đời fan; phong cách pastel ấm; một khu phố liền nhau; fansign năm đầu ở Hàn, có sảnh fansign | Chủ game chọn sau khi xem ảnh ý tưởng |
 | 23/12 | Thoại, tranh phòng, tiệm và nhân vật stage 3: ráp vào game luôn, sửa chữ sau | Chủ game chọn |
-| 23/12 | Card thành viên kiểu mặt tả thực (hướng A, B) bị loại: "xấu quá". Đang thử idol chibi | Chủ game chọn; hướng chibi do director đề xuất |
+| 23/12 | Card thành viên: idol chibi. Card album kiểu C2 (cận mặt, pixel mịn), card đặc điển kiểu C3 (toàn thân tạo dáng). Loại hướng mặt tả thực A, B ("xấu quá") | Chủ game chọn |
 | 23/12 | Từ riêng của fandom không tự giải nghĩa; chạm vào từ mới mở nghĩa | Chủ game chọn |
 | 23/12 | Zoom chỉ bằng chụm và mở ngón tay, không có nút + và −; mặc định nhìn rộng thêm một nấc | Chủ game yêu cầu |
 | 22/12 | Tiếng Hàn dùng font Dongle (J trong bảng so 16 font); tiếng Anh giữ font pixel Galmuri11 (director tự quyết, chủ game đổi được) | Chủ game chọn |
